@@ -1,6 +1,6 @@
 {
-  "name": "Replanteo Vial",
-  "short_name": "Replanteo",
+  "name": "CATOP – Replanteo vial",
+  "short_name": "CATOP",
   "description": "Replanteo de vías y estructuras en campo: abscisas, cortes, llenos, chaflanes y dovelas.",
   "lang": "es-CO",
   "start_url": "./",
