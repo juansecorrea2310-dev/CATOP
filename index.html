@@ -216,9 +216,9 @@ h2{font-size:20px;margin:0 0 6px}
    <p class="note" style="margin:0">Una persona arma el proyecto una sola vez y lo comparte por WhatsApp o correo. Quien lo recibe solo pega el texto aquí y queda listo.</p>
    <label for="shTxt">Pega aquí el proyecto que te enviaron</label><textarea id="shTxt" style="min-height:70px;white-space:pre-wrap" placeholder="RV1:…"></textarea>
    <div class="btns"><button class="btn" id="shCargar">Cargar proyecto recibido</button><button class="btn sec" id="shCopiar">Copiar este proyecto para enviarlo</button></div>
-   <h2 style="margin-top:22px">Traer un proyecto desde Excel</h2>
-   <p class="note" style="margin:0">Se crea un proyecto nuevo con lo que traiga el archivo.</p>
-   <input type="file" id="pFile" accept=".xls,.xlsx,.csv" multiple>
+   <h2 style="margin-top:22px">Traer un proyecto desde Excel o LandXML</h2>
+   <p class="note" style="margin:0">Se crea un proyecto nuevo con lo que traiga el archivo: Excel (carteras, PIs, rasante, peraltes) o LandXML de Civil 3D (eje con curvas y espirales, y rasante).</p>
+   <input type="file" id="pFile" accept=".xls,.xlsx,.csv,.xml" multiple>
    <details style="margin-top:8px"><summary>¿Qué Excel sirven?</summary><ul class="note" style="padding-left:18px;margin:6px 0">
 <li><b>Cartera de eje y bordes:</b> columnas Abscisa · Este eje · Norte eje · Cota eje · Este/Norte/Cota borde der. · Este/Norte/Cota borde izq. Saca el eje, la rasante y los peraltes y anchos con las cotas.</li>
 <li><b>Cartera de replanteo completa:</b> ABS · costado izquierdo · eje · costado derecho (con peraltes).</li>
@@ -246,7 +246,7 @@ h2{font-size:20px;margin:0 0 6px}
    <div class="btns"><button class="btn" id="bApl">Guardar y calcular</button></div>
    <h2 style="margin-top:22px">Completar este proyecto con un Excel</h2>
    <p class="note" style="margin:0">Agrega o reemplaza solo lo que traiga el archivo (por ejemplo solo los peraltes, o solo la rasante). Lo demás del proyecto se conserva.</p>
-   <input type="file" id="pFile2" accept=".xls,.xlsx,.csv" multiple style="margin-top:8px">
+   <input type="file" id="pFile2" accept=".xls,.xlsx,.csv,.xml" multiple style="margin-top:8px">
  </div></div>
  <div id="sp-man" class="hide"><div class="card" style="max-width:820px"><h2>Vía por coordenadas del eje</h2>
    <p class="note" style="margin:0">Para vías cortas o provisionales: digita o pega los puntos del eje en orden y la app calcula las abscisas, la rasante y los bordes. Reemplaza el eje, la rasante y la sección del proyecto abierto.</p>
@@ -1191,10 +1191,70 @@ function interpretar(rows, nombre, nd) {
   if (pis.length >= 2) { nd.eje = { tipo: 'pis', s0: 0, pis: pis.map(r => ({ nombre: String(r[0]), E: num(r[1]), N: num(r[2]), L1: num(r[3]) || 0, L2: num(r[4]) || 0, R: num(r[7]) || 0 })) }; return `${nombre}: ${pis.length} PIs (formato ApeSurvey). Revisa la abscisa inicial.`; }
   return null;
 }
+/* ---------- LandXML (Civil 3D: Output → Export to LandXML) ---------- */
+function leerLandXML(texto, nombre, nd) {
+  const doc = new DOMParser().parseFromString(texto, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('el archivo no es un XML válido');
+  const hijos = (el, tag) => [...el.children].filter(c => c.localName === tag);
+  const todos = (el, tag) => [...el.getElementsByTagNameNS('*', tag)];
+  const pt = (el, tag) => { const p = el && hijos(el, tag)[0]; if (!p) return null; const v = p.textContent.trim().split(/\s+/).map(Number); return { N: v[0], E: v[1] }; }; // LandXML: norte este
+  const als = todos(doc, 'Alignment').filter(a => hijos(a, 'CoordGeom').length);
+  if (!als.length) throw new Error('no trae ningún alineamiento (Alignment con CoordGeom)');
+  const largo = a => +a.getAttribute('length') || 0;
+  const al = als.sort((x, y) => largo(y) - largo(x))[0], nomAl = al.getAttribute('name') || 'Alineamiento';
+  const s0 = +al.getAttribute('staStart') || 0, paso = 1, filas = [], avisos = [];
+  let s = s0, ult = null;
+  const push = (E, N, ds) => { s += ds; filas.push({ s: +s.toFixed(4), E, N }); ult = { E, N }; };
+  const k = (R, rot) => (!R || !isFinite(R) ? 0 : 1 / R) * (rot === 'ccw' ? 1 : -1); // + = gira a la izquierda
+  for (const el of [...hijos(al, 'CoordGeom')[0].children]) {
+    const tipo = el.localName, A = pt(el, 'Start'), B = pt(el, 'End');
+    if (!A || !B) continue;
+    if (ult && Math.hypot(A.E - ult.E, A.N - ult.N) > 0.005) avisos.push(`salto de ${fx(Math.hypot(A.E - ult.E, A.N - ult.N), 3)} m en ${fK(s)}`);
+    if (!filas.length) { filas.push({ s, E: A.E, N: A.N }); ult = A; }
+    if (tipo === 'Line') {
+      const L = Math.hypot(B.E - A.E, B.N - A.N), n = Math.max(1, Math.ceil(L / paso));
+      for (let i = 1; i <= n; i++) push(A.E + (B.E - A.E) * i / n, A.N + (B.N - A.N) * i / n, L / n);
+    } else if (tipo === 'Curve') {
+      const C = pt(el, 'Center'), R = +el.getAttribute('radius') || Math.hypot(A.E - C.E, A.N - C.N), sg = el.getAttribute('rot') === 'ccw' ? 1 : -1;
+      const a0 = Math.atan2(A.N - C.N, A.E - C.E), a1 = Math.atan2(B.N - C.N, B.E - C.E);
+      let da = a1 - a0; while (sg > 0 && da < 0) da += 2 * Math.PI; while (sg < 0 && da > 0) da -= 2 * Math.PI;
+      const L = Math.abs(da) * R, n = Math.max(2, Math.ceil(L / paso));
+      for (let i = 1; i <= n; i++) { const a = a0 + da * i / n; push(C.E + R * Math.cos(a), C.N + R * Math.sin(a), L / n); }
+    } else if (tipo === 'Spiral') {
+      const PI = pt(el, 'PI'), L = +el.getAttribute('length'), rot = el.getAttribute('rot');
+      const k0 = k(+el.getAttribute('radiusStart'), rot), k1 = k(+el.getAttribute('radiusEnd'), rot);
+      if (!PI || !(L > 0)) { avisos.push('espiral sin PI o sin longitud'); continue; }
+      const th0 = Math.atan2(PI.N - A.N, PI.E - A.E), th = t => th0 + k0 * t + (k1 - k0) * t * t / (2 * L);
+      const n = Math.max(4, Math.ceil(L / paso)), sub = 8; let E = A.E, N = A.N;
+      for (let i = 0; i < n; i++) {
+        const t0 = L * i / n, h = L / n / sub;
+        for (let j = 0; j < sub; j++) { const a = t0 + j * h, m = a + h / 2, b = a + h; E += h / 6 * (Math.cos(th(a)) + 4 * Math.cos(th(m)) + Math.cos(th(b))); N += h / 6 * (Math.sin(th(a)) + 4 * Math.sin(th(m)) + Math.sin(th(b))); }
+        push(E, N, L / n);
+      }
+      if (Math.hypot(E - B.E, N - B.N) > 0.01) avisos.push(`la espiral que termina en ${fK(s)} cierra a ${fx(Math.hypot(E - B.E, N - B.N), 3)} m de su punto final`);
+    }
+  }
+  if (filas.length < 2) throw new Error('el alineamiento no tiene elementos que se puedan leer');
+  nd.eje = { tipo: 'cartera', modo: 'suave', filas };
+  let n = `${nombre}: eje "${nomAl}" de ${fK(filas[0].s)} a ${fK(filas[filas.length - 1].s)} (${filas.length} puntos calculados de sus rectas, curvas y espirales)`;
+  // rasante
+  const pas = hijos(al, 'Profile').flatMap(p => hijos(p, 'ProfAlign'));
+  const pa = pas.find(p => /ras|dise|design|fg|layout/i.test(p.getAttribute('name') || '')) || pas[0];
+  if (pa) {
+    const pv = [...pa.children].filter(c => ['PVI', 'ParaCurve', 'CircCurve', 'UnsymParaCurve'].includes(c.localName)).map(c => { const v = c.textContent.trim().split(/\s+/).map(Number); return { s: v[0], z: v[1], L: c.localName === 'PVI' ? 0 : (+c.getAttribute('length') || (+c.getAttribute('lengthIn') || 0) + (+c.getAttribute('lengthOut') || 0)) }; }).filter(p => isFinite(p.s) && isFinite(p.z));
+    if (pv.length >= 2) { nd.pivs = pv; n += `; rasante "${pa.getAttribute('name') || ''}" con ${pv.length} PIV`; }
+  }
+  if (als.length > 1) n += `. El archivo trae ${als.length} alineamientos; se tomó el más largo`;
+  if (avisos.length) n += `. Ojo: ${avisos.slice(0, 3).join('; ')}`;
+  if (todos(al, 'Superelevation').length || todos(al, 'Cant').length) n += '. Los peraltes del archivo todavía no se leen: ponlos en "Datos del proyecto" o sácalos de una cartera';
+  return n + '.';
+}
+
 async function importarExcel(fs, nd) {
   const notas = [];
-  if (typeof XLSX === 'undefined') throw new Error('No cargó el lector de Excel. Revisa la conexión a internet y vuelve a intentar.');
+  if (fs.some(f => !/\.xml$/i.test(f.name)) && typeof XLSX === 'undefined') throw new Error('No cargó el lector de Excel. Revisa la conexión a internet y vuelve a intentar.');
   for (const f of fs) {
+    if (/\.xml$/i.test(f.name)) { try { notas.push(leerLandXML(await f.text(), f.name, nd)); } catch (e) { notas.push(`${f.name}: no se pudo leer como LandXML (${e.message}).`); } continue; }
     try { const hojas = leerHoja(await f.arrayBuffer()); let alguna = false; for (const h of hojas) { const n = interpretar(h.filas, hojas.length > 1 ? `${f.name} › ${h.nombre}` : f.name, nd); if (n) { notas.push(n); alguna = true; } } if (!alguna) notas.push(`${f.name}: no reconocí el formato.`); }
     catch (e) { notas.push(`${f.name}: no se pudo leer (${e.message}).`); }
   }
