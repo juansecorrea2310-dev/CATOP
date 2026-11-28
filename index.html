@@ -6,8 +6,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="CATOP">
-<title>CATOP – Replanteo vial</title>
+<meta name="apple-mobile-web-app-title" content="CaTop">
+<title>CaTop – Replanteo vial</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: herramienta de obra, clara y directa, en palabras de topógrafo colombiano
@@ -105,7 +105,7 @@ main{padding-bottom:110px}
 body{font-family:var(--font,Overpass),system-ui,sans-serif}
 @media(prefers-reduced-motion:no-preference){.verd{transition:background .25s}}
 </style></head><body>
-<header><div class="top"><h1>CATOP</h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="pbtn" id="bMenu" aria-label="Abrir menú del proyecto"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6.5h7l2 2h9v10.5H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 13h10M7 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><small>Proyecto</small><b id="projName"></b><small id="projRango" style="display:block;margin-top:2px"></small></span></button><button class="btn sec hide" id="bGrande" aria-pressed="false">Letra grande</button></div></div>
+<header><div class="top"><h1>CaTop</h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="pbtn" id="bMenu" aria-label="Abrir menú del proyecto"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6.5h7l2 2h9v10.5H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 13h10M7 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><small>Proyecto</small><b id="projName"></b><small id="projRango" style="display:block;margin-top:2px"></small></span></button><button class="btn sec hide" id="bGrande" aria-pressed="false">Letra grande</button></div></div>
 <nav role="tablist" class="hide">
 <button role="tab" data-t="medir" aria-selected="true">¿Dónde estoy?</button>
 <button role="tab" data-t="replantear" aria-selected="false">Replantear</button>
@@ -152,7 +152,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  <div class="grid">
   <div class="card">
    <div class="row"><div><label for="lvSel">Levantamiento</label><select id="lvSel"></select></div><div><label for="lvNom">Nombre</label><input id="lvNom" placeholder="Ej. Bordes vía acceso"></div></div>
-   <div class="btns" style="margin-top:8px"><button class="btn sec" id="lvNuevo">Nuevo levantamiento</button></div>
+   <div class="btns" style="margin-top:8px"><button class="btn sec" id="lvNuevo">Nuevo levantamiento</button><button class="btn sec" id="lvBorrar">Borrar este levantamiento</button></div>
    <h2 style="margin-top:16px">Punto</h2>
    <div class="row3"><div><label for="lvE">Este</label><input id="lvE" inputmode="decimal" autocomplete="off"></div><div><label for="lvN">Norte</label><input id="lvN" inputmode="decimal" autocomplete="off"></div><div><label for="lvZ">Cota</label><input id="lvZ" inputmode="decimal" autocomplete="off"></div></div>
    <div class="row"><div><label for="lvNum">Número</label><input id="lvNum" autocomplete="off"></div><div><label for="lvCod">Código</label><input id="lvCod" autocomplete="off" autocapitalize="characters" placeholder="BD"></div></div>
@@ -185,8 +185,9 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
 <section id="t-ajustes" class="hide">
  <div class="grid2">
   <div class="card"><h2>Apariencia</h2>
-   <div class="lbl">Modo</div><div class="seg" id="ajTema"><button class="btn sec" data-v="auto">Automático</button><button class="btn sec" data-v="light">Claro</button><button class="btn sec" data-v="dark">Oscuro</button><button class="btn sec" data-v="sol">Pleno sol</button></div>
-   <div class="lbl" style="margin-top:14px">Color principal</div><div class="swatches" id="ajColor"></div>
+   <div class="lbl">Modo</div><div class="seg" id="ajTema"><button class="btn sec" data-v="auto">Auto</button><button class="btn sec" data-v="light">Claro</button><button class="btn sec" data-v="dark">Oscuro</button><button class="btn sec" data-v="sol">Pleno sol</button></div>
+   <div class="lbl" style="margin-top:14px">Color de botones y selección</div><div class="swatches" id="ajColor"></div>
+   <div class="lbl" style="margin-top:14px">Color del encabezado y avisos</div><div class="swatches" id="ajHead"></div>
    <label for="ajLetra" style="margin-top:14px">Tamaño de letra: <b id="ajLetraV"></b></label><input type="range" id="ajLetra" min="85" max="150" step="5" style="padding:0;accent-color:var(--mag)">
    <div class="lbl" style="margin-top:14px">Tipo de letra</div><div class="seg" id="ajFuente"><button class="btn sec" data-v="Overpass">Overpass</button><button class="btn sec" data-v="Atkinson Hyperlegible">Muy legible</button><button class="btn sec" data-v="system-ui">Del celular</button><button class="btn sec" data-v="ui-monospace">Máquina</button></div>
   </div>
@@ -197,7 +198,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <textarea id="ajCods" style="min-height:150px;white-space:pre"></textarea>
    <div class="btns"><button class="btn" id="ajGuardarCods">Guardar códigos</button></div>
    <h2 style="margin-top:18px">Datos</h2>
-   <p class="note" style="margin:0">CATOP versión <b id="ajVer"></b>. Funciona sin internet; se actualiza sola cuando la abres con señal. La copia de seguridad está en Archivos.</p>
+   <p class="note" style="margin:0">CaTop versión <b id="ajVer"></b>. Funciona sin internet; se actualiza sola cuando la abres con señal. La copia de seguridad está en Archivos.</p>
   </div>
  </div>
 </section>
@@ -1741,24 +1742,30 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 const VERSION_APP = '2.0 · 28-nov-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
+const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
 const FUENTES = { 'Overpass': "'Overpass'", 'Atkinson Hyperlegible': "'Atkinson Hyperlegible'", 'system-ui': 'system-ui', 'ui-monospace': 'ui-monospace, Menlo, Consolas, monospace' };
-let cfg = { tema: 'auto', color: '#d6127e', letra: 100, fuente: 'Overpass', dec: 3, tol: 0.01, vib: true, cods: 'BD Borde derecho\nBI Borde izquierdo\nEJE Eje\nCU Cuneta\nTN Terreno natural\nPO Poste\nAR Árbol\nLOSA Losa o placa construida' };
+let cfg = { tema: 'auto', color: '#d6127e', cabeza: 'Celeste', letra: 100, fuente: 'Overpass', dec: 3, tol: 0.01, vib: true, cods: 'BD Borde derecho\nBI Borde izquierdo\nEJE Eje\nCU Cuneta\nTN Terreno natural\nPO Poste\nAR Árbol\nLOSA Losa o placa construida' };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(CFGK)) || {}); } catch (e) {}
 const guardarCfg = () => { try { localStorage.setItem(CFGK, JSON.stringify(cfg)); } catch (e) {} };
 function aplicarCfg() {
   const r = document.documentElement;
   if (cfg.tema === 'auto') delete r.dataset.theme; else r.dataset.theme = cfg.tema;
-  r.style.setProperty('--mag', cfg.color); r.style.setProperty('--font', FUENTES[cfg.fuente] || "'Overpass'");
+  r.style.setProperty('--mag', cfg.color);
+  const cb = CABEZAS.find(c => c[0] === cfg.cabeza) || CABEZAS[0];
+  if (cfg.tema === 'sol') r.style.removeProperty('--sea'); else r.style.setProperty('--sea', `light-dark(${cb[1]}, ${cb[2]})`);
+  const oscuro = cb[0] === 'Tinta'; document.querySelector('header').style.color = oscuro ? '#f4f7f8' : ''; document.querySelector('header').classList.toggle('hdark', oscuro); r.style.setProperty('--font', FUENTES[cfg.fuente] || "'Overpass'");
   document.body.style.zoom = (cfg.letra || 100) / 100; DEC = +cfg.dec || 3;
   $('ajTema').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cfg.tema));
   $('ajFuente').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cfg.fuente));
   $('ajColor').innerHTML = COLORES.map(([n, c]) => `<button style="background:${c}" aria-label="Color ${n}" title="${n}" data-c="${c}" aria-pressed="${c === cfg.color}"></button>`).join('');
+  $('ajHead').innerHTML = CABEZAS.map(([n, c1, c2]) => `<button style="background:linear-gradient(135deg,${c1} 50%,${c2} 50%)" aria-label="Encabezado ${n}" title="${n}" data-h="${n}" aria-pressed="${n === cfg.cabeza}"></button>`).join('');
   $('ajLetra').value = cfg.letra; $('ajLetraV').textContent = cfg.letra + ' %'; $('ajDec').value = String(cfg.dec);
   $('ajTol').value = String(cfg.tol).replace('.', ','); $('ajVib').checked = !!cfg.vib; $('ajCods').value = cfg.cods; $('ajVer').textContent = VERSION_APP;
   redibujar();
 }
 $('ajTema').addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if (!b) return; cfg.tema = b.dataset.v; guardarCfg(); aplicarCfg(); });
 $('ajFuente').addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if (!b) return; cfg.fuente = b.dataset.v; guardarCfg(); aplicarCfg(); });
+$('ajHead').addEventListener('click', ev => { const b = ev.target.closest('[data-h]'); if (!b) return; cfg.cabeza = b.dataset.h; guardarCfg(); aplicarCfg(); });
 $('ajColor').addEventListener('click', ev => { const b = ev.target.closest('[data-c]'); if (!b) return; cfg.color = b.dataset.c; guardarCfg(); aplicarCfg(); });
 $('ajLetra').addEventListener('input', () => { cfg.letra = +$('ajLetra').value; $('ajLetraV').textContent = cfg.letra + ' %'; });
 $('ajLetra').addEventListener('change', () => { guardarCfg(); aplicarCfg(); });
@@ -1861,6 +1868,10 @@ function dibLev(el) {
 FIGZ.fLev = ['Mapa del levantamiento', el => dibLev(el)];
 { const el = $('fLev'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fLev')); }
 $('lvSel').addEventListener('change', () => { lev.act = +$('lvSel').value; lvEdit = -1; delete $('lvNum').dataset.manual; guardarLev(); pintarLev(); });
+$('lvBorrar').addEventListener('click', () => {
+  const L = levAct(); if (!confirm(`¿Borrar el levantamiento "${L.nombre}" con sus ${L.pts.length} puntos? No se puede deshacer; si lo necesitas, expórtalo antes.`)) return;
+  lev.lista.splice(lev.act, 1); lev.act = Math.max(0, lev.lista.length - 1); lvEdit = -1; guardarLev(); pintarLev(); $('lvMsg').innerHTML = `<div class="msg ok">Levantamiento "${esc(L.nombre)}" borrado.</div>`;
+});
 $('lvNom').addEventListener('change', () => { levAct().nombre = $('lvNom').value.trim() || levAct().nombre; guardarLev(); pintarLev(); });
 $('lvNuevo').addEventListener('click', () => { lev.lista.push({ nombre: 'Levantamiento ' + hoy(), fecha: new Date().toISOString(), pts: [] }); lev.act = lev.lista.length - 1; lvEdit = -1; delete $('lvNum').dataset.manual; guardarLev(); pintarLev(); $('lvNom').focus(); $('lvNom').select(); });
 $('lvNum').addEventListener('input', () => { $('lvNum').dataset.manual = '1'; $('lvGuardar').textContent = lvEdit >= 0 ? 'Actualizar punto' : `Guardar punto ${$('lvNum').value}`; });
@@ -1954,7 +1965,7 @@ $('arProy').addEventListener('click', ev => {
   if (b.dataset.arp === 'abrir') { abrirProy(i); cerrarVentana(); pintarArchivos(); }
   else entregar(lib.lista[i].nombre.replace(/[\\/:*?"<>|]+/g, '-') + '.catop', new Blob([JSON.stringify({ catop: 2, proyecto: lib.lista[i] })], { type: 'application/json' }), $('arMsg'));
 });
-$('arCopia').addEventListener('click', () => entregar(`CATOP copia ${new Date().toISOString().slice(0, 10)}.catop`, new Blob([JSON.stringify({ catop: 2, lib, lev, cfg })], { type: 'application/json' }), $('arMsg')));
+$('arCopia').addEventListener('click', () => entregar(`CaTop copia ${new Date().toISOString().slice(0, 10)}.catop`, new Blob([JSON.stringify({ catop: 2, lib, lev, cfg })], { type: 'application/json' }), $('arMsg')));
 $('arRest').addEventListener('change', async ev => {
   const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
   try {
