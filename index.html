@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CATOP">
 <title>CATOP – Replanteo vial</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: herramienta de obra, clara y directa, en palabras de topógrafo colombiano
    IDEA: una cartera de campo / plano de planta-perfil que responde
@@ -18,25 +18,25 @@
 :root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--panel:light-dark(#ffffff,#132a35);--ink:light-dark(#13242e,#e6f1f4);--mut:light-dark(#5a6b73,#9fb4bc);--sea:light-dark(#bfe3ee,#1d4352);--brown:#a8551b;--blue:light-dark(#1f6fb2,#5fb0ef);--mag:#d6127e;--line:light-dark(#d9dccf,#24414f);--ok:light-dark(#13242e,#e6f1f4)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font,Overpass),system-ui,sans-serif;overflow-x:clip}
 header{background:var(--sea);padding:14px max(4vw,14px) 0}
 .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;justify-content:space-between}
 h1{font-size:clamp(24px,4vw,34px);line-height:1.05;margin:0;font-weight:800}
 .proj{color:var(--mut);font-size:14px}
 nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
 @media(max-width:600px){nav button{padding:10px 11px!important;font-size:15px!important}}
-nav button{border:0;background:transparent;color:var(--ink);font:600 16px Overpass,sans-serif;padding:10px 16px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+nav button{border:0;background:transparent;color:var(--ink);font:600 16px var(--font,Overpass),sans-serif;padding:10px 16px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
 nav button[aria-selected=true]{background:var(--bg)}
 main{padding:18px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
 .grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
 label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
-input,select,textarea{width:100%;font:16px Overpass,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+input,select,textarea{width:100%;font:16px var(--font,Overpass),sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
 textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:14px;white-space:pre;overflow:auto}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--mag);outline-offset:1px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.btn{border:0;border-radius:8px;background:var(--ink);color:var(--bg);font:600 16px Overpass,sans-serif;padding:10px 16px;min-height:44px;cursor:pointer}
+.btn{border:0;border-radius:8px;background:var(--ink);color:var(--bg);font:600 16px var(--font,Overpass),sans-serif;padding:10px 16px;min-height:44px;cursor:pointer}
 .btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .big{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1.05;margin:2px 0 6px;font-variant-numeric:tabular-nums}
@@ -68,8 +68,8 @@ th:first-child,td:first-child{text-align:left}
 .msg.ok{background:var(--sea)}
 details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:32px}
 dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 14px;margin:8px 0;font-size:15px}dt{font-weight:700}dd{margin:0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font:600 15px Overpass,sans-serif;cursor:pointer}.chips button[aria-pressed=true]{background:var(--mag);color:#fff;border-color:var(--mag)}
-.sub{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:4px}.sub button{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:10px 16px;min-height:44px;font:600 15px Overpass,sans-serif;cursor:pointer;white-space:nowrap}.sub button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font:600 15px var(--font,Overpass),sans-serif;cursor:pointer}.chips button[aria-pressed=true]{background:var(--mag);color:#fff;border-color:var(--mag)}
+.sub{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:4px}.sub button{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:10px 16px;min-height:44px;font:600 15px var(--font,Overpass),sans-serif;cursor:pointer;white-space:nowrap}.sub button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .plist{display:grid;gap:8px;margin-top:12px}.pitem{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.pitem.on{border-color:var(--mag);box-shadow:inset 4px 0 0 var(--mag)}.pitem .pn{flex:1 1 220px;min-width:0}.pitem .pn b{display:block;overflow-wrap:anywhere}.pitem .pn span{font-size:13px;color:var(--mut)}.pitem button{flex:none}
 .fig{cursor:zoom-in}.fig .zhint{position:absolute;right:10px;bottom:8px;font-size:12px;color:var(--mut);pointer-events:none}
@@ -86,17 +86,122 @@ body.grande .verd{font-size:clamp(28px,5vw,40px)}body.grande .verd small,body.gr
 body.grande .facts b{font-size:26px}body.grande .fig text{font-size:15px}.seg button{flex:1}
 .mov{font-size:clamp(20px,3.2vw,26px);font-weight:800;line-height:1.2;margin-top:12px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--mag) 12%,transparent);color:var(--ink)}.mov small{display:block;font-weight:400;font-size:15px;color:var(--mut);margin-top:4px}
 h2{font-size:20px;margin:0 0 6px}
+main{padding-bottom:110px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding:4px 2px calc(6px + env(safe-area-inset-bottom));margin:0}
+.bnav button{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;color:var(--ink);font:600 12.5px var(--font,Overpass),sans-serif;min-height:56px;padding:4px 2px;cursor:pointer;border-radius:0}
+.bnav button[aria-current=page]{color:var(--mag);font-weight:800}
+.dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.dcard{display:flex;gap:14px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:16px;padding:14px;cursor:pointer;font:inherit;min-height:76px}
+.dcard b,.ditem b{display:block;font-size:18px}.dcard small,.ditem small{display:block;color:var(--mut);font-size:14px;line-height:1.3}
+.dic{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.dsec{display:grid;gap:8px;margin-bottom:18px;max-width:760px}.dlbl{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:12.5px}
+.ditem{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:60px;cursor:pointer;font:inherit}.ditem>span{flex:1}
+.seguir{display:flex;width:100%;text-align:left;border:0;border-radius:14px;background:var(--ink);color:var(--bg);padding:12px 16px;margin-bottom:12px;font:inherit;cursor:pointer;flex-direction:column}.seguir small{opacity:.8;font-size:13px}.seguir b{font-size:17px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.swatches button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.swatches button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:root[data-theme=sol]{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--ink:#000000;--mut:#1f2a30;--sea:#ffe14d;--line:#000000}
+:root[data-theme=sol] .card,:root[data-theme=sol] .fig{border-width:2px}
+body{font-family:var(--font,Overpass),system-ui,sans-serif}
 @media(prefers-reduced-motion:no-preference){.verd{transition:background .25s}}
 </style></head><body>
-<header><div class="top"><h1>CATOP</h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="pbtn" id="bMenu" aria-label="Abrir menú del proyecto"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6.5h7l2 2h9v10.5H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 13h10M7 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><small>Proyecto</small><b id="projName"></b><small id="projRango" style="display:block;margin-top:2px"></small></span></button><button class="btn sec" id="bGrande" aria-pressed="false" style="min-height:40px;padding:6px 14px">Letra grande</button></div></div>
-<nav role="tablist">
+<header><div class="top"><h1>CATOP</h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="pbtn" id="bMenu" aria-label="Abrir menú del proyecto"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6.5h7l2 2h9v10.5H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 13h10M7 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><small>Proyecto</small><b id="projName"></b><small id="projRango" style="display:block;margin-top:2px"></small></span></button><button class="btn sec hide" id="bGrande" aria-pressed="false">Letra grande</button></div></div>
+<nav role="tablist" class="hide">
 <button role="tab" data-t="medir" aria-selected="true">¿Dónde estoy?</button>
 <button role="tab" data-t="replantear" aria-selected="false">Replantear</button>
 <button role="tab" data-t="cartera" aria-selected="false">Cartera</button>
 <button role="tab" data-t="dovelas" aria-selected="false" class="hide" id="tabDov">Dovelas</button>
 </nav></header>
 <main>
-<section id="t-medir">
+<section id="t-inicio" class="hide">
+ <button class="seguir hide" id="bSeguir"></button>
+ <h2 style="margin:6px 0 10px">¿En qué vas a trabajar?</h2>
+ <div class="dcards">
+ <button class="dcard" data-go="t:replantear"><span class="dic" style="background:#0a84c6"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2v4M5 22l7-16 7 16M8 15h8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Replantear</b><small>Por abscisa, por coordenadas o por línea base</small></span></button>
+ <button class="dcard" data-go="t:levantar"><span class="dic" style="background:#2f8f5b"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 21s-6-6.5-6-11a6 6 0 0 1 12 0c0 4.5-6 11-6 11zM12 8v4M10 10h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Levantamiento</b><small>Tomar puntos en campo con código y exportarlos para AutoCAD</small></span></button>
+ <button class="dcard" data-go="t:vias"><span class="dic" style="background:#13242e"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 21L11 3M16 21L13 3M12 6v2M12 11v2M12 16v2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Vías</b><small>Eje, rasante, peraltes · Cartera · Taludes · Ensanches · Empalmes</small></span></button>
+ <button class="dcard" data-go="t:puentes"><span class="dic" style="background:var(--mag)"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M2 8h20M4 8v4h16V8M7 12v9M17 12v9M5 21h4M15 21h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Estructuras y puentes</b><small>Dovelas · Formaleta del carro · Apoyos y grupos de puntos</small></span></button>
+ <button class="dcard" data-go="v:lista"><span class="dic" style="background:#7a6a3a"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 4h10l6 6v10H4zM14 4v6h6M8 14h8M8 17h5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Proyectos</b><small>Mis proyectos · Traer de Excel o LandXML · Compartir</small></span></button>
+ </div>
+</section>
+<section id="t-vias" class="hide">
+ <button class="btn sec dback" data-go="t:inicio">‹ Inicio</button><h2 style="margin:10px 0">Vías</h2>
+ <div class="dsec"><div class="lbl dlbl">Diseño de la vía</div>
+ <button class="ditem" data-go="v:eje"><span><b>Eje, rasante y peraltes</b><small>Cuadro de PIs o cartera, PIV y peraltes por abscisa</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <button class="ditem" data-go="v:man"><span><b>Vía por coordenadas del eje</b><small>Pegar puntos del eje con Este, Norte y Cota</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <button class="ditem" data-go="v:tal"><span><b>Taludes</b><small>Taludes de corte y lleno por tramos</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <button class="ditem" data-go="v:lin"><span><b>Líneas base</b><small>Replantear respecto a una línea entre dos puntos</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+ <div class="dsec"><div class="lbl dlbl">En campo</div>
+ <button class="ditem" data-go="t:medir"><span><b>¿Dónde estoy?</b><small>Abscisa, corte o lleno y chaflán de un punto medido</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <button class="ditem" data-go="t:replantear"><span><b>Replantear</b><small>Abscisa y desplazamiento, coordenadas o línea</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <button class="ditem" data-go="t:cartera"><span><b>Cartera</b><small>Eje, bordes y puntos para la estación</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+ <div class="dsec"><div class="lbl dlbl">Ajustes de obra</div>
+ <button class="ditem" data-go="v:ens"><span><b>Ensanches / anchos</b><small>Cambiar anchos entre dos abscisas</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <button class="ditem" data-go="v:emp"><span><b>Empalmes forzados</b><small>Llegar a algo ya construido</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+</section>
+<section id="t-puentes" class="hide">
+ <button class="btn sec dback" data-go="t:inicio">‹ Inicio</button><h2 style="margin:10px 0">Estructuras y puentes</h2>
+ <div class="dsec"><div class="lbl dlbl">Superestructura</div>
+ <button class="ditem" data-go="t:dovelas"><span><b>Dovelas y formaleta del carro</b><small>Sección, voladizo, abscisas, coordenadas y quiebres de formaleta</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <p class="note hide" id="pNoDov" style="margin:0">El proyecto abierto no trae dovelas. Abre uno de puente (por ejemplo "Puente El Chivo – vía y apoyos").</p></div>
+ <div class="dsec"><div class="lbl dlbl">Apoyos y elementos</div>
+ <button class="ditem" data-go="rc"><span><b>Replantear un elemento</b><small>Dados, columnas, pilotes, zapatas: escoges el punto en su figura</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <button class="ditem" data-go="v:grp"><span><b>Grupos de puntos</b><small>Crear o editar elementos con sus esquinas y cotas</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+</section>
+<section id="t-levantar" class="hide">
+ <div class="grid">
+  <div class="card">
+   <div class="row"><div><label for="lvSel">Levantamiento</label><select id="lvSel"></select></div><div><label for="lvNom">Nombre</label><input id="lvNom" placeholder="Ej. Bordes vía acceso"></div></div>
+   <div class="btns" style="margin-top:8px"><button class="btn sec" id="lvNuevo">Nuevo levantamiento</button></div>
+   <h2 style="margin-top:16px">Punto</h2>
+   <div class="row3"><div><label for="lvE">Este</label><input id="lvE" inputmode="decimal" autocomplete="off"></div><div><label for="lvN">Norte</label><input id="lvN" inputmode="decimal" autocomplete="off"></div><div><label for="lvZ">Cota</label><input id="lvZ" inputmode="decimal" autocomplete="off"></div></div>
+   <div class="row"><div><label for="lvNum">Número</label><input id="lvNum" autocomplete="off"></div><div><label for="lvCod">Código</label><input id="lvCod" autocomplete="off" autocapitalize="characters" placeholder="BD"></div></div>
+   <div class="chips" id="lvCods"></div>
+   <div class="btns"><button class="btn" id="lvGuardar" style="flex:1;background:var(--mag);color:#fff;font-size:18px;min-height:52px">Guardar punto</button></div>
+   <div id="lvMsg"></div>
+  </div>
+  <div>
+   <div class="fig wide" id="fLev" style="min-height:340px"><span class="ft">Mapa del levantamiento</span></div>
+   <div class="chips" id="lvLeg" style="margin-top:6px"></div>
+   <div class="card" style="margin-top:14px">
+    <div class="btns" style="margin-top:0"><button class="btn sec" data-lvx="xlsx">Exportar a Excel</button><button class="btn sec" data-lvx="dxf">Dibujo para AutoCAD (.dxf)</button><button class="btn sec" data-lvx="txt">Copiar puntos</button></div>
+    <p class="note">El dibujo para AutoCAD (.dxf) se abre directo en AutoCAD o Civil 3D: cada punto en su coordenada real con su número y cota, una capa por código, y una polilínea 3D uniendo los puntos de igual código en el orden en que los levantaste.</p>
+    <div class="scroll" style="max-height:360px;margin-top:8px"><table id="lvTab"></table></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section id="t-archivos" class="hide">
+ <div class="grid2">
+  <div class="card"><h2>Levantamientos</h2><div class="plist" id="arLev"></div></div>
+  <div class="card"><h2>Proyectos</h2><div class="plist" id="arProy"></div></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h2>Copia de seguridad</h2>
+  <p class="note" style="margin:0">Guarda en un solo archivo todos tus proyectos, levantamientos y ajustes. Sirve para pasarlos a otro celular o recuperarlos si se borra el navegador.</p>
+  <div class="btns"><button class="btn" id="arCopia">Guardar copia de todo</button><label class="btn sec" style="display:inline-flex;align-items:center;margin:0;color:var(--ink)">Restaurar una copia<input type="file" id="arRest" accept=".catop,.json" class="hide"></label></div><div id="arMsg"></div>
+  <p class="note" id="arUso"></p>
+ </div>
+</section>
+<section id="t-ajustes" class="hide">
+ <div class="grid2">
+  <div class="card"><h2>Apariencia</h2>
+   <div class="lbl">Modo</div><div class="seg" id="ajTema"><button class="btn sec" data-v="auto">Automático</button><button class="btn sec" data-v="light">Claro</button><button class="btn sec" data-v="dark">Oscuro</button><button class="btn sec" data-v="sol">Pleno sol</button></div>
+   <div class="lbl" style="margin-top:14px">Color principal</div><div class="swatches" id="ajColor"></div>
+   <label for="ajLetra" style="margin-top:14px">Tamaño de letra: <b id="ajLetraV"></b></label><input type="range" id="ajLetra" min="85" max="150" step="5" style="padding:0;accent-color:var(--mag)">
+   <div class="lbl" style="margin-top:14px">Tipo de letra</div><div class="seg" id="ajFuente"><button class="btn sec" data-v="Overpass">Overpass</button><button class="btn sec" data-v="Atkinson Hyperlegible">Muy legible</button><button class="btn sec" data-v="system-ui">Del celular</button><button class="btn sec" data-v="ui-monospace">Máquina</button></div>
+  </div>
+  <div class="card"><h2>Campo</h2>
+   <div class="row"><div><label for="ajDec">Decimales en cotas y coordenadas</label><select id="ajDec"><option value="2">2 (centímetros)</option><option value="3">3 (milímetros)</option><option value="4">4</option></select></div><div><label for="ajTol">Tolerancia "a nivel" (m)</label><input id="ajTol" inputmode="decimal"></div></div>
+   <label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:14px"><input type="checkbox" id="ajVib" style="width:24px;min-height:24px"> Vibrar cuando el punto queda a nivel</label>
+   <label for="ajCods" style="margin-top:14px">Códigos de levantamiento: uno por línea, código y descripción</label>
+   <textarea id="ajCods" style="min-height:150px;white-space:pre"></textarea>
+   <div class="btns"><button class="btn" id="ajGuardarCods">Guardar códigos</button></div>
+   <h2 style="margin-top:18px">Datos</h2>
+   <p class="note" style="margin:0">CATOP versión <b id="ajVer"></b>. Funciona sin internet; se actualiza sola cuando la abres con señal. La copia de seguridad está en Archivos.</p>
+  </div>
+ </div>
+</section>
+<section id="t-medir" class="hide">
  <div class="grid">
   <div class="card">
    <h2>Punto medido</h2>
@@ -108,7 +213,7 @@ h2{font-size:20px;margin:0 0 6px}
    <div><label for="tol">Tolerancia "a nivel" (m)</label><input id="tol" inputmode="decimal" value="0,01"></div></div>
    <div class="btns"><button class="btn" id="bMedir">Calcular</button><button class="btn sec" id="bEjemploM">Probar con un punto</button></div>
   </div>
-  <div><div class="card" id="rMedir"><p class="note">Escribe el Este y el Norte de tu punto.</p></div>
+  <div><div class="card" id="rMedir"><p class="note">Escribe el Este y el Norte de tu punto.</p></div><div class="card" style="margin-top:14px;background:color-mix(in srgb,var(--sea) 45%,var(--panel))"><h2>Guardar en el levantamiento</h2><div class="row"><div><label for="mgNum">Número</label><input id="mgNum" autocomplete="off"></div><div><label for="mgCod">Código</label><input id="mgCod" autocomplete="off" placeholder="LOSA"></div></div><div class="btns"><button class="btn" id="mgGuardar" style="background:var(--mag);color:#fff">Guardar con abscisa y diferencia</button></div><div id="mgMsg"></div></div>
    <div class="figs"><div class="fig wide" id="fSecM"><span class="ft">Sección transversal</span></div><div class="fig" id="fPlaM"><span class="ft">Planta</span></div><div class="fig" id="fPerM"><span class="ft">Perfil de la rasante</span></div></div></div>
  </div>
 </section>
@@ -345,6 +450,7 @@ h2{font-size:20px;margin:0 0 6px}
  <div class="znote">Pellizca o usa + y − para acercar · arrastra con el dedo para moverte</div>
 </div>
 </main>
+<nav class="bnav" id="bnav" aria-label="Menú principal"><button data-bn="inicio"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Inicio</button><button data-bn="medir"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Medir</button><button data-bn="levantar"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 21s-6-6.5-6-11a6 6 0 0 1 12 0c0 4.5-6 11-6 11zM12 8v4M10 10h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Levantar</button><button data-bn="archivos"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6.5h7l2 2h9v10.5H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Archivos</button><button data-bn="ajustes"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Ajustes</button></nav>
 <script src="xlsx.full.min.js"></script>
 <script>
 // Motor de cálculo vial — planta (PIs con espirales), rasante (PIVs), sección (peraltes)
@@ -585,7 +691,8 @@ const SEM = [EJEMPLO, CHIVO, ACC.via, ACC.ampl, CHIVO_APOYOS];
 {
 const $ = id => document.getElementById(id);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fx = (v, d = 3) => (Number.isFinite(v) ? v.toFixed(d) : '—').replace('.', ',').replace('-', '−');
+let DEC = 3;
+const fx = (v, d = DEC) => (Number.isFinite(v) ? v.toFixed(d) : '—').replace('.', ',').replace('-', '−');
 const fK = (s, nd = 2) => { if (!Number.isFinite(s)) return '—'; const neg = s < 0; s = Math.abs(s); let km = Math.floor(s / 1000), m = +(s - km * 1000).toFixed(nd); if (m >= 1000) { km++; m -= 1000; } const [a, b] = m.toFixed(nd).split('.'); return (neg ? '−' : '') + 'K' + km + '+' + a.padStart(3, '0') + ',' + b; };
 const num = str => { if (str == null) return NaN; if (typeof str === 'number') return str; let t = String(str).trim().replace(/\s/g, '').replace('−', '-'); if (!t) return NaN; if (t.includes(',') && t.includes('.')) t = t.replace(/\./g, '').replace(',', '.'); else t = t.replace(',', '.'); return Number(t); };
 const abs = str => { if (typeof str === 'number') return str; let t = String(str || '').trim().replace(/^k/i, ''); if (t.includes('+')) { const [k, m] = t.split('+'); return num(k) * 1000 + num(m); } return num(t); };
@@ -612,7 +719,7 @@ def = lib.lista[lib.act];
 
 /* ---------- pestañas ---------- */
 const tabs = [...document.querySelectorAll('nav button')];
-const ir = t => { tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.t === t)); ['medir', 'replantear', 'cartera', 'dovelas'].forEach(x => $('t-' + x).classList.toggle('hide', x !== t)); redibujar(); };
+let ir = t => { tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.t === t)); ['medir', 'replantear', 'cartera', 'dovelas'].forEach(x => $('t-' + x).classList.toggle('hide', x !== t)); redibujar(); };
 tabs.forEach(b => b.addEventListener('click', () => ir(b.dataset.t)));
 
 /* ---------- gráficos ---------- */
@@ -709,7 +816,7 @@ function dibPerfil(el, v) {
   });
 }
 const figs = [['fSecM', 'medir', dibSeccion], ['fPlaM', 'medir', dibPlanta], ['fPerM', 'medir', dibPerfil], ['fSecR', 'replantear', dibSeccion], ['fPlaR', 'replantear', dibPlanta], ['fPerR', 'replantear', dibPerfil]];
-function redibujar() { if (!P) return; ['fSecM', 'fPlaM', 'fPerM', 'fSecR', 'fPlaR', 'fPerR'].forEach(id => $(id).classList.toggle('hide', !P.eje || (id.endsWith('R') && modo === 'L'))); dibGrupo(); dibTalPrev(); dibLinea(); if ($('fDov').offsetParent) pintarDovelas(); for (const [id, k, f] of figs) { const el = $(id); if (el.offsetParent) f(el, vista[k]); } }
+function redibujar() { if (!P) return; ['fSecM', 'fPlaM', 'fPerM', 'fSecR', 'fPlaR', 'fPerR'].forEach(id => $(id).classList.toggle('hide', !P.eje || (id.endsWith('R') && modo === 'L'))); dibGrupo(); dibTalPrev(); dibLinea(); if ($('fDov').offsetParent) pintarDovelas(); if ($('fLev').offsetParent) dibLev($('fLev')); for (const [id, k, f] of figs) { const el = $(id); if (el.offsetParent) f(el, vista[k]); } }
 const ro = new ResizeObserver(() => redibujar()); figs.forEach(([id]) => ro.observe($(id)));
 
 /* ---------- ¿Dónde estoy? ---------- */
@@ -724,6 +831,7 @@ function medir() {
   h += `<div class="facts"><div><span class="lbl">${ta && !ta.falta ? 'Cota del talud de diseño en tu punto' : 'Cota de diseño' + (esp ? ' (capa)' : '') + ' en tu punto'}</span><b>${fx(zd)}</b></div><div><span class="lbl">Rasante en el eje</span><b>${fx(P.ras.z(u.s).z)}</b></div><div><span class="lbl">Ancho a ese lado</span><b>${fx(u.d < 0 ? c.wI : c.wD, 2)} m</b></div></div>`;
   if (Number.isFinite(zm)) {
     const dif = zm - zd;
+    if (Math.abs(dif) <= tol && cfg.vib && !medir.nivel && navigator.vibrate) navigator.vibrate(180); medir.nivel = Math.abs(dif) <= tol;
     if (Math.abs(dif) <= tol) h += `<div class="verd v-nivel">A NIVEL<small>Diferencia de ${fx(dif * 100, 1)} cm, dentro de la tolerancia.</small></div>`;
     else if (dif > 0) h += `<div class="verd v-corte">CORTE ${fx(dif, 3)} m<small>El terreno está más alto que el diseño: hay que bajar ${fx(dif * 100, 1)} cm.</small></div>`;
     else h += `<div class="verd v-lleno">LLENO ${fx(-dif, 3)} m<small>El terreno está más bajo que el diseño: hay que subir ${fx(-dif * 100, 1)} cm.</small></div>`;
@@ -1629,9 +1737,240 @@ $('dCop').addEventListener('click', () => { const x = dovs()[selDv]; if (!x) ret
 FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && x.caras[selCara]) dibDovela(x.caras[selCara], x, el); }];
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
+/* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
+const VERSION_APP = '2.0 · 28-nov-2026';
+const CFGK = 'catop.cfg', LEVK = 'catop.lev';
+const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
+const FUENTES = { 'Overpass': "'Overpass'", 'Atkinson Hyperlegible': "'Atkinson Hyperlegible'", 'system-ui': 'system-ui', 'ui-monospace': 'ui-monospace, Menlo, Consolas, monospace' };
+let cfg = { tema: 'auto', color: '#d6127e', letra: 100, fuente: 'Overpass', dec: 3, tol: 0.01, vib: true, cods: 'BD Borde derecho\nBI Borde izquierdo\nEJE Eje\nCU Cuneta\nTN Terreno natural\nPO Poste\nAR Árbol\nLOSA Losa o placa construida' };
+try { Object.assign(cfg, JSON.parse(localStorage.getItem(CFGK)) || {}); } catch (e) {}
+const guardarCfg = () => { try { localStorage.setItem(CFGK, JSON.stringify(cfg)); } catch (e) {} };
+function aplicarCfg() {
+  const r = document.documentElement;
+  if (cfg.tema === 'auto') delete r.dataset.theme; else r.dataset.theme = cfg.tema;
+  r.style.setProperty('--mag', cfg.color); r.style.setProperty('--font', FUENTES[cfg.fuente] || "'Overpass'");
+  document.body.style.zoom = (cfg.letra || 100) / 100; DEC = +cfg.dec || 3;
+  $('ajTema').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cfg.tema));
+  $('ajFuente').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cfg.fuente));
+  $('ajColor').innerHTML = COLORES.map(([n, c]) => `<button style="background:${c}" aria-label="Color ${n}" title="${n}" data-c="${c}" aria-pressed="${c === cfg.color}"></button>`).join('');
+  $('ajLetra').value = cfg.letra; $('ajLetraV').textContent = cfg.letra + ' %'; $('ajDec').value = String(cfg.dec);
+  $('ajTol').value = String(cfg.tol).replace('.', ','); $('ajVib').checked = !!cfg.vib; $('ajCods').value = cfg.cods; $('ajVer').textContent = VERSION_APP;
+  redibujar();
+}
+$('ajTema').addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if (!b) return; cfg.tema = b.dataset.v; guardarCfg(); aplicarCfg(); });
+$('ajFuente').addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if (!b) return; cfg.fuente = b.dataset.v; guardarCfg(); aplicarCfg(); });
+$('ajColor').addEventListener('click', ev => { const b = ev.target.closest('[data-c]'); if (!b) return; cfg.color = b.dataset.c; guardarCfg(); aplicarCfg(); });
+$('ajLetra').addEventListener('input', () => { cfg.letra = +$('ajLetra').value; $('ajLetraV').textContent = cfg.letra + ' %'; });
+$('ajLetra').addEventListener('change', () => { guardarCfg(); aplicarCfg(); });
+$('ajDec').addEventListener('change', () => { cfg.dec = +$('ajDec').value; guardarCfg(); aplicarCfg(); });
+$('ajTol').addEventListener('change', () => { const t = Math.abs(num($('ajTol').value)); if (Number.isFinite(t)) { cfg.tol = t; guardarCfg(); $('tol').value = String(t).replace('.', ','); } });
+$('ajVib').addEventListener('change', () => { cfg.vib = $('ajVib').checked; guardarCfg(); });
+$('ajGuardarCods').addEventListener('click', () => { cfg.cods = $('ajCods').value.trim(); guardarCfg(); pintarLev(); $('ajGuardarCods').textContent = 'Guardado ✓'; setTimeout(() => { $('ajGuardarCods').textContent = 'Guardar códigos'; }, 1500); });
+
+/* navegación */
+const SECS = ['inicio', 'vias', 'puentes', 'medir', 'replantear', 'cartera', 'dovelas', 'levantar', 'archivos', 'ajustes'];
+const BNAV = { medir: 'medir', levantar: 'levantar', archivos: 'archivos', ajustes: 'ajustes' };
+const NOMT = { medir: '¿Dónde estoy?', replantear: 'Replantear', cartera: 'Cartera', dovelas: 'Dovelas', levantar: 'Levantamiento' };
+ir = t => {
+  SECS.forEach(x => $('t-' + x).classList.toggle('hide', x !== t));
+  document.querySelectorAll('#bnav [data-bn]').forEach(b => { if (b.dataset.bn === (BNAV[t] || 'inicio')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  if (NOMT[t]) { cfg.ult = t; guardarCfg(); }
+  if (t === 'inicio') { const u = cfg.ult; $('bSeguir').classList.toggle('hide', !u); if (u) $('bSeguir').innerHTML = `<small>Seguir donde ibas</small><b>${esc(NOMT[u])} · ${esc(def.nombre)}</b>`; }
+  if (t === 'puentes') $('pNoDov').classList.toggle('hide', !!(def.dovelas && def.dovelas.length));
+  if (t === 'levantar') pintarLev();
+  if (t === 'archivos') pintarArchivos();
+  if (t === 'medir') mgNumSig();
+  scrollTo(0, 0); redibujar();
+};
+$('bnav').addEventListener('click', ev => { const b = ev.target.closest('[data-bn]'); if (b) ir(b.dataset.bn); });
+$('bSeguir').addEventListener('click', () => { if (cfg.ult) ir(cfg.ult); });
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-go]'); if (!b) return;
+  const g = b.dataset.go;
+  if (g.startsWith('t:')) { const t = g.slice(2); if (t === 'dovelas' && !(def.dovelas && def.dovelas.length)) { $('pNoDov').classList.remove('hide'); return; } ir(t); }
+  else if (g.startsWith('v:')) abrirVentana(g.slice(2));
+  else if (g === 'rc') { ir('replantear'); $('modoC').click(); }
+});
+
+/* levantamiento */
+let lev = { lista: [], act: 0 }, lvEdit = -1;
+try { const l = JSON.parse(localStorage.getItem(LEVK)); if (l && Array.isArray(l.lista)) lev = l; } catch (e) {}
+const guardarLev = () => { try { localStorage.setItem(LEVK, JSON.stringify(lev)); } catch (e) {} };
+const hoy = () => new Date().toLocaleDateString('es-CO', { day: '2-digit', month: 'short' });
+function levAct() { if (!lev.lista.length) { lev.lista.push({ nombre: 'Levantamiento ' + hoy(), fecha: new Date().toISOString(), pts: [] }); lev.act = 0; guardarLev(); } if (!lev.lista[lev.act]) lev.act = 0; return lev.lista[lev.act]; }
+const codigos = () => (cfg.cods || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/^(\S+)\s*(.*)$/); return { c: m[1].toUpperCase(), d: m[2] || '' }; });
+function sigNum(pts) {
+  const u = pts[pts.length - 1]; if (!u) return 'P-001';
+  const m = String(u.n).match(/^(.*?)(\d+)(\D*)$/); if (!m) return u.n + '-1';
+  return m[1] + String(+m[2] + 1).padStart(m[2].length, '0') + m[3];
+}
+const COLCOD = ['#d6127e', '#1f6fb2', '#2f8f5b', '#e2731b', '#7b3fb5', '#00897b', '#8d5524', '#c98a00', '#455a64', '#e0457b'];
+const colCod = c => { const i = codigos().findIndex(k => k.c === c); if (i >= 0) return COLCOD[i % COLCOD.length]; let h = 0; for (const ch of String(c)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COLCOD[h % COLCOD.length]; };
+function pintarLev() {
+  const L = levAct();
+  $('lvSel').innerHTML = lev.lista.map((l, i) => `<option value="${i}">${esc(l.nombre)} (${l.pts.length})</option>`).join(''); $('lvSel').value = String(lev.act);
+  $('lvNom').value = L.nombre;
+  if (lvEdit < 0 && !$('lvNum').dataset.manual) $('lvNum').value = sigNum(L.pts);
+  $('lvGuardar').textContent = lvEdit >= 0 ? `Actualizar punto ${L.pts[lvEdit].n}` : `Guardar punto ${$('lvNum').value || ''}`;
+  $('lvCods').innerHTML = codigos().map(k => `<button type="button" data-cod="${esc(k.c)}" aria-pressed="${$('lvCod').value.toUpperCase() === k.c}" title="${esc(k.d)}">${esc(k.c)}</button>`).join('');
+  const cods = [...new Set(L.pts.map(p => p.c).filter(Boolean))];
+  $('lvLeg').innerHTML = cods.map(c => `<span style="display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600"><span style="width:18px;height:4px;background:${colCod(c)}"></span>${esc(c)}</span>`).join('') + '<span id="lvLegDis" class="hide" style="display:inline-flex;align-items:center;gap:6px;font-size:14px"><span style="width:18px;height:6px;background:var(--line)"></span>Diseño del proyecto</span>';
+  const conS = L.pts.some(p => Number.isFinite(p.s));
+  $('lvTab').innerHTML = `<thead><tr><th>Punto</th><th>Código</th><th>Este</th><th>Norte</th><th>Cota</th>${conS ? '<th>Abscisa</th><th>Desplaz.</th><th>Dif. vs diseño</th>' : ''}<th></th></tr></thead><tbody>` +
+    L.pts.map((p, i) => `<tr><td>${esc(p.n)}</td><td style="color:${colCod(p.c)};font-weight:700">${esc(p.c || '')}</td><td>${fx(p.E)}</td><td>${fx(p.N)}</td><td>${fx(p.Z)}</td>${conS ? `<td>${Number.isFinite(p.s) ? esc(fK(p.s)) : ''}</td><td>${fx(p.d, 2)}</td><td>${Number.isFinite(p.dz) ? fx(p.dz * 100, 1) + ' cm' : ''}</td>` : ''}<td><button class="btn sec" style="min-height:34px;padding:2px 10px" data-lved="${i}">Editar</button> <button class="btn sec" style="min-height:34px;padding:2px 10px" data-lvdel="${i}">Borrar</button></td></tr>`).reverse().join('') + '</tbody>';
+  dibLev($('fLev'));
+}
+function dibLev(el) {
+  if (!el || !el.offsetParent && el !== $('zFig')) return;
+  const L = levAct(), pts = L.pts.filter(p => Number.isFinite(p.E) && Number.isFinite(p.N));
+  SVG(el, (W, H) => {
+    const ink = css('--ink'), mut = css('--mut'), lin = css('--line'), mag = css('--mag');
+    if (!pts.length) return `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="${mut}" font-size="15">Aún no hay puntos: guarda el primero y aquí se va dibujando.</text>`;
+    // diseño cercano
+    let dis = null;
+    if (P && P.eje) {
+      const us = pts.map(p => P.ubicar(p.E, p.N)).filter(u => Math.abs(u.d) < 200 && !u.fuera);
+      if (us.length) {
+        const a = Math.max(P.eje.s0, Math.min(...us.map(u => u.s)) - 15), b = Math.min(P.eje.s1, Math.max(...us.map(u => u.s)) + 15), ss = [];
+        for (let i = 0; i <= 60; i++) ss.push(a + (b - a) * i / 60);
+        dis = { e: ss.map(s => P.punto(s, 0)), i: ss.map(s => P.punto(s, -P.sec(s).wI)), d: ss.map(s => P.punto(s, P.sec(s).wD)) };
+      }
+    }
+    if ($('lvLegDis') && el === $('fLev')) $('lvLegDis').classList.toggle('hide', !dis);
+    const all = [...pts, ...(dis ? [...dis.i, ...dis.d] : [])];
+    let x0 = Math.min(...all.map(p => p.E)), x1 = Math.max(...all.map(p => p.E)), y0 = Math.min(...all.map(p => p.N)), y1 = Math.max(...all.map(p => p.N));
+    const span = Math.max(x1 - x0, y1 - y0, 4), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, pad = 34;
+    const sc = Math.min((W - 2 * pad) / span, (H - 2 * pad) / span) * (el === $('zFig') ? 1 : 1);
+    const X = e => W / 2 + (e - cx) * sc, Y = n => H / 2 - (n - cy) * sc;
+    let o = '';
+    const paso = [1, 2, 5, 10, 20, 50, 100, 200, 500].find(v => v * sc > 50) || 1000;
+    for (let e = Math.floor((cx - W / 2 / sc) / paso) * paso; e < cx + W / 2 / sc; e += paso) o += `<line x1="${X(e)}" x2="${X(e)}" y1="0" y2="${H}" stroke="${lin}" stroke-width="0.6"/>`;
+    for (let n = Math.floor((cy - H / 2 / sc) / paso) * paso; n < cy + H / 2 / sc; n += paso) o += `<line x1="0" x2="${W}" y1="${Y(n)}" y2="${Y(n)}" stroke="${lin}" stroke-width="0.6"/>`;
+    const pl = (Q, st, sw, da) => `<polyline points="${Q.map(p => X(p.E).toFixed(1) + ',' + Y(p.N).toFixed(1)).join(' ')}" fill="none" stroke="${st}" stroke-width="${sw}"${da ? ' stroke-dasharray="6 5"' : ''} stroke-linejoin="round"/>`;
+    if (dis) o += pl(dis.i, lin, 6) + pl(dis.d, lin, 6) + pl(dis.e, mut, 1.2, 1);
+    const por = {}; pts.forEach(p => { (por[p.c || ''] = por[p.c || ''] || []).push(p); });
+    for (const [c, Q] of Object.entries(por)) if (c && Q.length > 1) o += pl(Q, colCod(c), 2.4);
+    const etiq = pts.length <= 40;
+    pts.forEach((p, i) => { const ult = i === pts.length - 1; o += `<circle cx="${X(p.E)}" cy="${Y(p.N)}" r="${ult ? 6 : 3.8}" fill="${colCod(p.c)}"${ult ? ` stroke="${css('--panel')}" stroke-width="2"` : ''}/>`; if (ult) o += `<circle cx="${X(p.E)}" cy="${Y(p.N)}" r="12" fill="none" stroke="${mag}" stroke-width="1.5" opacity=".6"/>`; if (etiq || ult) o += `<text x="${X(p.E) + 7}" y="${Y(p.N) - 6}" font-size="${ult ? 13 : 11}" font-weight="${ult ? 800 : 400}" fill="${ult ? ink : mut}">${esc(p.n)}</text>`; });
+    const sb = [1, 2, 5, 10, 20, 50, 100, 200, 500].find(v => v * sc > 60) || 1000;
+    o += `<g transform="translate(14,${H - 16})"><line x1="0" x2="${sb * sc}" y1="0" y2="0" stroke="${ink}" stroke-width="2"/><line x1="0" x2="0" y1="-5" y2="5" stroke="${ink}" stroke-width="2"/><line x1="${sb * sc}" x2="${sb * sc}" y1="-5" y2="5" stroke="${ink}" stroke-width="2"/><text x="${sb * sc + 6}" y="4" font-size="12" font-weight="700" fill="${ink}">${sb} m</text></g>`;
+    o += `<g transform="translate(${W - 22},${pad})"><path d="M0 -12l6 14-6-4-6 4z" fill="${ink}"/><text x="0" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="${ink}">N</text></g>`;
+    return o;
+  });
+}
+FIGZ.fLev = ['Mapa del levantamiento', el => dibLev(el)];
+{ const el = $('fLev'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fLev')); }
+$('lvSel').addEventListener('change', () => { lev.act = +$('lvSel').value; lvEdit = -1; delete $('lvNum').dataset.manual; guardarLev(); pintarLev(); });
+$('lvNom').addEventListener('change', () => { levAct().nombre = $('lvNom').value.trim() || levAct().nombre; guardarLev(); pintarLev(); });
+$('lvNuevo').addEventListener('click', () => { lev.lista.push({ nombre: 'Levantamiento ' + hoy(), fecha: new Date().toISOString(), pts: [] }); lev.act = lev.lista.length - 1; lvEdit = -1; delete $('lvNum').dataset.manual; guardarLev(); pintarLev(); $('lvNom').focus(); $('lvNom').select(); });
+$('lvNum').addEventListener('input', () => { $('lvNum').dataset.manual = '1'; $('lvGuardar').textContent = lvEdit >= 0 ? 'Actualizar punto' : `Guardar punto ${$('lvNum').value}`; });
+$('lvCod').addEventListener('input', () => { $('lvCods').querySelectorAll('[data-cod]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cod === $('lvCod').value.toUpperCase())); });
+$('lvCods').addEventListener('click', ev => { const b = ev.target.closest('[data-cod]'); if (!b) return; $('lvCod').value = b.dataset.cod; $('lvCod').dispatchEvent(new Event('input')); });
+$('lvGuardar').addEventListener('click', () => {
+  const L = levAct(), E = num($('lvE').value), N = num($('lvN').value), Z = num($('lvZ').value), n = $('lvNum').value.trim(), c = $('lvCod').value.trim().toUpperCase();
+  if (!Number.isFinite(E) || !Number.isFinite(N)) { $('lvMsg').innerHTML = '<div class="msg err">Escribe el Este y el Norte del punto.</div>'; return; }
+  if (!n) { $('lvMsg').innerHTML = '<div class="msg err">Ponle un número al punto.</div>'; return; }
+  if (lvEdit < 0 && L.pts.some(p => p.n === n)) { $('lvMsg').innerHTML = `<div class="msg err">Ya hay un punto ${esc(n)} en este levantamiento. Cambia el número.</div>`; return; }
+  const p = { n, c, E, N, Z: Number.isFinite(Z) ? Z : NaN, t: Date.now() };
+  if (lvEdit >= 0) { L.pts[lvEdit] = { ...L.pts[lvEdit], ...p }; $('lvMsg').innerHTML = `<div class="msg ok">Punto ${esc(n)} actualizado.</div>`; lvEdit = -1; }
+  else { L.pts.push(p); $('lvMsg').innerHTML = `<div class="msg ok">Guardado ${esc(n)}${c ? ' · ' + esc(c) : ''}. Van ${L.pts.length} puntos.</div>`; }
+  guardarLev(); ['lvE', 'lvN', 'lvZ'].forEach(k => { $(k).value = ''; }); delete $('lvNum').dataset.manual; pintarLev(); $('lvE').focus();
+});
+$('lvTab').addEventListener('click', ev => {
+  const L = levAct(), e = ev.target.closest('[data-lved]'), d = ev.target.closest('[data-lvdel]');
+  if (e) { lvEdit = +e.dataset.lved; const p = L.pts[lvEdit]; $('lvE').value = fx(p.E, 3).replace('−', '-'); $('lvN').value = fx(p.N, 3).replace('−', '-'); $('lvZ').value = Number.isFinite(p.Z) ? fx(p.Z, 3).replace('−', '-') : ''; $('lvNum').value = p.n; $('lvCod').value = p.c || ''; pintarLev(); $('lvE').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  if (d) { const i = +d.dataset.lvdel, p = L.pts[i]; if (!confirm(`¿Borrar el punto ${p.n}?`)) return; L.pts.splice(i, 1); lvEdit = -1; guardarLev(); pintarLev(); $('lvMsg').innerHTML = `<div class="msg ok">Punto ${esc(p.n)} borrado.</div>`; }
+});
+/* exportar */
+const n6 = v => Number.isFinite(v) ? v.toFixed(4) : '';
+function filasLev(L) {
+  const conS = L.pts.some(p => Number.isFinite(p.s));
+  return [['Punto', 'Este', 'Norte', 'Cota', 'Código', ...(conS ? ['Abscisa', 'Desplazamiento (m, + der.)', 'Cota diseño', 'Diferencia (m)'] : [])],
+    ...L.pts.map(p => [p.n, +n6(p.E), +n6(p.N), Number.isFinite(p.Z) ? +n6(p.Z) : '', p.c || '', ...(conS ? [Number.isFinite(p.s) ? fK(p.s, 3).replace('K', '') : '', Number.isFinite(p.d) ? +p.d.toFixed(3) : '', Number.isFinite(p.zd) ? +p.zd.toFixed(3) : '', Number.isFinite(p.dz) ? +p.dz.toFixed(3) : ''] : [])])];
+}
+function dxfLev(L) {
+  const o = ['0', 'SECTION', '2', 'ENTITIES'], A = (...kv) => o.push(...kv.map(String)), aci = c => [1, 5, 3, 30, 6, 4, 34, 2, 8, 220][COLCOD.indexOf(colCod(c)) >= 0 ? COLCOD.indexOf(colCod(c)) : 7];
+  const lay = c => 'CATOP-' + (String(c || 'SIN_CODIGO').replace(/[^A-Za-z0-9_-]/g, '_'));
+  for (const p of L.pts) {
+    const z = Number.isFinite(p.Z) ? p.Z : 0, ly = lay(p.c), col = aci(p.c);
+    A(0, 'POINT', 8, ly, 62, col, 10, n6(p.E), 20, n6(p.N), 30, n6(z));
+    A(0, 'TEXT', 8, ly + '-NUM', 62, col, 10, n6(p.E + 0.15), 20, n6(p.N + 0.15), 30, n6(z), 40, '0.25', 1, p.n);
+    if (Number.isFinite(p.Z)) A(0, 'TEXT', 8, ly + '-COTA', 62, 8, 10, n6(p.E + 0.15), 20, n6(p.N - 0.35), 30, n6(z), 40, '0.2', 1, p.Z.toFixed(3));
+  }
+  const por = {}; L.pts.forEach(p => { if (p.c) (por[p.c] = por[p.c] || []).push(p); });
+  for (const [c, Q] of Object.entries(por)) if (Q.length > 1) {
+    A(0, 'POLYLINE', 8, lay(c), 62, aci(c), 66, 1, 70, 8);
+    for (const p of Q) A(0, 'VERTEX', 8, lay(c), 10, n6(p.E), 20, n6(p.N), 30, n6(Number.isFinite(p.Z) ? p.Z : 0), 70, 32);
+    A(0, 'SEQEND', 8, lay(c));
+  }
+  A(0, 'ENDSEC', 0, 'EOF'); return o.join('\r\n');
+}
+async function entregar(nombre, blob, msgEl) {
+  const f = new File([blob], nombre, { type: blob.type });
+  try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: nombre }); msgEl.innerHTML = `<div class="msg ok">${esc(nombre)} listo para enviar.</div>`; return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); msgEl.innerHTML = `<div class="msg ok">Se descargó ${esc(nombre)}. Si no aparece en Descargas, usa "Copiar puntos".</div>`; }
+  catch (e) { msgEl.innerHTML = '<div class="msg err">Este navegador no dejó guardar el archivo. Usa "Copiar puntos" y pégalo en Excel.</div>'; }
+}
+const nomArch = L => (L.nombre || 'Levantamiento').replace(/[\\/:*?"<>|]+/g, '-');
+async function exportarLev(L, tipo, msgEl) {
+  if (!L.pts.length) { msgEl.innerHTML = '<div class="msg err">Este levantamiento no tiene puntos.</div>'; return; }
+  if (tipo === 'xlsx') {
+    const F = filasLev(L);
+    if (typeof XLSX !== 'undefined') { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(F), 'Puntos'); const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }); await entregar(nomArch(L) + '.xlsx', new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), msgEl); }
+    else await entregar(nomArch(L) + '.csv', new Blob(['﻿' + F.map(r => r.join(';')).join('\r\n')], { type: 'text/csv' }), msgEl);
+  } else if (tipo === 'dxf') await entregar(nomArch(L) + '.dxf', new Blob([dxfLev(L)], { type: 'application/dxf' }), msgEl);
+  else { const t = filasLev(L).map(r => r.join('\t')).join('\n'); try { await navigator.clipboard.writeText(t); msgEl.innerHTML = `<div class="msg ok">${L.pts.length} puntos copiados: pégalos en Excel.</div>`; } catch (e) { msgEl.innerHTML = '<div class="msg err">El navegador no dejó copiar.</div>'; } }
+}
+document.querySelectorAll('[data-lvx]').forEach(b => b.addEventListener('click', () => exportarLev(levAct(), b.dataset.lvx === 'scr' ? 'dxf' : b.dataset.lvx, $('lvMsg'))));
+/* guardar desde ¿Dónde estoy? */
+function mgNumSig() { if (!$('mgNum').dataset.manual) $('mgNum').value = sigNum(levAct().pts); }
+$('mgNum').addEventListener('input', () => { $('mgNum').dataset.manual = '1'; });
+$('mgGuardar').addEventListener('click', () => {
+  const E = num($('mE').value), N = num($('mN').value), Z = num($('mZ').value), n = $('mgNum').value.trim(), c = $('mgCod').value.trim().toUpperCase(), L = levAct();
+  if (!Number.isFinite(E) || !Number.isFinite(N)) { $('mgMsg').innerHTML = '<div class="msg err">Primero escribe el Este y el Norte del punto.</div>'; return; }
+  if (!n || L.pts.some(p => p.n === n)) { $('mgMsg').innerHTML = `<div class="msg err">${n ? 'Ya existe el punto ' + esc(n) + '. Cambia el número.' : 'Ponle un número al punto.'}</div>`; return; }
+  const p = { n, c, E, N, Z: Number.isFinite(Z) ? Z : NaN, t: Date.now() };
+  if (P && P.eje) { const u = P.ubicar(E, N), esp = num($('esp').value) || 0; p.s = u.s; p.d = u.d; p.zd = P.cotaDiseno(u.s, u.d) - esp; if (Number.isFinite(Z)) p.dz = Z - p.zd; }
+  L.pts.push(p); guardarLev(); delete $('mgNum').dataset.manual; mgNumSig();
+  $('mgMsg').innerHTML = `<div class="msg ok">Guardado ${esc(n)} en "${esc(L.nombre)}"${Number.isFinite(p.dz) ? ` (${p.dz >= 0 ? '+' : ''}${fx(p.dz * 100, 1)} cm contra diseño)` : ''}.</div>`;
+});
+
+/* archivos */
+const bytes = s => new Blob([s || '']).size;
+function pintarArchivos() {
+  $('arLev').innerHTML = lev.lista.length ? lev.lista.map((l, i) => `<div class="pitem"><div style="flex:1;min-width:180px"><b>${esc(l.nombre)}</b><br><span class="note">${l.pts.length} puntos · ${esc(new Date(l.fecha).toLocaleDateString('es-CO'))}</span></div><button class="btn sec" data-arl="abrir" data-i="${i}">Abrir</button><button class="btn sec" data-arl="xlsx" data-i="${i}">Excel</button><button class="btn sec" data-arl="dxf" data-i="${i}">AutoCAD</button><button class="btn sec" data-arl="borrar" data-i="${i}">Borrar</button></div>`).join('') : '<p class="note">Aún no hay levantamientos.</p>';
+  $('arProy').innerHTML = lib.lista.map((p, i) => `<div class="pitem${i === lib.act ? ' on' : ''}"><div style="flex:1;min-width:180px"><b>${esc(p.nombre)}</b><br><span class="note">${esc(infoProy(p))}</span></div><button class="btn sec" data-arp="abrir" data-i="${i}">${i === lib.act ? 'Abierto' : 'Abrir'}</button><button class="btn sec" data-arp="exp" data-i="${i}">Guardar archivo</button></div>`).join('');
+  let tot = 0; try { for (const k of Object.keys(localStorage)) tot += bytes(localStorage.getItem(k)); } catch (e) {}
+  $('arUso').textContent = `Ocupado en este celular: ${fx(tot / 1048576, 1)} MB.`;
+}
+$('arLev').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-arl]'); if (!b) return; const i = +b.dataset.i, L = lev.lista[i];
+  if (b.dataset.arl === 'abrir') { lev.act = i; guardarLev(); ir('levantar'); }
+  else if (b.dataset.arl === 'borrar') { if (!confirm(`¿Borrar el levantamiento "${L.nombre}" con sus ${L.pts.length} puntos?`)) return; lev.lista.splice(i, 1); lev.act = 0; guardarLev(); pintarArchivos(); }
+  else exportarLev(L, b.dataset.arl, $('arMsg'));
+});
+$('arProy').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-arp]'); if (!b) return; const i = +b.dataset.i;
+  if (b.dataset.arp === 'abrir') { abrirProy(i); cerrarVentana(); pintarArchivos(); }
+  else entregar(lib.lista[i].nombre.replace(/[\\/:*?"<>|]+/g, '-') + '.catop', new Blob([JSON.stringify({ catop: 2, proyecto: lib.lista[i] })], { type: 'application/json' }), $('arMsg'));
+});
+$('arCopia').addEventListener('click', () => entregar(`CATOP copia ${new Date().toISOString().slice(0, 10)}.catop`, new Blob([JSON.stringify({ catop: 2, lib, lev, cfg })], { type: 'application/json' }), $('arMsg')));
+$('arRest').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.proyecto) { lib.lista.push(d.proyecto); guardarLib(); pintarArchivos(); $('arMsg').innerHTML = `<div class="msg ok">Proyecto "${esc(d.proyecto.nombre)}" agregado.</div>`; return; }
+    if (!d.lib || !d.lib.lista) throw new Error('no es una copia de CATOP');
+    if (!confirm(`Esta copia trae ${d.lib.lista.length} proyectos y ${(d.lev && d.lev.lista || []).length} levantamientos. Reemplaza lo que hay ahora en este celular. ¿Seguir?`)) return;
+    localStorage.setItem(LIBK, JSON.stringify(d.lib)); if (d.lev) localStorage.setItem(LEVK, JSON.stringify(d.lev)); if (d.cfg) localStorage.setItem(CFGK, JSON.stringify(d.cfg)); location.reload();
+  } catch (e) { $('arMsg').innerHTML = `<div class="msg err">No se pudo restaurar: ${esc(e.message)}.</div>`; }
+});
+
 /* ---------- arranque ---------- */
 if (!aplicar(def)) aplicar(clon(VACIO));
 $('bEjemploM').click();
+$('tol').value = String(cfg.tol).replace('.', ',');
+aplicarCfg(); ir('inicio');
 }
 
 </script>
