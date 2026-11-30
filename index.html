@@ -87,6 +87,28 @@ body.grande .facts b{font-size:26px}body.grande .fig text{font-size:15px}.seg bu
 .mov{font-size:clamp(20px,3.2vw,26px);font-weight:800;line-height:1.2;margin-top:12px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--mag) 12%,transparent);color:var(--ink)}.mov small{display:block;font-weight:400;font-size:15px;color:var(--mut);margin-top:4px}
 h2{font-size:20px;margin:0 0 6px}
 main{padding-bottom:110px}
+.mapwrap{position:relative;height:min(68vh,640px);min-height:320px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#dfe6e9;touch-action:none}
+.mapwrap canvas{width:100%;height:100%;display:block}
+.mapbtns{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}
+.mapbtns .btn{min-width:48px;min-height:48px;font-size:22px;padding:0;background:var(--panel);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.mapbtns #mapYo{background:var(--ink);color:var(--bg)}.mapbtns #mapYo.on{background:#1e88e5;color:#fff}
+.mapattr{position:absolute;left:6px;bottom:4px;font-size:10px;background:rgba(255,255,255,.75);color:#333;padding:1px 5px;border-radius:4px}
+.mapinfo{position:absolute;left:10px;right:70px;top:10px;background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 12px;box-shadow:0 2px 8px rgba(0,0,0,.3);font-size:14px;max-height:45%;overflow:auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom));background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:60;font-size:15px}
+.calcfab{position:fixed;left:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:35;width:56px;height:56px;border-radius:28px;border:0;background:var(--ink);color:var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.calc{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--panel);color:var(--ink);border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.3);padding:10px 12px calc(12px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+.calc .cdisp{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:right}
+.calc .cexp{font-size:20px;min-height:28px;word-break:break-all;font-variant-numeric:tabular-nums}
+.calc .cres{font-size:30px;font-weight:800;min-height:38px;word-break:break-all;font-variant-numeric:tabular-nums}
+.calc .ckeys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.calc .ckeys button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 18px var(--font,Overpass),sans-serif;cursor:pointer;padding:0}
+.calc .ckeys .f{font-size:14px;background:color-mix(in srgb,var(--sea) 40%,var(--panel))}
+.calc .ckeys .op{background:color-mix(in srgb,var(--ink) 12%,var(--bg))}
+.calc .ckeys .eq{background:var(--mag);color:#fff;border-color:var(--mag)}
+.calc .chead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.calc .chead b{flex:1;font-size:17px}
+.calc .chead button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px var(--font,Overpass),sans-serif}
+.calc .chist{font-size:13px;color:var(--mut);max-height:54px;overflow:auto;text-align:right}
 .estfab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:35;display:flex;align-items:center;gap:10px;min-height:64px;padding:0 24px;border:0;border-radius:32px;background:var(--mag);color:#fff;font:700 20px var(--font,Overpass),sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer}.estfab:disabled{opacity:.7}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding:4px 2px calc(6px + env(safe-area-inset-bottom));margin:0}
 .bnav button{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;color:var(--ink);font:600 12.5px var(--font,Overpass),sans-serif;min-height:56px;padding:4px 2px;cursor:pointer;border-radius:0}
@@ -122,6 +144,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  <button class="dcard" data-go="t:levantar"><span class="dic" style="background:#2f8f5b"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 21s-6-6.5-6-11a6 6 0 0 1 12 0c0 4.5-6 11-6 11zM12 8v4M10 10h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Levantamiento</b><small>Tomar puntos en campo con código y exportarlos para AutoCAD</small></span></button>
  <button class="dcard" data-go="t:vias"><span class="dic" style="background:#13242e"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 21L11 3M16 21L13 3M12 6v2M12 11v2M12 16v2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Vías</b><small>Eje, rasante, peraltes · Cartera · Taludes · Ensanches · Empalmes</small></span></button>
  <button class="dcard" data-go="t:puentes"><span class="dic" style="background:var(--mag)"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M2 8h20M4 8v4h16V8M7 12v9M17 12v9M5 21h4M15 21h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Estructuras y puentes</b><small>Dovelas · Formaleta del carro · Apoyos y grupos de puntos</small></span></button>
+ <button class="dcard" data-go="t:mapa"><span class="dic" style="background:#2e7d32"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Mapa (KML / KMZ)</b><small>Ver archivos de Google Earth o AutoCAD y tu ubicación en tiempo real</small></span></button>
  <button class="dcard" data-go="t:tunel"><span class="dic" style="background:#6d4c41"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 21V11a9 9 0 0 1 18 0v10M7 21v-9a5 5 0 0 1 10 0v9M3 21h18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Túneles</b><small>Secciones, viga base, sobre y subexcavación, cartera</small></span></button>
  <button class="dcard" data-go="v:menu"><span class="dic" style="background:#7a6a3a"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 4h10l6 6v10H4zM14 4v6h6M8 14h8M8 17h5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Proyectos</b><small>Menú del proyecto · Datos · Ensanches · Empalmes · Grupos de puntos</small></span></button>
  </div>
@@ -328,6 +351,31 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
     <div class="fig wide" id="fDov" style="margin-top:10px;min-height:320px"></div>
     <div class="scroll" style="margin-top:12px"><table id="dTab"></table></div>
     <div class="btns"><button class="btn sec" id="dCop">Copiar puntos (pegar en Excel)</button></div><div id="dMsg"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section id="t-mapa" class="hide">
+ <button class="btn sec dback" data-go="t:inicio">‹ Inicio</button><h2 style="margin:10px 0">Mapa</h2>
+ <div class="grid" style="grid-template-columns:minmax(0,1fr)">
+  <div class="mapwrap" id="mapWrap"><canvas id="mapCv"></canvas>
+   <div class="mapbtns"><button class="btn sec" id="mapMas" aria-label="Acercar">+</button><button class="btn sec" id="mapMenos" aria-label="Alejar">−</button><button class="btn sec" id="mapTodo" aria-label="Ver todo">⤢</button><button class="btn" id="mapYo" aria-label="Mi ubicación">◎</button></div>
+   <div class="mapattr" id="mapAttr"></div>
+   <div class="mapinfo hide" id="mapInfo"></div>
+  </div>
+  <div class="card" id="mapGps"><p class="note" style="margin:0">Toca ◎ para ver tu ubicación en tiempo real (pide permiso de ubicación).</p></div>
+  <div class="grid2">
+   <div class="card"><h2>Capas</h2>
+    <div class="btns" style="margin-top:0"><label class="btn" style="display:inline-flex;align-items:center;margin:0">Cargar KML o KMZ<input type="file" id="mapFile" accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz" multiple class="hide"></label></div>
+    <div id="mapMsg"></div><div id="mapCapas" style="margin-top:10px"></div>
+   </div>
+   <div class="card"><h2>Fondo y proyecto</h2>
+    <label for="mapFondo">Fondo del mapa (necesita señal)</label>
+    <select id="mapFondo"><option value="sat">Satélite</option><option value="osm">Mapa de calles</option><option value="no">Sin fondo</option></select>
+    <label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:12px"><input type="checkbox" id="mapEje" style="width:24px;min-height:24px" checked> Mostrar el eje del proyecto abierto</label>
+    <label for="mapSis">Sistema de coordenadas de los proyectos</label>
+    <select id="mapSis"><option value="ctm12">Origen Nacional (CTM12)</option><option value="bog">MAGNA-SIRGAS Bogotá</option><option value="oes">MAGNA-SIRGAS Oeste</option><option value="ooe">MAGNA-SIRGAS Oeste Oeste</option><option value="ece">MAGNA-SIRGAS Este Central</option><option value="ees">MAGNA-SIRGAS Este Este</option><option value="utm17">UTM zona 17 Norte</option><option value="utm18">UTM zona 18 Norte</option><option value="utm19">UTM zona 19 Norte</option><option value="utm18s">UTM zona 18 Sur</option><option value="no">No mostrar en el mapa</option></select>
+    <p class="note">Escoge el sistema en que están las coordenadas de tus proyectos. Con eso la app pone el eje sobre la imagen, pasa tu GPS a Este/Norte y te dice en qué abscisa estás. La imagen satelital sirve en cualquier zona. El GPS del celular tiene error de 3 a 10 m: sirve para ubicarte, no para replantear.</p>
    </div>
   </div>
  </div>
@@ -573,6 +621,20 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  <div class="znote">Pellizca o usa + y − para acercar · arrastra con el dedo para moverte</div>
 </div>
 </main>
+<button class="calcfab" id="calcFab" aria-label="Calculadora"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="5.5" width="8" height="3.5" rx=".8" fill="currentColor"/><circle cx="9" cy="12.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12.5" r="1.1" fill="currentColor"/><circle cx="15" cy="12.5" r="1.1" fill="currentColor"/><circle cx="9" cy="16" r="1.1" fill="currentColor"/><circle cx="12" cy="16" r="1.1" fill="currentColor"/><circle cx="15" cy="16" r="1.1" fill="currentColor"/><circle cx="9" cy="19" r="1.1" fill="currentColor"/><circle cx="12" cy="19" r="1.1" fill="currentColor"/><circle cx="15" cy="19" r="1.1" fill="currentColor"/></svg></button>
+<div class="calc hide" id="calc" role="dialog" aria-label="Calculadora científica">
+ <div class="chead"><b>Calculadora</b><button id="cAng">GRA</button><button id="cCop">Copiar</button><button id="cCerrar" aria-label="Cerrar calculadora">✕</button></div>
+ <div class="cdisp"><div class="chist" id="cHist"></div><div class="cexp" id="cExp"></div><div class="cres" id="cRes">0</div></div>
+ <div class="ckeys" id="cKeys">
+  <button class="f" data-k="sin(">sin</button><button class="f" data-k="cos(">cos</button><button class="f" data-k="tan(">tan</button><button class="f" data-k="√(">√</button><button class="f" data-k="^">xʸ</button>
+  <button class="f" data-k="asin(">sin⁻¹</button><button class="f" data-k="acos(">cos⁻¹</button><button class="f" data-k="atan(">tan⁻¹</button><button class="f" data-k="^2">x²</button><button class="f" data-k="π">π</button>
+  <button class="f" data-k="log(">log</button><button class="f" data-k="ln(">ln</button><button class="f" data-k="gms">°′″</button><button class="f" data-k="(">(</button><button class="f" data-k=")">)</button>
+  <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="÷">÷</button><button class="op" data-k="C">C</button>
+  <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="×">×</button><button class="op" data-k="⌫">⌫</button>
+  <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="op" data-k="−">−</button><button class="op" data-k="Ans">Ans</button>
+  <button data-k="0">0</button><button data-k=",">,</button><button class="op" data-k="%">%</button><button class="op" data-k="+">+</button><button class="eq" data-k="=">=</button>
+ </div>
+</div>
 <button class="estfab hide" id="estFab" aria-label="Medir con la estación"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><b>Medir</b></button>
 <nav class="bnav" id="bnav" aria-label="Menú principal"><button data-bn="inicio"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Inicio</button><button data-bn="medir"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Medir</button><button data-bn="levantar"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 21s-6-6.5-6-11a6 6 0 0 1 12 0c0 4.5-6 11-6 11zM12 8v4M10 10h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Levantar</button><button data-bn="archivos"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6.5h7l2 2h9v10.5H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Archivos</button><button data-bn="ajustes"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Ajustes</button></nav>
 <script src="xlsx.full.min.js"></script>
@@ -1030,6 +1092,7 @@ def = lib.lista[lib.act];
 
 /* ---------- pestañas ---------- */
 const tabs = [...document.querySelectorAll('nav button')];
+let navListo = false;
 let ir = t => { tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.t === t)); ['medir', 'replantear', 'cartera', 'dovelas'].forEach(x => $('t-' + x).classList.toggle('hide', x !== t)); redibujar(); };
 tabs.forEach(b => b.addEventListener('click', () => ir(b.dataset.t)));
 
@@ -2049,7 +2112,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.6 · 30-nov-2026';
+const VERSION_APP = '2.9 · 30-nov-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -2085,10 +2148,11 @@ $('ajVib').addEventListener('change', () => { cfg.vib = $('ajVib').checked; guar
 $('ajGuardarCods').addEventListener('click', () => { cfg.cods = $('ajCods').value.trim(); guardarCfg(); pintarLev(); $('ajGuardarCods').textContent = 'Guardado ✓'; setTimeout(() => { $('ajGuardarCods').textContent = 'Guardar códigos'; }, 1500); });
 
 /* navegación */
-const SECS = ['inicio', 'vias', 'puentes', 'medir', 'replantear', 'cartera', 'dovelas', 'tunel', 'levantar', 'archivos', 'ajustes'];
+const SECS = ['inicio', 'vias', 'puentes', 'medir', 'replantear', 'cartera', 'dovelas', 'tunel', 'mapa', 'levantar', 'archivos', 'ajustes'];
 const BNAV = { medir: 'medir', levantar: 'levantar', archivos: 'archivos', ajustes: 'ajustes' };
 const NOMT = { medir: '¿Dónde estoy?', replantear: 'Replantear', cartera: 'Cartera', dovelas: 'Dovelas', tunel: 'Túnel', levantar: 'Levantamiento' };
 ir = t => {
+  if (navListo && !navBloq) { const a = SECS.find(x => !$('t-' + x).classList.contains('hide')); if (a && a !== t) { NAVP.push(a); if (NAVP.length > 30) NAVP.shift(); } if (t === 'inicio') NAVP.length = 0; navGuardia(); }
   SECS.forEach(x => $('t-' + x).classList.toggle('hide', x !== t));
   document.querySelectorAll('#bnav [data-bn]').forEach(b => { if (b.dataset.bn === (BNAV[t] || 'inicio')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (NOMT[t]) { cfg.ult = t; guardarCfg(); }
@@ -2097,6 +2161,7 @@ ir = t => {
   if (t === 'levantar') pintarLev();
   if (t === 'archivos') pintarArchivos();
   if (t === 'tunel') { TM = null; tuMarco(); pintarTunel(); }
+  if (t === 'mapa') abrirMapa();
   if (typeof estFab === 'function') estFab();
   if (t === 'medir') mgNumSig();
   scrollTo(0, 0); redibujar();
@@ -2632,7 +2697,7 @@ function estEstado() {
 }
 function estAvisar(t, ok = true) { const id = { medir: 'rMedir', levantar: 'lvMsg', tunel: 'tuRes', replantear: 'rRep' }[secActual()]; estLog(t); const d = document.createElement('div'); d.className = 'msg ' + (ok ? 'ok' : 'err'); d.textContent = '📡 ' + t; const box = $('estUlt'); box.textContent = t; if (id && $(id)) { const v = $(id).querySelector('.estAviso'); if (v) v.remove(); d.classList.add('estAviso'); $(id).prepend(d); } }
 const secActual = () => (SECS.find(x => !$('t-' + x).classList.contains('hide')) || '');
-const fC = v => String(+v.toFixed(4)).replace('.', ',');
+const fC = v => v.toFixed(3).replace('.', ',');
 function estRecibir(linea) {
   estLog('← ' + linea.trim());
   if (estEspera && estEspera(linea)) return;
@@ -2690,6 +2755,265 @@ $('estSimB').addEventListener('click', () => { const l = $('estSim').value.trim(
 if ('serial' in navigator) navigator.serial.addEventListener('disconnect', ev => { if (ev.target === estPort || ev.port === estPort) { estPort = null; estLog('La estación se desconectó.'); estEstado(); } });
 $('estFab').addEventListener('click', estBotonMedir);
 estEstado(); window.estRecibir = estRecibir; window.estConectar = estConectar;
+
+/* ---------- MAPA KML / KMZ + GPS ---------- */
+// coordenadas: lon/lat WGS84 -> Web Mercator (m)
+const RT = 6378137, mx = lon => lon * Math.PI / 180 * RT, my = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * RT;
+const ilon = x => x / RT * 180 / Math.PI, ilat = y => (2 * Math.atan(Math.exp(y / RT)) - Math.PI / 2) * 180 / Math.PI;
+// CTM12 (Origen Nacional, EPSG:9377): Transversa de Mercator GRS80
+const SISTEMAS = {
+  ctm12: { n: 'Origen Nacional (CTM12)', k0: 0.9992, lat0: 4, lon0: -73, FE: 5000000, FN: 2000000 },
+  bog: { n: 'MAGNA-SIRGAS Bogotá', k0: 1, lat0: 4.596200417, lon0: -74.077507917, FE: 1000000, FN: 1000000 },
+  oes: { n: 'MAGNA-SIRGAS Oeste', k0: 1, lat0: 4.596200417, lon0: -77.077507917, FE: 1000000, FN: 1000000 },
+  ooe: { n: 'MAGNA-SIRGAS Oeste Oeste', k0: 1, lat0: 4.596200417, lon0: -80.077507917, FE: 1000000, FN: 1000000 },
+  ece: { n: 'MAGNA-SIRGAS Este Central', k0: 1, lat0: 4.596200417, lon0: -71.077507917, FE: 1000000, FN: 1000000 },
+  ees: { n: 'MAGNA-SIRGAS Este Este', k0: 1, lat0: 4.596200417, lon0: -68.077507917, FE: 1000000, FN: 1000000 },
+  utm17: { n: 'UTM zona 17 Norte', k0: 0.9996, lat0: 0, lon0: -81, FE: 500000, FN: 0 },
+  utm18: { n: 'UTM zona 18 Norte', k0: 0.9996, lat0: 0, lon0: -75, FE: 500000, FN: 0 },
+  utm19: { n: 'UTM zona 19 Norte', k0: 0.9996, lat0: 0, lon0: -69, FE: 500000, FN: 0 },
+  utm18s: { n: 'UTM zona 18 Sur', k0: 0.9996, lat0: 0, lon0: -75, FE: 500000, FN: 10000000 }
+};
+const CTM = { a: 6378137, f: 1 / 298.257222101, ...SISTEMAS.ctm12 };
+const sisAct = () => { const k = $('mapSis').value; return k === 'no' ? null : k; };
+function usarSis() { const k = sisAct(); Object.assign(CTM, SISTEMAS[k || 'ctm12']); return k; }
+function tmPar() { const { a, f } = CTM, e2 = f * (2 - f), ep2 = e2 / (1 - e2); return { a, e2, ep2 }; }
+function mArc(phi) { const { a, e2 } = tmPar(), e4 = e2 * e2, e6 = e4 * e2; return a * ((1 - e2 / 4 - 3 * e4 / 64 - 5 * e6 / 256) * phi - (3 * e2 / 8 + 3 * e4 / 32 + 45 * e6 / 1024) * Math.sin(2 * phi) + (15 * e4 / 256 + 45 * e6 / 1024) * Math.sin(4 * phi) - (35 * e6 / 3072) * Math.sin(6 * phi)); }
+function geoACTM(lat, lon) {
+  const { a, e2, ep2 } = tmPar(), k0 = CTM.k0, phi = lat * Math.PI / 180, lam = (lon - CTM.lon0) * Math.PI / 180;
+  const N = a / Math.sqrt(1 - e2 * Math.sin(phi) ** 2), T = Math.tan(phi) ** 2, C = ep2 * Math.cos(phi) ** 2, A = lam * Math.cos(phi), M = mArc(phi), M0 = mArc(CTM.lat0 * Math.PI / 180);
+  const E = CTM.FE + k0 * N * (A + (1 - T + C) * A ** 3 / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A ** 5 / 120);
+  const Nn = CTM.FN + k0 * (M - M0 + N * Math.tan(phi) * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * A ** 4 / 24 + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A ** 6 / 720));
+  return { E, N: Nn };
+}
+function ctmAGeo(E, Nn) {
+  const { a, e2, ep2 } = tmPar(), k0 = CTM.k0, M = mArc(CTM.lat0 * Math.PI / 180) + (Nn - CTM.FN) / k0, e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+  const mu = M / (a * (1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 ** 3 / 256));
+  const p1 = mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * Math.sin(2 * mu) + (21 * e1 * e1 / 16 - 55 * e1 ** 4 / 32) * Math.sin(4 * mu) + (151 * e1 ** 3 / 96) * Math.sin(6 * mu) + (1097 * e1 ** 4 / 512) * Math.sin(8 * mu);
+  const N1 = a / Math.sqrt(1 - e2 * Math.sin(p1) ** 2), T1 = Math.tan(p1) ** 2, C1 = ep2 * Math.cos(p1) ** 2, R1 = a * (1 - e2) / (1 - e2 * Math.sin(p1) ** 2) ** 1.5, D = (E - CTM.FE) / (N1 * k0);
+  const lat = p1 - (N1 * Math.tan(p1) / R1) * (D * D / 2 - (5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * ep2) * D ** 4 / 24 + (61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 252 * ep2 - 3 * C1 * C1) * D ** 6 / 720);
+  const lon = CTM.lon0 * Math.PI / 180 + (D - (1 + 2 * T1 + C1) * D ** 3 / 6 + (5 - 2 * C1 + 28 * T1 - 3 * C1 * C1 + 8 * ep2 + 24 * T1 * T1) * D ** 5 / 120) / Math.cos(p1);
+  return { lat: lat * 180 / Math.PI, lon: lon * 180 / Math.PI };
+}
+// ---- almacenamiento de capas (IndexedDB) ----
+const IDB = { db: null, abrir() { return this.db ? Promise.resolve(this.db) : new Promise((res, rej) => { const r = indexedDB.open('catop', 1); r.onupgradeneeded = () => r.result.createObjectStore('capas', { keyPath: 'id' }); r.onsuccess = () => { this.db = r.result; res(this.db); }; r.onerror = () => rej(r.error); }); },
+  async op(modo, f) { const db = await this.abrir(); return new Promise((res, rej) => { const tx = db.transaction('capas', modo), st = tx.objectStore('capas'), r = f(st); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); }); },
+  todas() { return this.op('readonly', st => st.getAll()); }, poner(c) { return this.op('readwrite', st => st.put(c)); }, quitar(id) { return this.op('readwrite', st => st.delete(id)); } };
+// ---- KMZ (zip) ----
+async function unzipKml(buf) {
+  const v = new DataView(buf), u8 = new Uint8Array(buf); let e = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('el KMZ no es un zip válido');
+  const n = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true); const ents = [];
+  for (let k = 0; k < n; k++) { if (v.getUint32(p, true) !== 0x02014b50) break; const met = v.getUint16(p + 10, true), cs = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true); const nom = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl)); ents.push({ nom, met, cs, off }); p += 46 + nl + xl + cl; }
+  const kml = ents.filter(x => /\.kml$/i.test(x.nom)).sort((a, b) => (/doc\.kml$/i.test(b.nom) ? 1 : 0) - (/doc\.kml$/i.test(a.nom) ? 1 : 0));
+  if (!kml.length) throw new Error('el KMZ no trae ningún .kml adentro');
+  const out = [];
+  for (const x of kml) {
+    const o = x.off, nl = v.getUint16(o + 26, true), xl = v.getUint16(o + 28, true), d = u8.subarray(o + 30 + nl + xl, o + 30 + nl + xl + x.cs);
+    let txt; if (x.met === 0) txt = new TextDecoder().decode(d); else if (x.met === 8) { const s = new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw')); txt = await new Response(s).text(); } else throw new Error('compresión no soportada en el KMZ');
+    out.push(txt);
+  }
+  return out;
+}
+// ---- KML -> elementos {n, d, t:'P'|'L'|'A', c:[[lon,lat]...], col} ----
+function colKml(t) { t = (t || '').trim(); if (!/^[0-9a-f]{8}$/i.test(t)) return null; const a = parseInt(t.slice(0, 2), 16) / 255, b = t.slice(2, 4), g = t.slice(4, 6), r = t.slice(6, 8); return { c: '#' + r + g + b, a }; }
+function leerKML(txt) {
+  const doc = new DOMParser().parseFromString(txt, 'application/xml'); if (doc.querySelector('parsererror')) throw new Error('el KML tiene errores de formato');
+  const hijos = (el, n) => [...el.children].filter(x => x.localName === n), uno = (el, n) => el.getElementsByTagNameNS('*', n)[0];
+  const estilos = {};
+  [...doc.getElementsByTagNameNS('*', 'Style')].forEach(s => { const id = s.getAttribute('id'); if (!id) return; const ls = uno(s, 'LineStyle'), ps = uno(s, 'PolyStyle'), is = uno(s, 'IconStyle'); estilos['#' + id] = { lin: ls && colKml((uno(ls, 'color') || {}).textContent), wid: ls && +((uno(ls, 'width') || {}).textContent || 0), pol: ps && colKml((uno(ps, 'color') || {}).textContent), ico: is && colKml((uno(is, 'color') || {}).textContent) }; });
+  [...doc.getElementsByTagNameNS('*', 'StyleMap')].forEach(s => { const id = s.getAttribute('id'); const pr = [...s.getElementsByTagNameNS('*', 'Pair')].find(p => (uno(p, 'key') || {}).textContent === 'normal'); const u = pr && uno(pr, 'styleUrl'); if (id && u) estilos['#' + id] = estilos[u.textContent.trim()] || null; });
+  const coords = el => (el ? el.textContent.trim().split(/\s+/).map(t => t.split(',').map(Number)).filter(p => p.length >= 2 && p.every(Number.isFinite)).map(p => [p[0], p[1]]) : []);
+  const out = [];
+  [...doc.getElementsByTagNameNS('*', 'Placemark')].forEach(pm => {
+    const n = ((hijos(pm, 'name')[0] || {}).textContent || '').trim(), dsc = ((hijos(pm, 'description')[0] || {}).textContent || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+    const su = (hijos(pm, 'styleUrl')[0] || {}).textContent, inl = hijos(pm, 'Style')[0]; let st = su ? estilos[su.trim()] : null;
+    if (inl) { const ls = uno(inl, 'LineStyle'), ps = uno(inl, 'PolyStyle'), is = uno(inl, 'IconStyle'); st = { ...(st || {}), ...(ls ? { lin: colKml((uno(ls, 'color') || {}).textContent) } : {}), ...(ps ? { pol: colKml((uno(ps, 'color') || {}).textContent) } : {}), ...(is ? { ico: colKml((uno(is, 'color') || {}).textContent) } : {}) }; }
+    const add = (t, c) => { if (c.length) out.push({ n, d: dsc, t, c, col: st ? (t === 'A' ? (st.lin || st.pol) && (st.lin || st.pol).c : t === 'P' ? st.ico && st.ico.c : st.lin && st.lin.c) : null, fill: t === 'A' && st && st.pol ? st.pol : null }); };
+    [...pm.getElementsByTagNameNS('*', 'Point')].forEach(g => add('P', coords(uno(g, 'coordinates'))));
+    [...pm.getElementsByTagNameNS('*', 'LineString')].forEach(g => add('L', coords(uno(g, 'coordinates'))));
+    [...pm.getElementsByTagNameNS('*', 'Polygon')].forEach(g => { const ob = uno(g, 'outerBoundaryIs'); add('A', coords(uno(ob || g, 'coordinates'))); });
+  });
+  return out;
+}
+// ---- estado del mapa ----
+const MP = { capas: [], cx: mx(-74.07), cy: my(4.71), res: 2000, gps: null, seguir: false, watch: null, sel: null, tiles: {}, listo: false };
+const PALETA = ['#e53935', '#1e88e5', '#fdd835', '#8e24aa', '#00897b', '#fb8c00'];
+async function mapCargarCapas() { try { MP.capas = (await IDB.todas()) || []; } catch (e) { MP.capas = []; $('mapMsg').innerHTML = '<div class="msg err">No se pudo abrir el almacenamiento de capas.</div>'; } pintarCapas(); }
+function pintarCapas() {
+  $('mapCapas').innerHTML = MP.capas.length ? MP.capas.map((c, i) => `<div class="pitem" style="align-items:center"><input type="checkbox" data-mv="${esc(c.id)}" ${c.vis !== false ? 'checked' : ''} style="width:24px;min-height:24px" aria-label="Mostrar ${esc(c.nombre)}"><span style="width:14px;height:14px;border-radius:3px;background:${c.color || PALETA[i % PALETA.length]};display:inline-block"></span><div style="flex:1;min-width:120px"><b>${esc(c.nombre)}</b><br><span class="note">${c.els.length} elementos</span></div><button class="btn sec" data-mz="${esc(c.id)}">Ver</button><button class="btn sec" data-mb="${esc(c.id)}">Borrar</button></div>`).join('') : '<p class="note">Aún no has cargado capas. Usa "Cargar KML o KMZ".</p>';
+}
+function mapExt(els) { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; els.forEach(e => e.c.forEach(p => { const x = mx(p[0]), y = my(p[1]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); })); return Number.isFinite(x0) ? [x0, y0, x1, y1] : null; }
+function mapEncuadrar(ext) { if (!ext) return; const cv = $('mapCv'), W = cv.clientWidth || 300, H = cv.clientHeight || 300; MP.cx = (ext[0] + ext[2]) / 2; MP.cy = (ext[1] + ext[3]) / 2; MP.res = Math.max(0.05, Math.max((ext[2] - ext[0]) / (W - 60), (ext[3] - ext[1]) / (H - 60))); mapDibujar(); }
+function ejeMapa() { if (!$('mapEje').checked || !usarSis() || !P || !P.eje) return null; try { const L = [], s0 = P.eje.s0, s1 = P.eje.s1, n = Math.min(400, Math.max(20, Math.ceil((s1 - s0) / 5))); for (let i = 0; i <= n; i++) { const q = P.eje.pos(s0 + (s1 - s0) * i / n), g = ctmAGeo(q.E, q.N); if (!Number.isFinite(g.lat) || Math.abs(g.lat) > 30 || Math.abs(g.lon - CTM.lon0) > 12) return null; L.push([g.lon, g.lat]); } return L; } catch (e) { return null; } }
+let mapRaf = 0;
+function mapDibujar() { if (mapRaf) return; mapRaf = requestAnimationFrame(() => { mapRaf = 0; mapDibujarYa(); }); }
+function mapDibujarYa() {
+  const cv = $('mapCv'); if (!cv.offsetParent) return; const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#dfe6e9'; g.fillRect(0, 0, W, H);
+  const X = x => W / 2 + (x - MP.cx) / MP.res, Y = y => H / 2 - (y - MP.cy) / MP.res;
+  // fondo
+  const fondo = $('mapFondo').value;
+  if (fondo !== 'no') {
+    const z = Math.max(0, Math.min(fondo === 'sat' ? 19 : 19, Math.round(Math.log2(2 * Math.PI * RT / 256 / MP.res)))), ts = 2 * Math.PI * RT / 2 ** z, x0 = -Math.PI * RT;
+    const i0 = Math.floor((MP.cx - W / 2 * MP.res - x0) / ts), i1 = Math.floor((MP.cx + W / 2 * MP.res - x0) / ts), j0 = Math.floor((Math.PI * RT - (MP.cy + H / 2 * MP.res)) / ts), j1 = Math.floor((Math.PI * RT - (MP.cy - H / 2 * MP.res)) / ts);
+    if ((i1 - i0 + 1) * (j1 - j0 + 1) < 120) for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      if (j < 0 || j >= 2 ** z) continue; const ii = ((i % 2 ** z) + 2 ** z) % 2 ** z, key = fondo + '/' + z + '/' + ii + '/' + j;
+      let im = MP.tiles[key]; if (!im) { im = new Image(); im.crossOrigin = 'anonymous'; im.onload = mapDibujar; im.src = fondo === 'sat' ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${j}/${ii}` : `https://tile.openstreetmap.org/${z}/${ii}/${j}.png`; MP.tiles[key] = im; }
+      if (im.complete && im.naturalWidth) { const px = X(x0 + i * ts), py = Y(Math.PI * RT - j * ts), sz = ts / MP.res; g.drawImage(im, px, py, sz + 0.5, sz + 0.5); }
+    }
+    $('mapAttr').textContent = fondo === 'sat' ? 'Imágenes: Esri, Maxar, Earthstar Geographics' : '© OpenStreetMap';
+  } else $('mapAttr').textContent = '';
+  // eje del proyecto
+  const ej = ejeMapa();
+  if (ej) { g.strokeStyle = '#ff00aa'; g.lineWidth = 3; g.setLineDash([10, 6]); g.beginPath(); ej.forEach((p, k) => { const a = X(mx(p[0])), b = Y(my(p[1])); k ? g.lineTo(a, b) : g.moveTo(a, b); }); g.stroke(); g.setLineDash([]); }
+  // capas
+  MP.capas.forEach((c, ci) => { if (c.vis === false) return; const base = c.color || PALETA[ci % PALETA.length];
+    c.els.forEach(e => {
+      const col = e.col || base;
+      if (e.t === 'P') { const p = e.c[0], a = X(mx(p[0])), b = Y(my(p[1])); if (a < -20 || a > W + 20 || b < -20 || b > H + 20) return; g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(a, b, 6, 0, 7); g.fill(); g.stroke(); if (e.n && MP.res < 3) { g.font = '600 12px sans-serif'; g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.9)'; g.strokeText(e.n, a + 9, b - 6); g.fillStyle = '#111'; g.fillText(e.n, a + 9, b - 6); } return; }
+      g.beginPath(); e.c.forEach((p, k) => { const a = X(mx(p[0])), b = Y(my(p[1])); k ? g.lineTo(a, b) : g.moveTo(a, b); });
+      if (e.t === 'A') { g.closePath(); g.fillStyle = e.fill ? e.fill.c : col; g.globalAlpha = e.fill ? Math.max(0.12, Math.min(0.5, e.fill.a)) : 0.18; g.fill(); g.globalAlpha = 1; }
+      g.strokeStyle = col; g.lineWidth = e === MP.sel ? 5 : 2.5; g.stroke();
+    }); });
+  // GPS
+  if (MP.gps) { const a = X(mx(MP.gps.lon)), b = Y(my(MP.gps.lat)), r = MP.gps.acc / Math.cos(MP.gps.lat * Math.PI / 180) / MP.res; g.fillStyle = 'rgba(30,136,229,.18)'; g.strokeStyle = 'rgba(30,136,229,.6)'; g.lineWidth = 1; g.beginPath(); g.arc(a, b, Math.max(r, 8), 0, 7); g.fill(); g.stroke(); g.fillStyle = '#1e88e5'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(a, b, 8, 0, 7); g.fill(); g.stroke(); }
+  // escala
+  const m = MP.res * 100 / Math.cos(ilat(MP.cy) * Math.PI / 180), p10 = 10 ** Math.floor(Math.log10(m)), nice = [1, 2, 5, 10].map(k => k * p10).filter(v => v <= m).pop() || p10, px = nice / m * 100;
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(10, H - 40, px + 16, 26); g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.moveTo(18, H - 22); g.lineTo(18 + px, H - 22); g.stroke(); g.fillStyle = '#111'; g.font = '600 11px sans-serif'; g.fillText(nice >= 1000 ? nice / 1000 + ' km' : nice + ' m', 18, H - 26);
+}
+// ---- interacción: arrastrar, pellizcar, rueda, tocar ----
+{ const cv = $('mapCv'), pt = new Map(); let ini = null, movido = false;
+  cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); pt.set(ev.pointerId, [ev.offsetX, ev.offsetY]); movido = false; ini = { cx: MP.cx, cy: MP.cy, res: MP.res, p: [...pt.values()].map(q => q.slice()) }; });
+  cv.addEventListener('pointermove', ev => {
+    if (!pt.has(ev.pointerId) || !ini) return; pt.set(ev.pointerId, [ev.offsetX, ev.offsetY]); const P2 = [...pt.values()];
+    if (P2.length === 1 && ini.p.length === 1) { const dx = P2[0][0] - ini.p[0][0], dy = P2[0][1] - ini.p[0][1]; if (Math.hypot(dx, dy) > 4) movido = true; MP.cx = ini.cx - dx * MP.res; MP.cy = ini.cy + dy * MP.res; MP.seguir = false; $('mapYo').classList.toggle('on', !!MP.watch && MP.seguir); }
+    else if (P2.length >= 2 && ini.p.length >= 2) { movido = true; const d0 = Math.hypot(ini.p[0][0] - ini.p[1][0], ini.p[0][1] - ini.p[1][1]), d1 = Math.hypot(P2[0][0] - P2[1][0], P2[0][1] - P2[1][1]); if (d0 > 10) { MP.res = Math.max(0.03, ini.res * d0 / d1); const W = cv.clientWidth, H = cv.clientHeight, m0 = [(ini.p[0][0] + ini.p[1][0]) / 2, (ini.p[0][1] + ini.p[1][1]) / 2], m1 = [(P2[0][0] + P2[1][0]) / 2, (P2[0][1] + P2[1][1]) / 2]; const wx = ini.cx + (m0[0] - W / 2) * ini.res, wy = ini.cy - (m0[1] - H / 2) * ini.res; MP.cx = wx - (m1[0] - W / 2) * MP.res; MP.cy = wy + (m1[1] - H / 2) * MP.res; } }
+    mapDibujar();
+  });
+  const fin = ev => { pt.delete(ev.pointerId); if (!pt.size) { if (!movido && ini && ini.p.length === 1) mapTocar(ev.offsetX, ev.offsetY); ini = null; } else ini = { cx: MP.cx, cy: MP.cy, res: MP.res, p: [...pt.values()].map(q => q.slice()) }; };
+  cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', ev => { pt.delete(ev.pointerId); ini = null; });
+  cv.addEventListener('wheel', ev => { ev.preventDefault(); const W = cv.clientWidth, H = cv.clientHeight, f = ev.deltaY > 0 ? 1.25 : 0.8, wx = MP.cx + (ev.offsetX - W / 2) * MP.res, wy = MP.cy - (ev.offsetY - H / 2) * MP.res; MP.res = Math.max(0.03, MP.res * f); MP.cx = wx - (ev.offsetX - W / 2) * MP.res; MP.cy = wy + (ev.offsetY - H / 2) * MP.res; mapDibujar(); }, { passive: false });
+}
+function mapTocar(px, py) {
+  const cv = $('mapCv'), W = cv.clientWidth, H = cv.clientHeight, X = x => W / 2 + (x - MP.cx) / MP.res, Y = y => H / 2 - (y - MP.cy) / MP.res; let best = null, bd = 16;
+  MP.capas.forEach(c => { if (c.vis === false) return; c.els.forEach(e => { const Q = e.c.map(p => [X(mx(p[0])), Y(my(p[1]))]); let d = Infinity;
+    if (Q.length === 1) d = Math.hypot(Q[0][0] - px, Q[0][1] - py);
+    else for (let i = 0; i < Q.length - 1; i++) { const [ax, ay] = Q[i], [bx, by] = Q[i + 1], dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1))); d = Math.min(d, Math.hypot(ax + t * dx - px, ay + t * dy - py)); }
+    if (d < bd) { bd = d; best = { e, c }; } }); });
+  MP.sel = best ? best.e : null; const box = $('mapInfo');
+  if (best) { usarSis(); const e = best.e, p = e.c[0], ct = geoACTM(p[1], p[0]), nsis = (SISTEMAS[sisAct()] || SISTEMAS.ctm12).n; box.innerHTML = `<b>${esc(e.n || '(sin nombre)')}</b> <span class="note">· ${esc(best.c.nombre)}</span>${e.d ? '<br>' + esc(e.d) : ''}${e.t === 'P' ? `<br>Lat ${p[1].toFixed(7)} · Lon ${p[0].toFixed(7)}<br>E ${fx(ct.E)} · N ${fx(ct.N)} (${esc(nsis)})` : ''}<div class="btns" style="margin-top:6px">${e.t === 'P' ? '<button class="btn" id="mapRep">Replantear este punto</button>' : ''}<button class="btn sec" id="mapCerrarInfo">Cerrar</button></div>`; box.classList.remove('hide');
+    $('mapCerrarInfo').onclick = () => { box.classList.add('hide'); MP.sel = null; mapDibujar(); };
+    if ($('mapRep')) $('mapRep').onclick = () => { ptoExt = { E: ct.E, N: ct.N, z: NaN, n: e.n || 'Punto KML' }; $('gSel').value = ''; selP = null; $('cE').value = String(ct.E); $('cN').value = String(ct.N); ir('replantear'); $('modoC').click(); };
+  } else box.classList.add('hide');
+  mapDibujar();
+}
+function mapGpsInfo() {
+  const g = MP.gps; if (!g) return; let h = `<div class="lbl">Tu ubicación (GPS del celular · ±${fx(g.acc, 0)} m)</div><div style="font-size:17px;font-weight:700">Lat ${g.lat.toFixed(7)} · Lon ${g.lon.toFixed(7)}${Number.isFinite(g.alt) ? ' · Alt ' + fx(g.alt, 1) + ' m' : ''}</div>`;
+  if (usarSis()) { const c = geoACTM(g.lat, g.lon); h += `<div style="font-size:17px;font-weight:700">E ${fx(c.E)} · N ${fx(c.N)} <span class="note">(${esc(SISTEMAS[sisAct()].n)})</span></div>`; if (P && P.eje) { try { const u = P.ubicar(c.E, c.N); if (Math.abs(u.d) < 2000) h += `<div class="big" style="font-size:clamp(22px,4vw,30px)">${esc(fK(u.s, 1))}</div><div>${Math.abs(u.d) < 0.5 ? 'Sobre el eje' : 'A ' + fx(Math.abs(u.d), 1) + ' m a la ' + (u.d < 0 ? 'izquierda' : 'derecha') + ' del eje'}${u.fuera ? ' · fuera del tramo del proyecto' : ''} · ${esc(def.nombre)}</div>`; } catch (e) {} } }
+  $('mapGps').innerHTML = h + `<div class="btns"><button class="btn sec" id="mapGpsOff">Apagar GPS</button></div>`; $('mapGpsOff').onclick = mapGpsApagar;
+}
+function mapGpsApagar() { if (MP.watch != null) navigator.geolocation.clearWatch(MP.watch); MP.watch = null; MP.seguir = false; MP.gps = null; $('mapYo').classList.remove('on'); $('mapGps').innerHTML = '<p class="note" style="margin:0">GPS apagado. Toca ◎ para prenderlo.</p>'; mapDibujar(); }
+$('mapYo').addEventListener('click', () => {
+  if (!('geolocation' in navigator)) { $('mapGps').innerHTML = '<div class="msg err">Este navegador no da la ubicación.</div>'; return; }
+  MP.seguir = true; $('mapYo').classList.add('on');
+  if (MP.gps) { MP.cx = mx(MP.gps.lon); MP.cy = my(MP.gps.lat); if (MP.res > 5) MP.res = 1; mapDibujar(); }
+  if (MP.watch != null) return;
+  $('mapGps').innerHTML = '<p class="note" style="margin:0">Buscando tu ubicación…</p>';
+  MP.watch = navigator.geolocation.watchPosition(p => { const prim = !MP.gps; MP.gps = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, alt: p.coords.altitude }; if (MP.seguir) { MP.cx = mx(MP.gps.lon); MP.cy = my(MP.gps.lat); if (prim && MP.res > 5) MP.res = 1; } mapGpsInfo(); mapDibujar(); },
+    e => { $('mapGps').innerHTML = `<div class="msg err">${e.code === 1 ? 'No diste permiso de ubicación. Actívalo en los ajustes del navegador para esta página.' : 'No se pudo obtener la ubicación: ' + esc(e.message)}</div>`; MP.watch = null; $('mapYo').classList.remove('on'); }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 });
+});
+$('mapMas').addEventListener('click', () => { MP.res = Math.max(0.03, MP.res / 2); mapDibujar(); });
+$('mapMenos').addEventListener('click', () => { MP.res *= 2; mapDibujar(); });
+$('mapTodo').addEventListener('click', () => { const els = MP.capas.filter(c => c.vis !== false).flatMap(c => c.els), ej = ejeMapa(); if (ej) els.push({ c: ej }); if (MP.gps) els.push({ c: [[MP.gps.lon, MP.gps.lat]] }); mapEncuadrar(mapExt(els)); });
+['mapFondo', 'mapEje', 'mapSis'].forEach(id => $(id).addEventListener('change', () => { cfg['map_' + id] = $(id).type === 'checkbox' ? $(id).checked : $(id).value; guardarCfg(); mapDibujar(); mapGpsInfo(); }));
+$('mapFile').addEventListener('change', async ev => {
+  const fs = [...ev.target.files]; ev.target.value = ''; const msg = [];
+  for (const f of fs) {
+    try {
+      const txts = /\.kmz$/i.test(f.name) ? await unzipKml(await f.arrayBuffer()) : [await f.text()];
+      const els = txts.flatMap(leerKML); if (!els.length) throw new Error('no encontré puntos, líneas ni polígonos');
+      const c = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), nombre: f.name.replace(/\.(kml|kmz)$/i, ''), els, vis: true, fecha: Date.now() };
+      await IDB.poner(c); MP.capas.push(c); msg.push(`<div class="msg ok">${esc(f.name)}: ${els.length} elementos.</div>`);
+      mapEncuadrar(mapExt(els));
+    } catch (e) { msg.push(`<div class="msg err">${esc(f.name)}: ${esc(e.message)}</div>`); }
+  }
+  $('mapMsg').innerHTML = msg.join(''); pintarCapas(); mapDibujar();
+});
+$('mapCapas').addEventListener('click', async ev => {
+  const z = ev.target.closest('[data-mz]'), b = ev.target.closest('[data-mb]');
+  if (z) { const c = MP.capas.find(x => x.id === z.dataset.mz); if (c) mapEncuadrar(mapExt(c.els)); }
+  if (b) { const c = MP.capas.find(x => x.id === b.dataset.mb); if (c && confirm(`¿Borrar la capa "${c.nombre}"?`)) { await IDB.quitar(c.id); MP.capas = MP.capas.filter(x => x !== c); pintarCapas(); mapDibujar(); } }
+});
+$('mapCapas').addEventListener('change', async ev => { const v = ev.target.closest('[data-mv]'); if (!v) return; const c = MP.capas.find(x => x.id === v.dataset.mv); if (c) { c.vis = v.checked; await IDB.poner(c); mapDibujar(); } });
+function abrirMapa() {
+  ['mapFondo', 'mapSis'].forEach(id => { if (cfg['map_' + id]) $(id).value = cfg['map_' + id]; }); if (cfg.map_mapEje === false) $('mapEje').checked = false;
+  const prim = !MP.listo; MP.listo = true;
+  (prim ? mapCargarCapas() : Promise.resolve()).then(() => { if (prim) { const els = MP.capas.filter(c => c.vis !== false).flatMap(c => c.els), ej = ejeMapa(); if (ej) els.push({ c: ej }); const ex = mapExt(els); if (ex) mapEncuadrar(ex); else mapDibujar(); } else mapDibujar(); });
+}
+new ResizeObserver(() => mapDibujar()).observe($('mapWrap'));
+
+/* ---------- CALCULADORA CIENTÍFICA flotante ---------- */
+const CALC = { exp: '', ans: 0, rad: false, hist: [], ult: null };
+// evaluador propio (sin eval): + − × ÷ ^ % ( ) funciones, π, Ans, coma decimal
+function calcEval(src, rad) {
+  const t = src.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/,/g, '.').replace(/\s+/g, ''); let i = 0;
+  const ang = v => rad ? v : v * Math.PI / 180, iang = v => rad ? v : v * 180 / Math.PI;
+  const F = { sin: v => Math.sin(ang(v)), cos: v => Math.cos(ang(v)), tan: v => Math.tan(ang(v)), asin: v => iang(Math.asin(v)), acos: v => iang(Math.acos(v)), atan: v => iang(Math.atan(v)), '√': Math.sqrt, log: Math.log10, ln: Math.log };
+  const ver = s => t.startsWith(s, i);
+  function prim() {
+    if (ver('(')) { i++; const v = sum(); if (ver(')')) i++; return v; }
+    if (ver('-')) { i++; return -pot(); } if (ver('+')) { i++; return pot(); }
+    if (ver('π')) { i++; return Math.PI; } if (ver('Ans')) { i += 3; return CALC.ans; }
+    for (const f of ['asin', 'acos', 'atan', 'sin', 'cos', 'tan', 'log', 'ln', '√']) if (ver(f)) { i += f.length; let v; if (ver('(')) { i++; v = sum(); if (ver(')')) i++; } else v = pot(); return F[f](v); }
+    const m = t.slice(i).match(/^\d*\.?\d+(e[+-]?\d+)?|^\d+\./i); if (!m) throw new Error('error'); i += m[0].length; return +m[0];
+  }
+  function post() { let v = prim(); while (ver('%')) { i++; v /= 100; } while (i < t.length && (ver('(') || ver('π') || ver('√') || /[a-zA-Z]/.test(t[i]) && !ver('e'))) v *= prim(); return v; }
+  function pot() { const b = post(); if (ver('^')) { i++; return b ** pot(); } return b; }
+  function prod() { let v = pot(); while (ver('*') || ver('/')) { const o = t[i++], w = pot(); v = o === '*' ? v * w : v / w; } return v; }
+  function sum() { let v = prod(); while (ver('+') || ver('-')) { const o = t[i++], w = prod(); v = o === '+' ? v + w : v - w; } return v; }
+  const v = sum(); if (i < t.length) throw new Error('error'); return v;
+}
+const calcFmt = v => { if (!Number.isFinite(v)) return 'Error'; const a = Math.abs(v); const s = (a !== 0 && (a < 1e-6 || a >= 1e12)) ? v.toExponential(8) : String(+v.toPrecision(12)); return s.replace('.', ','); };
+function aGMS(v) { const sg = v < 0 ? '-' : '', a = Math.abs(v); let g = Math.floor(a), m = Math.floor((a - g) * 60), s = ((a - g) * 60 - m) * 60; s = +s.toFixed(2); if (s >= 60) { s = 0; m++; } if (m >= 60) { m = 0; g++; } return `${sg}${g}°${String(m).padStart(2, '0')}′${s.toFixed(2).replace('.', ',').padStart(5, '0')}″`; }
+function calcPintar(prev) {
+  $('cExp').textContent = CALC.exp || ''; $('cAng').textContent = CALC.rad ? 'RAD' : 'GRA';
+  let r = ''; if (prev !== undefined) r = prev; else if (CALC.exp) { try { const v = calcEval(CALC.exp, CALC.rad); r = Number.isFinite(v) ? '= ' + calcFmt(v) : ''; } catch (e) { r = ''; } }
+  $('cRes').textContent = r || (CALC.exp ? '' : calcFmt(CALC.ans)); $('cHist').innerHTML = CALC.hist.slice(-3).map(h => esc(h)).join('<br>');
+}
+function calcTecla(k) {
+  if (k === 'C') { CALC.exp = ''; CALC.ult = null; return calcPintar(); }
+  if (k === '⌫') { CALC.exp = CALC.exp.replace(/(asin\(|acos\(|atan\(|sin\(|cos\(|tan\(|log\(|ln\(|√\(|Ans|.)$/, ''); return calcPintar(); }
+  if (k === '=') { if (!CALC.exp) return; try { const v = calcEval(CALC.exp, CALC.rad); if (!Number.isFinite(v)) throw 0; CALC.hist.push(CALC.exp + ' = ' + calcFmt(v)); CALC.ans = v; CALC.ult = v; CALC.exp = ''; calcPintar(calcFmt(v)); } catch (e) { calcPintar('Error'); } return; }
+  if (k === 'gms') { let v; try { v = CALC.exp ? calcEval(CALC.exp, CALC.rad) : CALC.ans; } catch (e) { return calcPintar('Error'); } if (!Number.isFinite(v)) return; calcPintar(calcFmt(v) + '° = ' + aGMS(v)); return; }
+  if (CALC.ult !== null && /^[+−×÷^%]/.test(k)) CALC.exp = 'Ans'; // seguir operando con el resultado
+  CALC.ult = null; CALC.exp += k; calcPintar();
+}
+$('cKeys').addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (b) { calcTecla(b.dataset.k); if (cfg.vib && navigator.vibrate) navigator.vibrate(8); } });
+$('cAng').addEventListener('click', () => { CALC.rad = !CALC.rad; calcPintar(); });
+$('cCop').addEventListener('click', () => { const v = CALC.ult !== null ? CALC.ult : (() => { try { return calcEval(CALC.exp, CALC.rad); } catch (e) { return CALC.ans; } })(); navigator.clipboard.writeText(calcFmt(v)).then(() => toast('Copiado: ' + calcFmt(v))); });
+const calcAbrir = () => { $('calc').classList.remove('hide'); $('calcFab').classList.add('hide'); calcPintar(); };
+const calcCerrar = () => { $('calc').classList.add('hide'); $('calcFab').classList.remove('hide'); };
+$('calcFab').addEventListener('click', calcAbrir); $('cCerrar').addEventListener('click', calcCerrar);
+document.addEventListener('keydown', ev => { if ($('calc').classList.contains('hide') || ev.target.closest('input,textarea,select')) return; const m = { Enter: '=', '=': '=', Backspace: '⌫', Escape: 'C', '*': '×', '/': '÷', '-': '−', '.': ',' }; const k = m[ev.key] || (/^[0-9+()^%,]$/.test(ev.key) ? ev.key : null); if (k) { ev.preventDefault(); calcTecla(k); } });
+
+/* ---------- botón ATRÁS del celular: navega dentro de la app ---------- */
+const NAVP = []; let navBloq = false, navSalir = 0;
+function toast(t) { let d = $('toastBox'); if (!d) { d = document.createElement('div'); d.id = 'toastBox'; d.className = 'toast'; document.body.appendChild(d); } d.textContent = t; d.classList.remove('hide'); clearTimeout(d._t); d._t = setTimeout(() => d.classList.add('hide'), 2200); }
+function navGuardia() { if (!history.state || history.state.catop !== 'app') history.pushState({ catop: 'app' }, ''); }
+addEventListener('popstate', () => {
+  if (!$('calc').classList.contains('hide')) { calcCerrar(); navGuardia(); return; }
+  if (!$('zoom').classList.contains('hide')) { cerrarZoom(); navGuardia(); return; }
+  if (!$('t-proyecto').classList.contains('hide')) { if ($('pMenu').classList.contains('hide')) irSub('menu'); else cerrarVentana(); navGuardia(); return; }
+  if (!$('mapInfo').classList.contains('hide')) { $('mapInfo').classList.add('hide'); MP.sel = null; mapDibujar(); navGuardia(); return; }
+  const act = secActual();
+  if (NAVP.length) { const t = NAVP.pop(); navBloq = true; ir(t); navBloq = false; navGuardia(); return; }
+  if (act !== 'inicio') { navBloq = true; ir('inicio'); navBloq = false; navGuardia(); return; }
+  if (Date.now() - navSalir < 2500) { history.back(); return; }
+  navSalir = Date.now(); toast('Toca atrás otra vez para salir de CaTop'); navGuardia();
+});
+history.replaceState({ catop: 'base' }, ''); history.pushState({ catop: 'app' }, ''); navListo = true;
 
 /* ---------- arranque ---------- */
 if (!aplicar(def)) aplicar(clon(VACIO));
