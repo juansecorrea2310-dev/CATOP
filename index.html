@@ -191,6 +191,8 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
     <select id="estModelo"><option value="gsi">GeoMax Zoom / Leica (formato GSI)</option></select>
     <div class="btns"><button class="btn" id="estCon">Conectar estación</button><button class="btn sec" id="estDes">Desconectar</button></div>
     <div id="estEstado" class="note" style="margin-top:8px"></div>
+    <div class="btns"><button class="btn sec" id="estTest">Probar comunicación</button><button class="btn sec" id="estTestMed">Medir de prueba (no guarda nada)</button></div>
+    <div id="estPrueba" class="note"></div>
     <label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:12px"><input type="checkbox" id="estAutoLev" style="width:24px;min-height:24px" checked> En Levantamiento, guardar el punto apenas llegue</label>
     <label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:8px"><input type="checkbox" id="estAutoMed" style="width:24px;min-height:24px"> En ¿Dónde estoy?, guardar también en el levantamiento</label>
     <div class="lbl" style="margin-top:14px">Último punto recibido</div><div id="estUlt" class="note">Ninguno todavía.</div>
@@ -2045,7 +2047,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.4 · 30-nov-2026';
+const VERSION_APP = '2.5 · 30-nov-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -2561,6 +2563,42 @@ function leerGSI(linea) {
   }
   return n ? out : null;
 }
+let estProto = null, estPruebaHasta = 0, estEspera = null;
+const enPrueba = () => Date.now() < estPruebaHasta;
+async function estEnviar(t) {
+  if (!estPort || !estPort.writable) throw new Error('la estación no está conectada');
+  const w = estPort.writable.getWriter(); try { await w.write(new TextEncoder().encode(t)); } finally { w.releaseLock(); }
+  estLog('→ ' + t.trim());
+}
+const pausa = ms => new Promise(r => setTimeout(r, ms));
+function estPruebaMsg(h) { $('estPrueba').innerHTML = h; }
+// espera una respuesta que cumpla f, hasta ms milisegundos
+function esperar(f, ms) { return new Promise(res => { const t = setTimeout(() => { estEspera = null; res(null); }, ms); estEspera = l => { if (f(l)) { clearTimeout(t); estEspera = null; res(l); return true; } return false; }; }); }
+function leerGeoCOMCoord(l) { const m = l.match(/^%R1P,\d+,\d+(?:,\d+)?:(-?\d+),([-\d.eE+]+),([-\d.eE+]+),([-\d.eE+]+)/); if (!m) return null; return { rc: +m[1], E: +m[2], N: +m[3], Z: +m[4] }; }
+$('estTest').addEventListener('click', async () => {
+  if (!estPort) { estPruebaMsg('<span style="color:var(--brown);font-weight:700">Primero conecta la estación.</span>'); return; }
+  estPruebaMsg('Probando… (no se mide ni se guarda nada)'); estPruebaHasta = Date.now() + 8000; const res = [];
+  try {
+    await estEnviar('\r\n%R1Q,0:\r\n'); const g = await esperar(l => /^%R1P/.test(l), 2500);
+    res.push(g ? '✅ Responde a comandos GeoCOM' : '— No respondió a GeoCOM'); if (g) estProto = 'geocom';
+    await estEnviar('GET/I/WI21\r\n'); const s2 = await esperar(l => /^\*?21|^@/.test(l.trim()), 2500);
+    if (s2 && !/^@/.test(s2.trim())) { res.push('✅ Responde a comandos GSI en línea'); if (!estProto) estProto = 'gsi'; } else res.push(s2 ? `— GSI en línea respondió con error (${esc(s2.trim())})` : '— No respondió a GSI en línea');
+    estPruebaMsg(res.join('<br>') + (estProto ? '<br><b>Ya puedes probar "Medir de prueba".</b>' : '<br><b>La estación no contesta a comandos.</b> Igual puede funcionar midiendo con ALL en la estación: mira si algo aparece en el registro de abajo.'));
+  } catch (e) { estPruebaMsg('<span style="color:var(--brown)">' + esc(e.message) + '</span>'); }
+});
+$('estTestMed').addEventListener('click', async () => {
+  if (!estPort) { estPruebaMsg('<span style="color:var(--brown);font-weight:700">Primero conecta la estación.</span>'); return; }
+  estPruebaMsg('Midiendo de prueba… apunta al prisma. No se guarda nada ni en la estación ni en CaTop.'); estPruebaHasta = Date.now() + 15000;
+  try {
+    let r = null;
+    if (estProto !== 'geocom') { await estEnviar('GET/M/WI11/WI21/WI22/WI31/WI81/WI82/WI83\r\n'); const l = await esperar(l => /^\*?11|^\*?21|^@/.test(l.trim()), 8000); if (l && !/^@/.test(l.trim())) { r = leerGSI(l); if (r) estProto = 'gsi'; } }
+    if (!r) { await estEnviar('%R1Q,2008:1,1\r\n'); await esperar(l => /^%R1P/.test(l), 8000); await estEnviar('%R1Q,2082:3000,1\r\n'); const l = await esperar(l => /^%R1P/.test(l), 5000); const c = l && leerGeoCOMCoord(l); if (c && c.rc === 0) { r = c; estProto = 'geocom'; } else if (c) estPruebaMsg(`La estación respondió con código ${c.rc}. Si es distinto de 0, revisa que el prisma esté visible y que la estación tenga hecha la estación (coordenadas y orientación).`); }
+    if (r && Number.isFinite(r.E)) estPruebaMsg(`<b style="color:#2f8f5b">✅ Llegó la medida:</b><br>E ${fx(r.E)} · N ${fx(r.N)}${Number.isFinite(r.Z) ? ' · Z ' + fx(r.Z) : ''}${Number.isFinite(r.sd) ? ' · dist. ' + fx(r.sd) : ''}<br>No se guardó nada.`);
+    else if (r) estPruebaMsg('Llegó la medida pero sin coordenadas: revisa la máscara (Mask2) y que la estación esté orientada.');
+    else if (!$('estPrueba').textContent.includes('código')) estPruebaMsg('<b>No llegó medida.</b> Copia el registro de abajo y mándamelo para ajustar el comando.');
+  } catch (e) { estPruebaMsg('<span style="color:var(--brown)">' + esc(e.message) + '</span>'); }
+  estPruebaHasta = Date.now() + 1500;
+});
 function estLog(t) { estLogL.push(new Date().toLocaleTimeString('es-CO') + '  ' + t); if (estLogL.length > 40) estLogL.shift(); $('estLog').textContent = estLogL.join('\n'); $('estLog').scrollTop = 1e9; }
 function estEstado() {
   const ok = !!estPort, soporta = 'serial' in navigator;
@@ -2572,7 +2610,9 @@ const secActual = () => (SECS.find(x => !$('t-' + x).classList.contains('hide'))
 const fC = v => String(+v.toFixed(4)).replace('.', ',');
 function estRecibir(linea) {
   estLog('← ' + linea.trim());
-  const g = leerGSI(linea); if (!g) return;
+  if (estEspera && estEspera(linea)) return;
+  if (/^%R1P|^@/.test(linea.trim()) || enPrueba()) return;
+  const g = leerGSI(linea); if (!g) { estAvisar('Llegó algo de la estación que no entiendo. Copia el registro en Ajustes y mándamelo.', false); return; }
   if (![g.E, g.N].every(Number.isFinite)) { estAvisar(`Llegó el punto ${g.pt || ''} pero sin coordenadas. En la estación pon la máscara Mask2 (con E, N, Z).`, false); return; }
   const Z = Number.isFinite(g.Z) ? g.Z : NaN, txt = `Punto ${g.pt || ''}: E ${fx(g.E)} · N ${fx(g.N)}${Number.isFinite(Z) ? ' · Z ' + fx(Z) : ''}`;
   const sec = secActual();
@@ -2620,7 +2660,7 @@ $('estLogCop').addEventListener('click', () => navigator.clipboard.writeText(est
 $('estLogBorrar').addEventListener('click', () => { estLogL = []; $('estLog').textContent = '(vacío)'; });
 $('estSimB').addEventListener('click', () => { const l = $('estSim').value.trim(); if (!l) return; ir('medir'); estRecibir(l); });
 if ('serial' in navigator) navigator.serial.addEventListener('disconnect', ev => { if (ev.target === estPort || ev.port === estPort) { estPort = null; estLog('La estación se desconectó.'); estEstado(); } });
-estEstado(); window.estRecibir = estRecibir;
+estEstado(); window.estRecibir = estRecibir; window.estConectar = estConectar;
 
 /* ---------- arranque ---------- */
 if (!aplicar(def)) aplicar(clon(VACIO));
