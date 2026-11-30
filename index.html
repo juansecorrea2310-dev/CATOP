@@ -2112,7 +2112,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.9 · 30-nov-2026';
+const VERSION_APP = '2.10 · 30-nov-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -2799,25 +2799,22 @@ const IDB = { db: null, abrir() { return this.db ? Promise.resolve(this.db) : ne
   async op(modo, f) { const db = await this.abrir(); return new Promise((res, rej) => { const tx = db.transaction('capas', modo), st = tx.objectStore('capas'), r = f(st); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); }); },
   todas() { return this.op('readonly', st => st.getAll()); }, poner(c) { return this.op('readwrite', st => st.put(c)); }, quitar(id) { return this.op('readwrite', st => st.delete(id)); } };
 // ---- KMZ (zip) ----
-async function unzipKml(buf) {
+async function unzipKmz(buf) {
   const v = new DataView(buf), u8 = new Uint8Array(buf); let e = -1;
   for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
   if (e < 0) throw new Error('el KMZ no es un zip válido');
-  const n = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true); const ents = [];
-  for (let k = 0; k < n; k++) { if (v.getUint32(p, true) !== 0x02014b50) break; const met = v.getUint16(p + 10, true), cs = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true); const nom = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl)); ents.push({ nom, met, cs, off }); p += 46 + nl + xl + cl; }
-  const kml = ents.filter(x => /\.kml$/i.test(x.nom)).sort((a, b) => (/doc\.kml$/i.test(b.nom) ? 1 : 0) - (/doc\.kml$/i.test(a.nom) ? 1 : 0));
+  const n = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true); const ents = {};
+  for (let k = 0; k < n; k++) { if (v.getUint32(p, true) !== 0x02014b50) break; const met = v.getUint16(p + 10, true), cs = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true); const nom = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl)).replace(/\\/g, '/'); ents[nom.toLowerCase()] = { nom, met, cs, off }; p += 46 + nl + xl + cl; }
+  const datos = x => { const o = x.off, nl = v.getUint16(o + 26, true), xl = v.getUint16(o + 28, true); return u8.subarray(o + 30 + nl + xl, o + 30 + nl + xl + x.cs); };
+  const blob = async (nom, tipo) => { const x = ents[nom.toLowerCase()]; if (!x) return null; const d = datos(x); if (x.met === 0) return new Blob([d], { type: tipo || '' }); if (x.met === 8) return new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob().then(b => tipo ? new Blob([b], { type: tipo }) : b); throw new Error('compresión no soportada en el KMZ'); };
+  const kml = Object.values(ents).filter(x => /\.kml$/i.test(x.nom));
   if (!kml.length) throw new Error('el KMZ no trae ningún .kml adentro');
-  const out = [];
-  for (const x of kml) {
-    const o = x.off, nl = v.getUint16(o + 26, true), xl = v.getUint16(o + 28, true), d = u8.subarray(o + 30 + nl + xl, o + 30 + nl + xl + x.cs);
-    let txt; if (x.met === 0) txt = new TextDecoder().decode(d); else if (x.met === 8) { const s = new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw')); txt = await new Response(s).text(); } else throw new Error('compresión no soportada en el KMZ');
-    out.push(txt);
-  }
-  return out;
+  const kmls = []; for (const x of kml) kmls.push({ nom: x.nom, txt: await (await blob(x.nom)).text() });
+  return { kmls, blob };
 }
 // ---- KML -> elementos {n, d, t:'P'|'L'|'A', c:[[lon,lat]...], col} ----
 function colKml(t) { t = (t || '').trim(); if (!/^[0-9a-f]{8}$/i.test(t)) return null; const a = parseInt(t.slice(0, 2), 16) / 255, b = t.slice(2, 4), g = t.slice(4, 6), r = t.slice(6, 8); return { c: '#' + r + g + b, a }; }
-function leerKML(txt) {
+function leerKML(txt, base = '') {
   const doc = new DOMParser().parseFromString(txt, 'application/xml'); if (doc.querySelector('parsererror')) throw new Error('el KML tiene errores de formato');
   const hijos = (el, n) => [...el.children].filter(x => x.localName === n), uno = (el, n) => el.getElementsByTagNameNS('*', n)[0];
   const estilos = {};
@@ -2834,18 +2831,41 @@ function leerKML(txt) {
     [...pm.getElementsByTagNameNS('*', 'LineString')].forEach(g => add('L', coords(uno(g, 'coordinates'))));
     [...pm.getElementsByTagNameNS('*', 'Polygon')].forEach(g => { const ob = uno(g, 'outerBoundaryIs'); add('A', coords(uno(ob || g, 'coordinates'))); });
   });
-  return out;
+  // imágenes georreferenciadas (ortofotos): GroundOverlay con LatLonBox o gx:LatLonQuad
+  const ovs = [], txtDe = (el, n) => { const x = el && uno(el, n); return x ? +x.textContent : NaN; };
+  [...doc.getElementsByTagNameNS('*', 'GroundOverlay')].forEach(go => {
+    const ic = uno(go, 'Icon'), hr = ic && uno(ic, 'href'); if (!hr) return; let href = hr.textContent.trim(); if (!href) return;
+    if (!/^[a-z]+:\/\//i.test(href)) { const pa = (base.includes('/') ? base.slice(0, base.lastIndexOf('/') + 1) : '') + href, seg = []; pa.split('/').forEach(t => { if (t === '..') seg.pop(); else if (t && t !== '.') seg.push(t); }); href = seg.join('/'); }
+    const bx = uno(go, 'LatLonBox'); let N = txtDe(bx, 'north'), S = txtDe(bx, 'south'), E = txtDe(bx, 'east'), W = txtDe(bx, 'west'), rot = txtDe(bx, 'rotation') || 0;
+    if (!bx) { const q = uno(go, 'LatLonQuad'); const c = q ? coords(uno(q, 'coordinates')) : []; if (c.length < 4) return; W = Math.min(...c.map(p => p[0])); E = Math.max(...c.map(p => p[0])); S = Math.min(...c.map(p => p[1])); N = Math.max(...c.map(p => p[1])); rot = 0; }
+    if (![N, S, E, W].every(Number.isFinite)) return;
+    const col = uno(go, 'color'), al = col ? colKml(col.textContent) : null;
+    ovs.push({ n: ((uno(go, 'name') || {}).textContent || '').trim(), href, N, S, E, W, rot, a: al ? al.a : 1 });
+  });
+  return { els: out, ovs };
 }
 // ---- estado del mapa ----
 const MP = { capas: [], cx: mx(-74.07), cy: my(4.71), res: 2000, gps: null, seguir: false, watch: null, sel: null, tiles: {}, listo: false };
 const PALETA = ['#e53935', '#1e88e5', '#fdd835', '#8e24aa', '#00897b', '#fb8c00'];
 async function mapCargarCapas() { try { MP.capas = (await IDB.todas()) || []; } catch (e) { MP.capas = []; $('mapMsg').innerHTML = '<div class="msg err">No se pudo abrir el almacenamiento de capas.</div>'; } pintarCapas(); }
 function pintarCapas() {
-  $('mapCapas').innerHTML = MP.capas.length ? MP.capas.map((c, i) => `<div class="pitem" style="align-items:center"><input type="checkbox" data-mv="${esc(c.id)}" ${c.vis !== false ? 'checked' : ''} style="width:24px;min-height:24px" aria-label="Mostrar ${esc(c.nombre)}"><span style="width:14px;height:14px;border-radius:3px;background:${c.color || PALETA[i % PALETA.length]};display:inline-block"></span><div style="flex:1;min-width:120px"><b>${esc(c.nombre)}</b><br><span class="note">${c.els.length} elementos</span></div><button class="btn sec" data-mz="${esc(c.id)}">Ver</button><button class="btn sec" data-mb="${esc(c.id)}">Borrar</button></div>`).join('') : '<p class="note">Aún no has cargado capas. Usa "Cargar KML o KMZ".</p>';
+  $('mapCapas').innerHTML = MP.capas.length ? MP.capas.map((c, i) => `<div class="pitem" style="align-items:center"><input type="checkbox" data-mv="${esc(c.id)}" ${c.vis !== false ? 'checked' : ''} style="width:24px;min-height:24px" aria-label="Mostrar ${esc(c.nombre)}"><span style="width:14px;height:14px;border-radius:3px;background:${c.color || PALETA[i % PALETA.length]};display:inline-block"></span><div style="flex:1;min-width:120px"><b>${esc(c.nombre)}</b><br><span class="note">${c.els.length} elementos${(c.ovs || []).length ? ' · ' + c.ovs.length + ' imagen(es)' : ''}</span>${(c.ovs || []).length ? `<br><label class="note" style="display:flex;align-items:center;gap:6px">Transparencia <input type="range" min="0.2" max="1" step="0.05" value="${c.op || 1}" data-mo="${esc(c.id)}" style="flex:1;min-height:30px"></label>` : ''}</div><button class="btn sec" data-mz="${esc(c.id)}">Ver</button><button class="btn sec" data-mb="${esc(c.id)}">Borrar</button></div>`).join('') : '<p class="note">Aún no has cargado capas. Usa "Cargar KML o KMZ".</p>';
 }
+function capaExt(c) { const e = mapExt(c.els || []), o = (c.ovs || []).length ? [Math.min(...c.ovs.map(v => mx(v.W))), Math.min(...c.ovs.map(v => my(v.S))), Math.max(...c.ovs.map(v => mx(v.E))), Math.max(...c.ovs.map(v => my(v.N)))] : null; if (!e) return o; if (!o) return e; return [Math.min(e[0], o[0]), Math.min(e[1], o[1]), Math.max(e[2], o[2]), Math.max(e[3], o[3])]; }
 function mapExt(els) { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; els.forEach(e => e.c.forEach(p => { const x = mx(p[0]), y = my(p[1]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); })); return Number.isFinite(x0) ? [x0, y0, x1, y1] : null; }
 function mapEncuadrar(ext) { if (!ext) return; const cv = $('mapCv'), W = cv.clientWidth || 300, H = cv.clientHeight || 300; MP.cx = (ext[0] + ext[2]) / 2; MP.cy = (ext[1] + ext[3]) / 2; MP.res = Math.max(0.05, Math.max((ext[2] - ext[0]) / (W - 60), (ext[3] - ext[1]) / (H - 60))); mapDibujar(); }
 function ejeMapa() { if (!$('mapEje').checked || !usarSis() || !P || !P.eje) return null; try { const L = [], s0 = P.eje.s0, s1 = P.eje.s1, n = Math.min(400, Math.max(20, Math.ceil((s1 - s0) / 5))); for (let i = 0; i <= n; i++) { const q = P.eje.pos(s0 + (s1 - s0) * i / n), g = ctmAGeo(q.E, q.N); if (!Number.isFinite(g.lat) || Math.abs(g.lat) > 30 || Math.abs(g.lon - CTM.lon0) > 12) return null; L.push([g.lon, g.lat]); } return L; } catch (e) { return null; } }
+
+const OVC = new Map(); // caché de imágenes decodificadas
+function ovBitmap(c, o) {
+  const k = c.id + '/' + o.id, h = OVC.get(k); if (h) { if (h.bm) { OVC.delete(k); OVC.set(k, h); } return h.bm; }
+  const ent = { bm: null }; OVC.set(k, ent);
+  const src = o.blob ? Promise.resolve(o.blob) : fetch(o.url).then(r => r.blob());
+  src.then(b => createImageBitmap(b)).then(bm => { ent.bm = bm; mapDibujar(); }).catch(() => { ent.bm = null; ent.err = true; });
+  while (OVC.size > 140) { const [kk, vv] = OVC.entries().next().value; if (vv.bm && vv.bm.close) vv.bm.close(); OVC.delete(kk); }
+  return null;
+}
+const stripCapa = c => { const { _t, ...r } = c; return r; };
 let mapRaf = 0;
 function mapDibujar() { if (mapRaf) return; mapRaf = requestAnimationFrame(() => { mapRaf = 0; mapDibujarYa(); }); }
 function mapDibujarYa() {
@@ -2865,6 +2885,17 @@ function mapDibujarYa() {
     }
     $('mapAttr').textContent = fondo === 'sat' ? 'Imágenes: Esri, Maxar, Earthstar Geographics' : '© OpenStreetMap';
   } else $('mapAttr').textContent = '';
+  // ortofotos (imágenes de los KMZ), debajo de todo lo demás
+  MP.capas.forEach(c => { if (c.vis === false || !(c.ovs || []).length) return; const lvs = [...new Set(c.ovs.map(o => o.lv))].sort((a, b) => a - b);
+    // nivel de detalle: el más fino cuya resolución (aprox. 512 px por imagen) no sea mucho más fina que la pantalla
+    let lv = lvs[lvs.length - 1]; for (const L of lvs) { if (2 ** L / 512 >= MP.res * 0.6) { lv = L; break; } }
+    const x0 = MP.cx - W / 2 * MP.res, x1 = MP.cx + W / 2 * MP.res, y0 = MP.cy - H / 2 * MP.res, y1 = MP.cy + H / 2 * MP.res;
+    const vis = c.ovs.filter(o => o.lv === lv && mx(o.E) > x0 && mx(o.W) < x1 && my(o.N) > y0 && my(o.S) < y1);
+    const base = lvs.length > 1 ? c.ovs.filter(o => o.lv === lvs[lvs.length - 1] && mx(o.E) > x0 && mx(o.W) < x1 && my(o.N) > y0 && my(o.S) < y1) : [];
+    g.globalAlpha = c.op || 1;
+    [...(lv !== lvs[lvs.length - 1] ? base : []), ...vis].slice(0, 160).forEach(o => { const bm = ovBitmap(c, o); if (!bm) return; const a = X(mx(o.W)), b = Y(my(o.N)), w = X(mx(o.E)) - a, h = Y(my(o.S)) - b;
+      if (o.rot) { g.save(); g.translate(a + w / 2, b + h / 2); g.rotate(-o.rot * Math.PI / 180); g.drawImage(bm, -w / 2, -h / 2, w, h); g.restore(); } else g.drawImage(bm, a, b, w + 0.5, h + 0.5); });
+    g.globalAlpha = 1; });
   // eje del proyecto
   const ej = ejeMapa();
   if (ej) { g.strokeStyle = '#ff00aa'; g.lineWidth = 3; g.setLineDash([10, 6]); g.beginPath(); ej.forEach((p, k) => { const a = X(mx(p[0])), b = Y(my(p[1])); k ? g.lineTo(a, b) : g.moveTo(a, b); }); g.stroke(); g.setLineDash([]); }
@@ -2926,31 +2957,36 @@ $('mapYo').addEventListener('click', () => {
 });
 $('mapMas').addEventListener('click', () => { MP.res = Math.max(0.03, MP.res / 2); mapDibujar(); });
 $('mapMenos').addEventListener('click', () => { MP.res *= 2; mapDibujar(); });
-$('mapTodo').addEventListener('click', () => { const els = MP.capas.filter(c => c.vis !== false).flatMap(c => c.els), ej = ejeMapa(); if (ej) els.push({ c: ej }); if (MP.gps) els.push({ c: [[MP.gps.lon, MP.gps.lat]] }); mapEncuadrar(mapExt(els)); });
+$('mapTodo').addEventListener('click', () => { const els = MP.capas.filter(c => c.vis !== false).flatMap(c => [...c.els, ...(c.ovs || []).map(v => ({ c: [[v.W, v.S], [v.E, v.N]] }))]), ej = ejeMapa(); if (ej) els.push({ c: ej }); if (MP.gps) els.push({ c: [[MP.gps.lon, MP.gps.lat]] }); mapEncuadrar(mapExt(els)); });
 ['mapFondo', 'mapEje', 'mapSis'].forEach(id => $(id).addEventListener('change', () => { cfg['map_' + id] = $(id).type === 'checkbox' ? $(id).checked : $(id).value; guardarCfg(); mapDibujar(); mapGpsInfo(); }));
 $('mapFile').addEventListener('change', async ev => {
   const fs = [...ev.target.files]; ev.target.value = ''; const msg = [];
   for (const f of fs) {
     try {
-      const txts = /\.kmz$/i.test(f.name) ? await unzipKml(await f.arrayBuffer()) : [await f.text()];
-      const els = txts.flatMap(leerKML); if (!els.length) throw new Error('no encontré puntos, líneas ni polígonos');
-      const c = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), nombre: f.name.replace(/\.(kml|kmz)$/i, ''), els, vis: true, fecha: Date.now() };
-      await IDB.poner(c); MP.capas.push(c); msg.push(`<div class="msg ok">${esc(f.name)}: ${els.length} elementos.</div>`);
-      mapEncuadrar(mapExt(els));
+      const kmz = /\.kmz$/i.test(f.name) ? await unzipKmz(await f.arrayBuffer()) : null, docs = kmz ? kmz.kmls : [{ nom: '', txt: await f.text() }];
+      const els = [], ovs0 = []; docs.forEach(d => { const r = leerKML(d.txt, d.nom); els.push(...r.els); ovs0.push(...r.ovs); });
+      const ovs = []; let falt = 0;
+      for (const o of ovs0) { if (/^https?:/i.test(o.href)) { ovs.push({ ...o, url: o.href }); continue; } const b = kmz && await kmz.blob(o.href, /\.png$/i.test(o.href) ? 'image/png' : 'image/jpeg'); if (b) ovs.push({ ...o, blob: b }); else falt++; }
+      ovs.forEach((o, k) => { o.id = k; o.lv = Math.round(Math.log2(Math.max(1e-9, mx(o.E) - mx(o.W)))); delete o.href; });
+      if (!els.length && !ovs.length) throw new Error('no encontré puntos, líneas, polígonos ni imágenes');
+      const c = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), nombre: f.name.replace(/\.(kml|kmz)$/i, ''), els, ovs, op: 1, vis: true, fecha: Date.now() };
+      await IDB.poner(c); MP.capas.push(c); msg.push(`<div class="msg ok">${esc(f.name)}: ${els.length} elementos${ovs.length ? ' y ' + ovs.length + (ovs.length === 1 ? ' imagen' : ' imágenes') : ''}.${falt ? ' ' + falt + ' imagen(es) no venían dentro del KMZ.' : ''}</div>`);
+      mapEncuadrar(capaExt(c));
     } catch (e) { msg.push(`<div class="msg err">${esc(f.name)}: ${esc(e.message)}</div>`); }
   }
   $('mapMsg').innerHTML = msg.join(''); pintarCapas(); mapDibujar();
 });
 $('mapCapas').addEventListener('click', async ev => {
   const z = ev.target.closest('[data-mz]'), b = ev.target.closest('[data-mb]');
-  if (z) { const c = MP.capas.find(x => x.id === z.dataset.mz); if (c) mapEncuadrar(mapExt(c.els)); }
+  if (z) { const c = MP.capas.find(x => x.id === z.dataset.mz); if (c) mapEncuadrar(capaExt(c)); }
   if (b) { const c = MP.capas.find(x => x.id === b.dataset.mb); if (c && confirm(`¿Borrar la capa "${c.nombre}"?`)) { await IDB.quitar(c.id); MP.capas = MP.capas.filter(x => x !== c); pintarCapas(); mapDibujar(); } }
 });
-$('mapCapas').addEventListener('change', async ev => { const v = ev.target.closest('[data-mv]'); if (!v) return; const c = MP.capas.find(x => x.id === v.dataset.mv); if (c) { c.vis = v.checked; await IDB.poner(c); mapDibujar(); } });
+$('mapCapas').addEventListener('input', ev => { const o = ev.target.closest('[data-mo]'); if (!o) return; const c = MP.capas.find(x => x.id === o.dataset.mo); if (c) { c.op = +o.value; mapDibujar(); clearTimeout(c._t); c._t = setTimeout(() => IDB.poner(stripCapa(c)), 500); } });
+$('mapCapas').addEventListener('change', async ev => { const v = ev.target.closest('[data-mv]'); if (!v) return; const c = MP.capas.find(x => x.id === v.dataset.mv); if (c) { c.vis = v.checked; await IDB.poner(stripCapa(c)); mapDibujar(); } });
 function abrirMapa() {
   ['mapFondo', 'mapSis'].forEach(id => { if (cfg['map_' + id]) $(id).value = cfg['map_' + id]; }); if (cfg.map_mapEje === false) $('mapEje').checked = false;
   const prim = !MP.listo; MP.listo = true;
-  (prim ? mapCargarCapas() : Promise.resolve()).then(() => { if (prim) { const els = MP.capas.filter(c => c.vis !== false).flatMap(c => c.els), ej = ejeMapa(); if (ej) els.push({ c: ej }); const ex = mapExt(els); if (ex) mapEncuadrar(ex); else mapDibujar(); } else mapDibujar(); });
+  (prim ? mapCargarCapas() : Promise.resolve()).then(() => { if (prim) { const els = MP.capas.filter(c => c.vis !== false).flatMap(c => [...c.els, ...(c.ovs || []).map(v => ({ c: [[v.W, v.S], [v.E, v.N]] }))]), ej = ejeMapa(); if (ej) els.push({ c: ej }); const ex = mapExt(els); if (ex) mapEncuadrar(ex); else mapDibujar(); } else mapDibujar(); });
 }
 new ResizeObserver(() => mapDibujar()).observe($('mapWrap'));
 
