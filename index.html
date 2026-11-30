@@ -91,7 +91,7 @@ main{padding-bottom:110px}
 .mapwrap canvas{width:100%;height:100%;display:block}
 .mapbtns{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}
 .mapbtns .btn{min-width:48px;min-height:48px;font-size:22px;padding:0;background:var(--panel);box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.mapbtns #mapYo{background:var(--ink);color:var(--bg)}.mapbtns #mapYo.on{background:#1e88e5;color:#fff}
+.mapbtns #mapYo,.mapbtns #plYo{background:var(--ink);color:var(--bg)}.mapbtns #mapYo.on,.mapbtns #plYo.on{background:#1e88e5;color:#fff}
 .mapattr{position:absolute;left:6px;bottom:4px;font-size:10px;background:rgba(255,255,255,.75);color:#333;padding:1px 5px;border-radius:4px}
 .mapinfo{position:absolute;left:10px;right:70px;top:10px;background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 12px;box-shadow:0 2px 8px rgba(0,0,0,.3);font-size:14px;max-height:45%;overflow:auto}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom));background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:60;font-size:15px}
@@ -109,6 +109,13 @@ main{padding-bottom:110px}
 .calc .chead b{flex:1;font-size:17px}
 .calc .chead button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px var(--font,Overpass),sans-serif}
 .calc .chist{font-size:13px;color:var(--mut);max-height:54px;overflow:auto;text-align:right}
+#t-inicio .dcards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#t-inicio .dcard{flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:10px;padding:16px 10px;min-height:150px}
+#t-inicio .dcard .dic{width:58px;height:58px;border-radius:16px}
+#t-inicio .dcard .dic svg{width:30px;height:30px}
+#t-inicio .dcard b{font-size:17px;line-height:1.2}
+#t-inicio .dcard small{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
+@media (min-width:900px){#t-inicio .dcards{grid-template-columns:repeat(4,1fr)}}
 .estfab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:35;display:flex;align-items:center;gap:10px;min-height:64px;padding:0 24px;border:0;border-radius:32px;background:var(--mag);color:#fff;font:700 20px var(--font,Overpass),sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer}.estfab:disabled{opacity:.7}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding:4px 2px calc(6px + env(safe-area-inset-bottom));margin:0}
 .bnav button{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;color:var(--ink);font:600 12.5px var(--font,Overpass),sans-serif;min-height:56px;padding:4px 2px;cursor:pointer;border-radius:0}
@@ -140,13 +147,14 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  <button class="seguir hide" id="bSeguir"></button>
  <h2 style="margin:6px 0 10px">¿En qué vas a trabajar?</h2>
  <div class="dcards">
- <button class="dcard" data-go="t:replantear"><span class="dic" style="background:#0a84c6"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2v4M5 22l7-16 7 16M8 15h8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Replantear</b><small>Por abscisa, por coordenadas o por línea base</small></span></button>
- <button class="dcard" data-go="t:levantar"><span class="dic" style="background:#2f8f5b"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 21s-6-6.5-6-11a6 6 0 0 1 12 0c0 4.5-6 11-6 11zM12 8v4M10 10h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Levantamiento</b><small>Tomar puntos en campo con código y exportarlos para AutoCAD</small></span></button>
- <button class="dcard" data-go="t:vias"><span class="dic" style="background:#13242e"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 21L11 3M16 21L13 3M12 6v2M12 11v2M12 16v2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Vías</b><small>Eje, rasante, peraltes · Cartera · Taludes · Ensanches · Empalmes</small></span></button>
- <button class="dcard" data-go="t:puentes"><span class="dic" style="background:var(--mag)"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M2 8h20M4 8v4h16V8M7 12v9M17 12v9M5 21h4M15 21h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Estructuras y puentes</b><small>Dovelas · Formaleta del carro · Apoyos y grupos de puntos</small></span></button>
- <button class="dcard" data-go="t:mapa"><span class="dic" style="background:#2e7d32"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Mapa (KML / KMZ)</b><small>Ver archivos de Google Earth o AutoCAD y tu ubicación en tiempo real</small></span></button>
- <button class="dcard" data-go="t:tunel"><span class="dic" style="background:#6d4c41"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 21V11a9 9 0 0 1 18 0v10M7 21v-9a5 5 0 0 1 10 0v9M3 21h18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Túneles</b><small>Secciones, viga base, sobre y subexcavación, cartera</small></span></button>
- <button class="dcard" data-go="v:menu"><span class="dic" style="background:#7a6a3a"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 4h10l6 6v10H4zM14 4v6h6M8 14h8M8 17h5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Proyectos</b><small>Menú del proyecto · Datos · Ensanches · Empalmes · Grupos de puntos</small></span></button>
+ <button class="dcard" data-go="t:replantear"><span class="dic" style="background:#0a84c6"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2v4M5 22l7-16 7 16M8 15h8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Replantear</b><small>Por abscisa, coordenadas o línea base</small></span></button>
+ <button class="dcard" data-go="t:levantar"><span class="dic" style="background:#2f8f5b"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 21s-6-6.5-6-11a6 6 0 0 1 12 0c0 4.5-6 11-6 11zM12 8v4M10 10h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Levantamiento</b><small>Puntos con código, exportar a AutoCAD</small></span></button>
+ <button class="dcard" data-go="t:vias"><span class="dic" style="background:#13242e"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 21L11 3M16 21L13 3M12 6v2M12 11v2M12 16v2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Vías</b><small>Eje, rasante, peraltes y cartera</small></span></button>
+ <button class="dcard" data-go="t:puentes"><span class="dic" style="background:var(--mag)"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M2 8h20M4 8v4h16V8M7 12v9M17 12v9M5 21h4M15 21h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Puentes</b><small>Dovelas, formaleta y apoyos</small></span></button>
+ <button class="dcard" data-go="t:mapa"><span class="dic" style="background:#2e7d32"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Mapa</b><small>KML, KMZ, ortofotos y tu GPS</small></span></button>
+ <button class="dcard" data-go="t:plano"><span class="dic" style="background:#37474f"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 4h18v16H3z M3 9h7v11 M14 4v6h7 M10 14h4" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Planos DXF</b><small>Ver planos de AutoCAD, medir y replantear</small></span></button>
+ <button class="dcard" data-go="t:tunel"><span class="dic" style="background:#6d4c41"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 21V11a9 9 0 0 1 18 0v10M7 21v-9a5 5 0 0 1 10 0v9M3 21h18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Túneles</b><small>Secciones, viga base y excavación</small></span></button>
+ <button class="dcard" data-go="v:menu"><span class="dic" style="background:#7a6a3a"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 4h10l6 6v10H4zM14 4v6h6M8 14h8M8 17h5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Proyecto</b><small>Datos, ensanches, empalmes y grupos</small></span></button>
  </div>
 </section>
 <section id="t-vias" class="hide">
@@ -376,6 +384,29 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
     <label for="mapSis">Sistema de coordenadas de los proyectos</label>
     <select id="mapSis"><option value="ctm12">Origen Nacional (CTM12)</option><option value="bog">MAGNA-SIRGAS Bogotá</option><option value="oes">MAGNA-SIRGAS Oeste</option><option value="ooe">MAGNA-SIRGAS Oeste Oeste</option><option value="ece">MAGNA-SIRGAS Este Central</option><option value="ees">MAGNA-SIRGAS Este Este</option><option value="utm17">UTM zona 17 Norte</option><option value="utm18">UTM zona 18 Norte</option><option value="utm19">UTM zona 19 Norte</option><option value="utm18s">UTM zona 18 Sur</option><option value="no">No mostrar en el mapa</option></select>
     <p class="note">Escoge el sistema en que están las coordenadas de tus proyectos. Con eso la app pone el eje sobre la imagen, pasa tu GPS a Este/Norte y te dice en qué abscisa estás. La imagen satelital sirve en cualquier zona. El GPS del celular tiene error de 3 a 10 m: sirve para ubicarte, no para replantear.</p>
+   </div>
+  </div>
+ </div>
+</section>
+<section id="t-plano" class="hide">
+ <button class="btn sec dback" data-go="t:inicio">‹ Inicio</button><h2 style="margin:10px 0">Planos DXF</h2>
+ <div class="grid" style="grid-template-columns:minmax(0,1fr)">
+  <div class="mapwrap" id="plWrap" style="background:#1e2227"><canvas id="plCv"></canvas>
+   <div class="mapbtns"><button class="btn sec" id="plMas" aria-label="Acercar">+</button><button class="btn sec" id="plMenos" aria-label="Alejar">−</button><button class="btn sec" id="plTodo" aria-label="Ver todo">⤢</button><button class="btn sec" id="plMed" aria-label="Medir distancia y área" title="Medir">📏</button><button class="btn" id="plYo" aria-label="Mi ubicación GPS">◎</button></div>
+   <div class="mapinfo hide" id="plInfo"></div>
+   <div class="mapattr" id="plCoord" style="font-size:11px"></div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h2>Planos</h2>
+    <div class="btns" style="margin-top:0"><label class="btn" style="display:inline-flex;align-items:center;margin:0">Cargar DXF<input type="file" id="plFile" accept=".dxf" multiple class="hide"></label></div>
+    <p class="note" style="margin:6px 0 0">En AutoCAD: <b>Guardar como › DXF</b> (cualquier versión). Las coordenadas quedan las del plano.</p>
+    <div id="plMsg"></div><div id="plLista" style="margin-top:10px"></div>
+   </div>
+   <div class="card"><h2>Capas del plano</h2>
+    <div class="btns" style="margin-top:0"><button class="btn sec" id="plCapTodas">Prender todas</button><button class="btn sec" id="plCapNinguna">Apagar todas</button></div>
+    <div id="plCapas" class="scroll" style="max-height:300px;margin-top:8px"></div>
+    <label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:12px"><input type="checkbox" id="plEje" style="width:24px;min-height:24px" checked> Mostrar el eje del proyecto abierto</label>
+    <label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:8px"><input type="checkbox" id="plClaro" style="width:24px;min-height:24px"> Fondo claro</label>
    </div>
   </div>
  </div>
@@ -2112,7 +2143,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.10 · 30-nov-2026';
+const VERSION_APP = '2.11 · 30-nov-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -2148,7 +2179,7 @@ $('ajVib').addEventListener('change', () => { cfg.vib = $('ajVib').checked; guar
 $('ajGuardarCods').addEventListener('click', () => { cfg.cods = $('ajCods').value.trim(); guardarCfg(); pintarLev(); $('ajGuardarCods').textContent = 'Guardado ✓'; setTimeout(() => { $('ajGuardarCods').textContent = 'Guardar códigos'; }, 1500); });
 
 /* navegación */
-const SECS = ['inicio', 'vias', 'puentes', 'medir', 'replantear', 'cartera', 'dovelas', 'tunel', 'mapa', 'levantar', 'archivos', 'ajustes'];
+const SECS = ['inicio', 'vias', 'puentes', 'medir', 'replantear', 'cartera', 'dovelas', 'tunel', 'mapa', 'plano', 'levantar', 'archivos', 'ajustes'];
 const BNAV = { medir: 'medir', levantar: 'levantar', archivos: 'archivos', ajustes: 'ajustes' };
 const NOMT = { medir: '¿Dónde estoy?', replantear: 'Replantear', cartera: 'Cartera', dovelas: 'Dovelas', tunel: 'Túnel', levantar: 'Levantamiento' };
 ir = t => {
@@ -2162,6 +2193,7 @@ ir = t => {
   if (t === 'archivos') pintarArchivos();
   if (t === 'tunel') { TM = null; tuMarco(); pintarTunel(); }
   if (t === 'mapa') abrirMapa();
+  if (t === 'plano') abrirPlano();
   if (typeof estFab === 'function') estFab();
   if (t === 'medir') mgNumSig();
   scrollTo(0, 0); redibujar();
@@ -2644,7 +2676,7 @@ function estPruebaMsg(h) { $('estPrueba').innerHTML = h; }
 function esperar(f, ms) { return new Promise(res => { const t = setTimeout(() => { estEspera = null; res(null); }, ms); estEspera = l => { if (f(l)) { clearTimeout(t); estEspera = null; res(l); return true; } return false; }; }); }
 function leerGeoCOMCoord(l) { const m = l.match(/^%R1P,\d+,\d+(?:,\d+)?:(-?\d+),([-\d.eE+]+),([-\d.eE+]+),([-\d.eE+]+)/); if (!m) return null; return { rc: +m[1], E: +m[2], N: +m[3], Z: +m[4] }; }
 
-const ESTSEC = ['medir', 'levantar', 'replantear', 'tunel'];
+const ESTSEC = ['medir', 'levantar', 'replantear', 'tunel', 'plano'];
 function estFab() { const b = $('estFab'); if (b) b.classList.toggle('hide', !(estPort && ESTSEC.includes(secActual()))); }
 let estMidiendo = false;
 async function estMedir(prueba) { // pide una medida a la estación; devuelve {E,N,Z,sd?} o lanza error
@@ -2717,6 +2749,7 @@ function estRuta(g) {
     estAvisar(txt + ($('estAutoLev').checked ? ' · guardado' : ' · revisa y guarda')); return;
   }
   if (sec === 'tunel' && !$('tuBox').classList.contains('hide')) { $('tuE').value = fC(g.E); $('tuN').value = fC(g.N); $('tuZ').value = Number.isFinite(Z) ? fC(Z) : ''; pintarMed(); estAvisar(txt); return; }
+  if (sec === 'plano') { plPuntoEst(g); estAvisar(txt); return; }
   if (sec === 'replantear') { $('pE').value = fC(g.E); $('pN').value = fC(g.N); $('pZ').value = Number.isFinite(Z) ? fC(Z) : ''; $('bRep').click(); estAvisar(txt); return; }
   // por defecto: ¿Dónde estoy?
   if (sec !== 'medir') ir('medir');
@@ -2774,7 +2807,7 @@ const SISTEMAS = {
   utm18s: { n: 'UTM zona 18 Sur', k0: 0.9996, lat0: 0, lon0: -75, FE: 500000, FN: 10000000 }
 };
 const CTM = { a: 6378137, f: 1 / 298.257222101, ...SISTEMAS.ctm12 };
-const sisAct = () => { const k = $('mapSis').value; return k === 'no' ? null : k; };
+const sisAct = () => { const k = (MP && MP.listo) ? $('mapSis').value : (cfg.map_mapSis || $('mapSis').value); return k === 'no' ? null : k; };
 function usarSis() { const k = sisAct(); Object.assign(CTM, SISTEMAS[k || 'ctm12']); return k; }
 function tmPar() { const { a, f } = CTM, e2 = f * (2 - f), ep2 = e2 / (1 - e2); return { a, e2, ep2 }; }
 function mArc(phi) { const { a, e2 } = tmPar(), e4 = e2 * e2, e6 = e4 * e2; return a * ((1 - e2 / 4 - 3 * e4 / 64 - 5 * e6 / 256) * phi - (3 * e2 / 8 + 3 * e4 / 32 + 45 * e6 / 1024) * Math.sin(2 * phi) + (15 * e4 / 256 + 45 * e6 / 1024) * Math.sin(4 * phi) - (35 * e6 / 3072) * Math.sin(6 * phi)); }
@@ -2990,6 +3023,216 @@ function abrirMapa() {
 }
 new ResizeObserver(() => mapDibujar()).observe($('mapWrap'));
 
+/* ---------- PLANOS DXF ---------- */
+// colores AutoCAD (ACI) más usados; el resto se aproxima
+const ACI = { 1: '#ff0000', 2: '#ffff00', 3: '#00ff00', 4: '#00ffff', 5: '#0000ff', 6: '#ff00ff', 7: '#ffffff', 8: '#808080', 9: '#c0c0c0', 250: '#333333', 251: '#505050', 252: '#696969', 253: '#828282', 254: '#bebebe', 255: '#ffffff' };
+function aciCol(i) { i = Math.abs(i); if (ACI[i]) return ACI[i]; if (i >= 10 && i <= 249) { const h = Math.floor((i - 10) / 10) * 15, k = (i - 10) % 10, l = [50, 50, 40, 40, 30, 30, 20, 20, 15, 15][k] + (k % 2 ? 0 : 0), sat = k % 2 ? 50 : 100; return `hsl(${h},${sat}%,${l + 10}%)`; } return '#ffffff'; }
+// lee un DXF de texto: capas, bloques y entidades -> geometría en coordenadas del plano
+function leerDXF2(txt) {
+  const L = txt.split(/\r?\n/); const pr = []; for (let i = 0; i + 1 < L.length; i += 2) pr.push([parseInt(L[i], 10), L[i + 1]]);
+  const capas = {}, bloques = {}; let i = 0, sec = '';
+  const ent = () => { const e = { t: pr[i][1], g: [] }; i++; while (i < pr.length && pr[i][0] !== 0) { e.g.push(pr[i]); i++; } return e; };
+  const val = (e, c, d) => { const p = e.g.find(q => q[0] === c); return p ? p[1] : d; }, num = (e, c, d = 0) => { const v = parseFloat(val(e, c, '')); return Number.isFinite(v) ? v : d; };
+  let blk = null, ents = [], polyAbierta = null;
+  while (i < pr.length) {
+    const [c, v] = pr[i];
+    if (c !== 0) { i++; continue; }
+    if (v === 'SECTION') { i++; sec = pr[i] && pr[i][0] === 2 ? pr[i][1].trim() : ''; i++; continue; }
+    if (v === 'ENDSEC') { sec = ''; i++; continue; }
+    if (v === 'EOF') break;
+    const e = ent(); e.t = e.t.trim();
+    if (sec === 'TABLES' && e.t === 'LAYER') { const n = val(e, 2, '0').trim(), col = parseInt(val(e, 62, '7'), 10), fl = parseInt(val(e, 70, '0'), 10); capas[n] = { col: Math.abs(col) || 7, on: col >= 0 && !(fl & 1) }; continue; }
+    if (sec === 'BLOCKS') { if (e.t === 'BLOCK') { blk = { n: val(e, 2, '').trim(), bx: num(e, 10), by: num(e, 20), ents: [] }; bloques[blk.n] = blk; continue; } if (e.t === 'ENDBLK') { blk = null; continue; } }
+    const dest = sec === 'BLOCKS' && blk ? blk.ents : sec === 'ENTITIES' ? ents : null; if (!dest) continue;
+    if (e.t === 'POLYLINE') { polyAbierta = { t: 'PL', g: e.g, v: [], cerr: (parseInt(val(e, 70, '0'), 10) & 1) === 1 }; dest.push(polyAbierta); continue; }
+    if (e.t === 'VERTEX' && polyAbierta) { polyAbierta.v.push([num(e, 10), num(e, 20), num(e, 30), num(e, 42)]); continue; }
+    if (e.t === 'SEQEND') { polyAbierta = null; continue; }
+    dest.push(e);
+  }
+  // geometría: lista de {ly, col, pts:[[x,y,z]...], cerr} / textos / puntos
+  const geo = { lin: [], txt: [], pts: [] };
+  const arco = (cx, cy, r, a0, a1, out) => { if (a1 < a0) a1 += 360; const n = Math.max(6, Math.min(180, Math.ceil((a1 - a0) / 6))); for (let k = 0; k <= n; k++) { const a = (a0 + (a1 - a0) * k / n) * Math.PI / 180; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a), 0]); } return out; };
+  const bulge = (p, q, b, out) => { const th = 4 * Math.atan(b), c = Math.hypot(q[0] - p[0], q[1] - p[1]); if (c < 1e-12) return; const r = c / (2 * Math.sin(Math.abs(th) / 2)), mxx = (p[0] + q[0]) / 2, myy = (p[1] + q[1]) / 2, ux = (q[0] - p[0]) / c, uy = (q[1] - p[1]) / c, h = r * Math.cos(th / 2) * Math.sign(b), cx = mxx - uy * h, cy = myy + ux * h; const a0 = Math.atan2(p[1] - cy, p[0] - cx), n = Math.max(4, Math.ceil(Math.abs(th) * 180 / Math.PI / 6)); for (let k = 1; k <= n; k++) { const a = a0 + th * k / n; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a), p[2] + (q[2] - p[2]) * k / n]); } };
+  const T = (m, p) => [m[0] * p[0] + m[1] * p[1] + m[4], m[2] * p[0] + m[3] * p[1] + m[5], (p[2] || 0) + m[6]];
+  const capaDe = (e, ly0) => { let ly = (val(e, 8, '0') || '0').trim(); if (ly === '0' && ly0) ly = ly0; return ly; };
+  const colDe = (e, ly, col0) => { const c = parseInt(val(e, 62, '256'), 10); if (c === 256 || Number.isNaN(c)) return capas[ly] ? capas[ly].col : 7; if (c === 0) return col0 || 7; return c; };
+  function procesar(lista, m, ly0, col0, prof) {
+    for (const e of lista) {
+      const ly = capaDe(e, ly0), col = colDe(e, ly, col0), add = (pts, cerr) => { if (pts.length > 1) geo.lin.push({ ly, col, pts: pts.map(p => T(m, p)), cerr: !!cerr }); };
+      if (!capas[ly]) capas[ly] = { col: 7, on: true };
+      switch (e.t) {
+        case 'LINE': add([[num(e, 10), num(e, 20), num(e, 30)], [num(e, 11), num(e, 21), num(e, 31)]]); break;
+        case 'LWPOLYLINE': { const vs = []; let cur = null; for (const [c, v] of e.g) { if (c === 10) { cur = [+v, 0, 0, 0]; vs.push(cur); } else if (c === 20 && cur) cur[1] = +v; else if (c === 42 && cur) cur[3] = +v; } const el = num(e, 38), cerr = (parseInt(val(e, 70, '0'), 10) & 1) === 1, out = []; vs.forEach(q => q[2] = el); for (let k = 0; k < vs.length; k++) { const p = vs[k], q = vs[(k + 1) % vs.length]; out.push([p[0], p[1], p[2]]); if (k === vs.length - 1 && !cerr) break; if (p[3]) bulge(p, q, p[3], out); } if (cerr && out.length) out.push(out[0].slice()); add(out, cerr); break; }
+        case 'PL': { const vs = e.v, out = []; for (let k = 0; k < vs.length; k++) { const p = vs[k], q = vs[(k + 1) % vs.length]; out.push([p[0], p[1], p[2]]); if (k === vs.length - 1 && !e.cerr) break; if (p[3]) bulge(p, q, p[3], out); } if (e.cerr && out.length) out.push(out[0].slice()); add(out, e.cerr); break; }
+        case 'ARC': add(arco(num(e, 10), num(e, 20), num(e, 40), num(e, 50), num(e, 51), [])); break;
+        case 'CIRCLE': add(arco(num(e, 10), num(e, 20), num(e, 40), 0, 360, []), true); geo.pts.push({ ly, col, p: T(m, [num(e, 10), num(e, 20), num(e, 30)]), cen: 1 }); break;
+        case 'ELLIPSE': { const cx = num(e, 10), cy = num(e, 20), ax = num(e, 11), ay = num(e, 21), rt = num(e, 40, 1), t0 = num(e, 41), t1 = num(e, 42, 2 * Math.PI), out = []; let t1b = t1 < t0 ? t1 + 2 * Math.PI : t1; const n = 72; for (let k = 0; k <= n; k++) { const t = t0 + (t1b - t0) * k / n, u = Math.cos(t), w = Math.sin(t) * rt; out.push([cx + ax * u - ay * w, cy + ay * u + ax * w, 0]); } add(out); break; }
+        case 'SPLINE': { const fit = [], ctl = []; let cur = null; for (const [c, v] of e.g) { if (c === 11) { cur = [+v, 0, 0]; fit.push(cur); } else if (c === 21 && cur && fit.includes(cur)) cur[1] = +v; if (c === 10) { cur = [+v, 0, 0]; ctl.push(cur); } else if (c === 20 && cur && ctl.includes(cur)) cur[1] = +v; } add(fit.length > 1 ? fit : ctl); break; }
+        case 'POINT': geo.pts.push({ ly, col, p: T(m, [num(e, 10), num(e, 20), num(e, 30)]) }); break;
+        case 'SOLID': case '3DFACE': { const q = [[num(e, 10), num(e, 20), num(e, 30)], [num(e, 11), num(e, 21), num(e, 31)], [num(e, 13), num(e, 23), num(e, 33)], [num(e, 12), num(e, 22), num(e, 32)]]; q.push(q[0]); add(q, true); break; }
+        case 'TEXT': case 'MTEXT': case 'ATTRIB': { let t = e.t === 'MTEXT' ? e.g.filter(q => q[0] === 3 || q[0] === 1).map(q => q[1]).join('') : val(e, 1, ''); t = t.replace(/\\P/g, ' ').replace(/\\[A-Za-z][^;\\]*;/g, '').replace(/[{}]/g, '').replace(/%%[cC]/g, 'Ø').replace(/%%[dD]/g, '°').replace(/%%[pP]/g, '±').replace(/\\~/g, ' ').trim(); if (!t) break;
+          const al = parseInt(val(e, 72, '0'), 10), usa2 = e.t === 'TEXT' && (al || parseInt(val(e, 73, '0'), 10)) && val(e, 11, null) !== null; const p = usa2 ? [num(e, 11), num(e, 21), 0] : [num(e, 10), num(e, 20), 0];
+          let rot = num(e, 50); if (e.t === 'MTEXT' && val(e, 11, null) !== null && !val(e, 50, null)) rot = Math.atan2(num(e, 21), num(e, 11)) * 180 / Math.PI;
+          const rm = Math.atan2(m[2], m[0]) * 180 / Math.PI, sc = Math.hypot(m[0], m[2]);
+          geo.txt.push({ ly, col, p: T(m, p), h: num(e, 40, 1) * sc, rot: rot + rm, t: t.slice(0, 120), al: e.t === 'MTEXT' ? parseInt(val(e, 71, '1'), 10) : (usa2 ? 10 + al : 0) }); break; }
+        case 'INSERT': case 'DIMENSION': {
+          if (prof > 6) break; const b = bloques[val(e, 2, '').trim()]; if (!b) break;
+          if (e.t === 'DIMENSION') { procesar(b.ents, m, ly, col, prof + 1); break; }
+          const sx = num(e, 41, 1), sy = num(e, 42, 1), r = num(e, 50) * Math.PI / 180, ix = num(e, 10), iy = num(e, 20), iz = num(e, 30), cs = Math.cos(r), sn = Math.sin(r);
+          const nC = parseInt(val(e, 70, '1'), 10) || 1, nR = parseInt(val(e, 71, '1'), 10) || 1, dC = num(e, 44), dR = num(e, 45);
+          for (let a = 0; a < Math.min(nC, 50); a++) for (let bb = 0; bb < Math.min(nR, 50); bb++) {
+            const ox = ix + a * dC * cs - bb * dR * sn, oy = iy + a * dC * sn + bb * dR * cs;
+            const loc = [sx * cs, -sy * sn, sx * sn, sy * cs, ox - (sx * cs * b.bx - sy * sn * b.by), oy - (sx * sn * b.bx + sy * cs * b.by), iz];
+            const mm = [m[0] * loc[0] + m[1] * loc[2], m[0] * loc[1] + m[1] * loc[3], m[2] * loc[0] + m[3] * loc[2], m[2] * loc[1] + m[3] * loc[3], m[0] * loc[4] + m[1] * loc[5] + m[4], m[2] * loc[4] + m[3] * loc[5] + m[5], m[6] + loc[6]];
+            procesar(b.ents, mm, ly, col, prof + 1);
+          }
+          break; }
+      }
+    }
+  }
+  procesar(ents, [1, 0, 0, 1, 0, 0, 0], '', 7, 0);
+  return { capas, geo };
+}
+// ---- estado del visor ----
+const PL = { lista: [], act: null, cx: 0, cy: 0, res: 1, med: false, medPts: [], sel: null, gps: null, watch: null, seguir: false, est: [], snap: null, listo: false };
+const IDB2 = { db: null, abrir() { return this.db ? Promise.resolve(this.db) : new Promise((res, rej) => { const r = indexedDB.open('catop-planos', 1); r.onupgradeneeded = () => r.result.createObjectStore('planos', { keyPath: 'id' }); r.onsuccess = () => { this.db = r.result; res(this.db); }; r.onerror = () => rej(r.error); }); },
+  async op(modo, f) { const db = await this.abrir(); return new Promise((res, rej) => { const tx = db.transaction('planos', modo), r = f(tx.objectStore('planos')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); }); },
+  todas() { return this.op('readonly', s => s.getAll()); }, poner(c) { return this.op('readwrite', s => s.put(c)); }, quitar(id) { return this.op('readwrite', s => s.delete(id)); } };
+function plPreparar(pl) { // extensión, índice de enganche y caminos por capa y color
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const ext = p => { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; };
+  pl.geo.lin.forEach(l => l.pts.forEach(ext)); pl.geo.pts.forEach(q => ext(q.p)); pl.geo.txt.forEach(t => ext(t.p));
+  // descarta lo que esté absurdamente lejos (bloques en 0,0 de planos en coordenadas reales)
+  pl.ext = Number.isFinite(x0) ? [x0, y0, x1, y1] : [0, 0, 1, 1]; pl.ox = (pl.ext[0] + pl.ext[2]) / 2; pl.oy = (pl.ext[1] + pl.ext[3]) / 2;
+  const grupos = {}; pl.geo.lin.forEach(l => { const k = l.ly + '|' + l.col; (grupos[k] = grupos[k] || { ly: l.ly, col: l.col, path: new Path2D(), n: 0 }); const g = grupos[k]; l.pts.forEach((p, j) => j ? g.path.lineTo(p[0] - pl.ox, -(p[1] - pl.oy)) : g.path.moveTo(p[0] - pl.ox, -(p[1] - pl.oy))); g.n++; });
+  pl.grupos = Object.values(grupos);
+  // puntos de enganche: extremos, medios de tramos rectos, centros y puntos
+  const cel = Math.max((pl.ext[2] - pl.ext[0]), (pl.ext[3] - pl.ext[1])) / 200 || 1, idx = new Map(), meter = (x, y, z, tipo, ly) => { const k = Math.floor(x / cel) + ',' + Math.floor(y / cel); let a = idx.get(k); if (!a) { a = []; idx.set(k, a); } a.push([x, y, z, tipo, ly]); };
+  pl.geo.lin.forEach(l => { const P = l.pts; if (P.length > 400) { meter(...P[0].slice(0, 3), 'extremo', l.ly); meter(...P[P.length - 1].slice(0, 3), 'extremo', l.ly); return; } P.forEach((p, j) => { meter(p[0], p[1], p[2], j === 0 || j === P.length - 1 ? 'extremo' : 'vértice', l.ly); if (j && P.length < 60) { const q = P[j - 1]; meter((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, ((p[2] || 0) + (q[2] || 0)) / 2, 'punto medio', l.ly); } }); });
+  pl.geo.pts.forEach(q => meter(q.p[0], q.p[1], q.p[2], q.cen ? 'centro' : 'punto', q.ly));
+  pl.idx = idx; pl.cel = cel;
+}
+async function plCargarLista() { try { PL.lista = (await IDB2.todas()) || []; } catch (e) { PL.lista = []; } PL.lista.sort((a, b) => b.fecha - a.fecha); if (!PL.act && PL.lista.length) plAbrir(PL.lista.find(p => p.id === cfg.plUlt) || PL.lista[0]); else plLista(); }
+function plLista() {
+  $('plLista').innerHTML = PL.lista.length ? PL.lista.map(p => `<div class="pitem" style="align-items:center"><div style="flex:1;min-width:140px"><b>${p === PL.act ? '▶ ' : ''}${esc(p.nombre)}</b><br><span class="note">${p.geo.lin.length} líneas · ${p.geo.txt.length} textos · ${Object.keys(p.capas).length} capas</span></div><button class="btn sec" data-po="${esc(p.id)}">Abrir</button><button class="btn sec" data-pb="${esc(p.id)}">Borrar</button></div>`).join('') : '<p class="note">Aún no has cargado planos.</p>';
+}
+function plCapasUI() { const p = PL.act; if (!p) { $('plCapas').innerHTML = ''; return; } $('plCapas').innerHTML = Object.keys(p.capas).sort().map(n => `<label style="display:flex;gap:10px;align-items:center;color:var(--ink);padding:4px 0"><input type="checkbox" data-pc="${esc(n)}" ${p.capas[n].on ? 'checked' : ''} style="width:22px;min-height:22px"><span style="width:14px;height:14px;border-radius:3px;background:${aciCol(p.capas[n].col)};border:1px solid var(--line)"></span><span style="font-size:14px">${esc(n)}</span></label>`).join(''); }
+function plAbrir(p) { if (!p.grupos) plPreparar(p); PL.act = p; cfg.plUlt = p.id; guardarCfg(); PL.medPts = []; PL.sel = null; $('plInfo').classList.add('hide'); plEncuadrar(p.ext); plLista(); plCapasUI(); }
+function plEncuadrar(ext) { const cv = $('plCv'), W = cv.clientWidth || 300, H = cv.clientHeight || 300; PL.cx = (ext[0] + ext[2]) / 2; PL.cy = (ext[1] + ext[3]) / 2; PL.res = Math.max(1e-4, Math.max((ext[2] - ext[0]) / (W - 40), (ext[3] - ext[1]) / (H - 40))); plDibujar(); }
+let plRaf = 0; function plDibujar() { if (plRaf) return; plRaf = requestAnimationFrame(() => { plRaf = 0; plDibujarYa(); }); }
+function plDibujarYa() {
+  const cv = $('plCv'); if (!cv.offsetParent) return; const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const claro = $('plClaro').checked, g = cv.getContext('2d'); $('plWrap').style.background = claro ? '#ffffff' : '#1e2227';
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const X = x => W / 2 + (x - PL.cx) / PL.res, Y = y => H / 2 - (y - PL.cy) / PL.res, p = PL.act;
+  const col = c => { const k = aciCol(c); return claro && (k === '#ffffff' || k === '#ffff00') ? (k === '#ffff00' ? '#b8a000' : '#000000') : k; };
+  if (p) {
+    g.save(); g.setTransform(dpr / PL.res, 0, 0, dpr / PL.res, dpr * X(p.ox), dpr * Y(p.oy)); g.lineWidth = 1.2 * PL.res; g.lineJoin = 'round';
+    p.grupos.forEach(gr => { if (!p.capas[gr.ly] || !p.capas[gr.ly].on) return; g.strokeStyle = col(gr.col); g.stroke(gr.path); });
+    g.restore();
+    // puntos
+    p.geo.pts.forEach(q => { if (q.cen || !p.capas[q.ly] || !p.capas[q.ly].on) return; const a = X(q.p[0]), b = Y(q.p[1]); if (a < -5 || a > W + 5 || b < -5 || b > H + 5) return; g.fillStyle = col(q.col); g.fillRect(a - 2, b - 2, 4, 4); });
+    // textos (solo si se alcanzan a leer)
+    let n = 0; for (const t of p.geo.txt) { if (!p.capas[t.ly] || !p.capas[t.ly].on) continue; const hp = t.h / PL.res; if (hp < 5) continue; const a = X(t.p[0]), b = Y(t.p[1]); if (a < -400 || a > W + 400 || b < -100 || b > H + 100) continue; if (++n > 1500) break;
+      g.save(); g.translate(a, b); g.rotate(-t.rot * Math.PI / 180); g.fillStyle = col(t.col); g.font = `${Math.min(hp, 200)}px sans-serif`;
+      const al = t.al; g.textAlign = [2, 5, 8, 11, 14].includes(al) || al === 11 ? 'center' : [3, 6, 9, 12].includes(al) ? 'right' : 'left'; if (al >= 10) g.textAlign = ['left', 'center', 'right'][Math.min(2, Math.max(0, (al - 10) % 3))] || 'left'; g.textBaseline = [1, 2, 3].includes(al) ? 'top' : [4, 5, 6].includes(al) ? 'middle' : 'alphabetic';
+      g.fillText(t.t, 0, 0); g.restore(); }
+  } else { g.fillStyle = claro ? '#555' : '#aaa'; g.font = '16px sans-serif'; g.fillText('Carga un DXF para verlo aquí', 20, 40); }
+  // eje del proyecto (mismas coordenadas del plano)
+  if ($('plEje').checked && P && P.eje) { try { g.strokeStyle = '#ff00aa'; g.lineWidth = 2.5; g.setLineDash([10, 6]); g.beginPath(); const s0 = P.eje.s0, s1 = P.eje.s1, nn = Math.min(600, Math.max(20, Math.ceil((s1 - s0) / 2))); for (let k = 0; k <= nn; k++) { const q = P.eje.pos(s0 + (s1 - s0) * k / nn); k ? g.lineTo(X(q.E), Y(q.N)) : g.moveTo(X(q.E), Y(q.N)); } g.stroke(); g.setLineDash([]); } catch (e) {} }
+  // medición
+  if (PL.medPts.length) { g.strokeStyle = '#ffb300'; g.fillStyle = 'rgba(255,179,0,.18)'; g.lineWidth = 2.5; g.beginPath(); PL.medPts.forEach((q, k) => k ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); if (PL.medPts.length > 2) { g.closePath(); g.fill(); g.beginPath(); PL.medPts.forEach((q, k) => k ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); } g.stroke(); PL.medPts.forEach(q => { g.fillStyle = '#ffb300'; g.beginPath(); g.arc(X(q[0]), Y(q[1]), 5, 0, 7); g.fill(); }); }
+  // punto tocado
+  if (PL.sel) { const a = X(PL.sel[0]), b = Y(PL.sel[1]); g.strokeStyle = '#00e5ff'; g.lineWidth = 2.5; g.strokeRect(a - 8, b - 8, 16, 16); }
+  // puntos medidos con la estación
+  PL.est.forEach(q => { const a = X(q.E), b = Y(q.N); g.fillStyle = '#2f8f5b'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(a, b, 6, 0, 7); g.fill(); g.stroke(); });
+  // GPS
+  if (PL.gps) { const a = X(PL.gps.E), b = Y(PL.gps.N), r = PL.gps.acc / PL.res; g.fillStyle = 'rgba(30,136,229,.18)'; g.beginPath(); g.arc(a, b, Math.max(r, 8), 0, 7); g.fill(); g.fillStyle = '#1e88e5'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(a, b, 8, 0, 7); g.fill(); g.stroke(); }
+  // escala
+  const m = PL.res * 100, p10 = 10 ** Math.floor(Math.log10(m)), nice = [1, 2, 5, 10].map(k => k * p10).filter(v => v <= m).pop() || p10, px = nice / m * 100;
+  g.fillStyle = claro ? 'rgba(255,255,255,.85)' : 'rgba(0,0,0,.55)'; g.fillRect(10, H - 40, px + 16, 26); g.strokeStyle = claro ? '#111' : '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(18, H - 22); g.lineTo(18 + px, H - 22); g.stroke(); g.fillStyle = claro ? '#111' : '#fff'; g.font = '600 11px sans-serif'; g.fillText(nice >= 1000 ? nice / 1000 + ' km' : String(+nice.toPrecision(3)).replace('.', ',') + ' m', 18, H - 26);
+}
+function plEnganche(px, py) { // punto de enganche más cercano al toque
+  const p = PL.act; if (!p) return null; const cv = $('plCv'), W = cv.clientWidth, H = cv.clientHeight, x = PL.cx + (px - W / 2) * PL.res, y = PL.cy - (py - H / 2) * PL.res, rad = 22 * PL.res;
+  let best = null, bd = rad; const c0 = Math.floor((x - rad) / p.cel), c1 = Math.floor((x + rad) / p.cel), r0 = Math.floor((y - rad) / p.cel), r1 = Math.floor((y + rad) / p.cel);
+  if ((c1 - c0 + 1) * (r1 - r0 + 1) < 2500) for (let a = c0; a <= c1; a++) for (let b = r0; b <= r1; b++) { const L = p.idx.get(a + ',' + b); if (!L) continue; for (const q of L) { if (p.capas[q[4]] && !p.capas[q[4]].on) continue; const d = Math.hypot(q[0] - x, q[1] - y) * (q[3] === 'extremo' || q[3] === 'centro' || q[3] === 'punto' ? 0.8 : 1); if (d < bd) { bd = d; best = q; } } }
+  return best ? { E: best[0], N: best[1], Z: best[2], tipo: best[3], ly: best[4], eng: true } : { E: x, N: y, Z: NaN, tipo: 'sin enganche', eng: false };
+}
+const azim = (a, b) => { let z = Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI; if (z < 0) z += 360; return z; };
+function plTocar(px, py) {
+  const q = plEnganche(px, py); if (!q) return; const box = $('plInfo');
+  if (PL.med) {
+    PL.medPts.push([q.E, q.N]); const P2 = PL.medPts; let tot = 0; for (let k = 1; k < P2.length; k++) tot += Math.hypot(P2[k][0] - P2[k - 1][0], P2[k][1] - P2[k - 1][1]);
+    let area = 0; if (P2.length > 2) { for (let k = 0; k < P2.length; k++) { const a = P2[k], b = P2[(k + 1) % P2.length]; area += a[0] * b[1] - b[0] * a[1]; } area = Math.abs(area) / 2; }
+    const ult = P2.length > 1 ? Math.hypot(P2[P2.length - 1][0] - P2[P2.length - 2][0], P2[P2.length - 1][1] - P2[P2.length - 2][1]) : 0;
+    box.innerHTML = `<b>Medir</b> <span class="note">· toca puntos del plano (se engancha a extremos y medios)</span><br>${P2.length > 1 ? `Último tramo: <b>${fx(ult)} m</b> · azimut ${aGMS(azim(P2[P2.length - 2], P2[P2.length - 1]))}<br>Total: <b>${fx(tot)} m</b>` : 'Toca el siguiente punto.'}${P2.length > 2 ? `<br>Área cerrando: <b>${fx(area, 2)} m²</b>` : ''}<div class="btns" style="margin-top:6px"><button class="btn sec" id="plMedDes">Deshacer</button><button class="btn sec" id="plMedLim">Limpiar</button></div>`;
+    box.classList.remove('hide'); $('plMedDes').onclick = () => { PL.medPts.pop(); plDibujar(); if (!PL.medPts.length) box.classList.add('hide'); }; $('plMedLim').onclick = () => { PL.medPts = []; box.classList.add('hide'); plDibujar(); };
+    plDibujar(); return;
+  }
+  PL.sel = [q.E, q.N]; let ab = ''; if (P && P.eje) { try { const u = P.ubicar(q.E, q.N); if (Math.abs(u.d) < 500 && !u.fuera) ab = `<br>${esc(fK(u.s, 3))} · ${Math.abs(u.d) < 0.0005 ? 'sobre el eje' : fx(Math.abs(u.d), 3) + ' m a la ' + (u.d < 0 ? 'izquierda' : 'derecha')}`; } catch (e) {} }
+  box.innerHTML = `<b>${q.eng ? esc(q.tipo[0].toUpperCase() + q.tipo.slice(1)) : 'Punto sin enganche'}</b>${q.ly ? ` <span class="note">· capa ${esc(q.ly)}</span>` : ''}<br>E <b>${fx(q.E)}</b> · N <b>${fx(q.N)}</b>${Number.isFinite(q.Z) && Math.abs(q.Z) > 1e-6 ? ' · Z <b>' + fx(q.Z) + '</b>' : ''}${ab}<div class="btns" style="margin-top:6px"><button class="btn" id="plRep">Replantear</button><button class="btn sec" id="plCop">Copiar</button><button class="btn sec" id="plX">Cerrar</button></div>`;
+  box.classList.remove('hide');
+  $('plX').onclick = () => { box.classList.add('hide'); PL.sel = null; plDibujar(); };
+  $('plCop').onclick = () => navigator.clipboard.writeText(`${fC(q.E)}\t${fC(q.N)}${Number.isFinite(q.Z) && Math.abs(q.Z) > 1e-6 ? '\t' + fC(q.Z) : ''}`).then(() => toast('Coordenadas copiadas'));
+  $('plRep').onclick = () => { ptoExt = { E: q.E, N: q.N, z: Number.isFinite(q.Z) && Math.abs(q.Z) > 1e-6 ? q.Z : NaN, n: (q.ly ? q.ly + ' · ' : '') + q.tipo }; $('gSel').value = ''; selP = null; $('cE').value = String(q.E); $('cN').value = String(q.N); ir('replantear'); $('modoC').click(); };
+  plDibujar();
+}
+// interacción (mismo manejo que el mapa)
+{ const cv = $('plCv'), pt = new Map(); let ini = null, movido = false;
+  cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); pt.set(ev.pointerId, [ev.offsetX, ev.offsetY]); movido = false; ini = { cx: PL.cx, cy: PL.cy, res: PL.res, p: [...pt.values()].map(q => q.slice()) }; });
+  cv.addEventListener('pointermove', ev => {
+    if (!pt.has(ev.pointerId)) { if (ev.pointerType === 'mouse') { const W = cv.clientWidth, H = cv.clientHeight; $('plCoord').textContent = `E ${fx(PL.cx + (ev.offsetX - W / 2) * PL.res)} · N ${fx(PL.cy - (ev.offsetY - H / 2) * PL.res)}`; } return; }
+    if (!ini) return; pt.set(ev.pointerId, [ev.offsetX, ev.offsetY]); const P2 = [...pt.values()];
+    if (P2.length === 1 && ini.p.length === 1) { const dx = P2[0][0] - ini.p[0][0], dy = P2[0][1] - ini.p[0][1]; if (Math.hypot(dx, dy) > 4) movido = true; PL.cx = ini.cx - dx * PL.res; PL.cy = ini.cy + dy * PL.res; PL.seguir = false; }
+    else if (P2.length >= 2 && ini.p.length >= 2) { movido = true; const d0 = Math.hypot(ini.p[0][0] - ini.p[1][0], ini.p[0][1] - ini.p[1][1]), d1 = Math.hypot(P2[0][0] - P2[1][0], P2[0][1] - P2[1][1]); if (d0 > 10) { PL.res = Math.max(1e-4, ini.res * d0 / d1); const W = cv.clientWidth, H = cv.clientHeight, m0 = [(ini.p[0][0] + ini.p[1][0]) / 2, (ini.p[0][1] + ini.p[1][1]) / 2], m1 = [(P2[0][0] + P2[1][0]) / 2, (P2[0][1] + P2[1][1]) / 2], wx = ini.cx + (m0[0] - W / 2) * ini.res, wy = ini.cy - (m0[1] - H / 2) * ini.res; PL.cx = wx - (m1[0] - W / 2) * PL.res; PL.cy = wy + (m1[1] - H / 2) * PL.res; } }
+    plDibujar();
+  });
+  const fin = ev => { pt.delete(ev.pointerId); if (!pt.size) { if (!movido && ini && ini.p.length === 1) plTocar(ev.offsetX, ev.offsetY); ini = null; } else ini = { cx: PL.cx, cy: PL.cy, res: PL.res, p: [...pt.values()].map(q => q.slice()) }; };
+  cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', ev => { pt.delete(ev.pointerId); ini = null; });
+  cv.addEventListener('wheel', ev => { ev.preventDefault(); const W = cv.clientWidth, H = cv.clientHeight, f = ev.deltaY > 0 ? 1.25 : 0.8, wx = PL.cx + (ev.offsetX - W / 2) * PL.res, wy = PL.cy - (ev.offsetY - H / 2) * PL.res; PL.res = Math.max(1e-4, PL.res * f); PL.cx = wx - (ev.offsetX - W / 2) * PL.res; PL.cy = wy + (ev.offsetY - H / 2) * PL.res; plDibujar(); }, { passive: false });
+}
+$('plMas').addEventListener('click', () => { PL.res /= 2; plDibujar(); });
+$('plMenos').addEventListener('click', () => { PL.res *= 2; plDibujar(); });
+$('plTodo').addEventListener('click', () => { if (PL.act) plEncuadrar(PL.act.ext); });
+$('plMed').addEventListener('click', () => { PL.med = !PL.med; $('plMed').style.background = PL.med ? '#ffb300' : ''; PL.medPts = []; PL.sel = null; $('plInfo').innerHTML = PL.med ? '<b>Medir</b><br>Toca los puntos del plano. Se engancha a extremos, puntos medios y centros.' : ''; $('plInfo').classList.toggle('hide', !PL.med); plDibujar(); });
+$('plYo').addEventListener('click', () => {
+  if (!('geolocation' in navigator)) return; PL.seguir = true; $('plYo').classList.add('on');
+  if (PL.gps) { PL.cx = PL.gps.E; PL.cy = PL.gps.N; plDibujar(); }
+  if (PL.watch != null) return;
+  if (!usarSis()) { toast('Escoge el sistema de coordenadas en Mapa › Fondo y proyecto'); }
+  PL.watch = navigator.geolocation.watchPosition(p => { usarSis(); const c = geoACTM(p.coords.latitude, p.coords.longitude); PL.gps = { E: c.E, N: c.N, acc: p.coords.accuracy }; $('plCoord').textContent = `GPS: E ${fx(c.E)} · N ${fx(c.N)} · ±${fx(p.coords.accuracy, 0)} m`; if (PL.seguir) { PL.cx = c.E; PL.cy = c.N; } plDibujar(); },
+    e => { toast(e.code === 1 ? 'Sin permiso de ubicación' : 'No se pudo obtener la ubicación'); PL.watch = null; $('plYo').classList.remove('on'); }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 });
+});
+['plEje', 'plClaro'].forEach(id => $(id).addEventListener('change', () => { cfg[id] = $(id).checked; guardarCfg(); plDibujar(); }));
+$('plCapas').addEventListener('change', ev => { const c = ev.target.closest('[data-pc]'); if (!c || !PL.act) return; PL.act.capas[c.dataset.pc].on = c.checked; plDibujar(); clearTimeout(PL._t); PL._t = setTimeout(() => IDB2.poner(plGuardable(PL.act)), 600); });
+$('plCapTodas').addEventListener('click', () => { if (!PL.act) return; Object.values(PL.act.capas).forEach(c => c.on = true); plCapasUI(); plDibujar(); IDB2.poner(plGuardable(PL.act)); });
+$('plCapNinguna').addEventListener('click', () => { if (!PL.act) return; Object.values(PL.act.capas).forEach(c => c.on = false); plCapasUI(); plDibujar(); IDB2.poner(plGuardable(PL.act)); });
+const plGuardable = p => ({ id: p.id, nombre: p.nombre, fecha: p.fecha, capas: p.capas, geo: p.geo });
+async function leerTextoDXF(f) { const b = await f.arrayBuffer(); let t = new TextDecoder('utf-8').decode(b); if (t.includes('�')) t = new TextDecoder('windows-1252').decode(b); return t; }
+$('plFile').addEventListener('change', async ev => {
+  const fs = [...ev.target.files]; ev.target.value = ''; const msg = [];
+  for (const f of fs) {
+    try {
+      $('plMsg').innerHTML = `<p class="note">Leyendo ${esc(f.name)}…</p>`; await pausa(30);
+      const txt = await leerTextoDXF(f); if (/^AutoCAD Binary DXF/.test(txt)) throw new Error('es un DXF binario: guárdalo como DXF de texto (ASCII)');
+      if (!/SECTION/.test(txt.slice(0, 5000))) throw new Error('no parece un DXF de texto (¿es un DWG?). En AutoCAD usa Guardar como › DXF');
+      const r = leerDXF2(txt); if (!r.geo.lin.length && !r.geo.txt.length && !r.geo.pts.length) throw new Error('el plano no trae líneas ni textos en el espacio modelo');
+      const p = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), nombre: f.name.replace(/\.dxf$/i, ''), fecha: Date.now(), capas: r.capas, geo: r.geo };
+      await IDB2.poner(p); PL.lista.unshift(p); plAbrir(p); msg.push(`<div class="msg ok">${esc(f.name)}: ${r.geo.lin.length} líneas, ${r.geo.txt.length} textos, ${Object.keys(r.capas).length} capas.</div>`);
+    } catch (e) { msg.push(`<div class="msg err">${esc(f.name)}: ${esc(e.message)}</div>`); }
+  }
+  $('plMsg').innerHTML = msg.join(''); plLista();
+});
+$('plLista').addEventListener('click', async ev => {
+  const o = ev.target.closest('[data-po]'), b = ev.target.closest('[data-pb]');
+  if (o) { const p = PL.lista.find(x => x.id === o.dataset.po); if (p) plAbrir(p); }
+  if (b) { const p = PL.lista.find(x => x.id === b.dataset.pb); if (p && confirm(`¿Borrar el plano "${p.nombre}"?`)) { await IDB2.quitar(p.id); PL.lista = PL.lista.filter(x => x !== p); if (PL.act === p) { PL.act = null; if (PL.lista[0]) plAbrir(PL.lista[0]); else { plCapasUI(); plDibujar(); } } plLista(); } }
+});
+function abrirPlano() { if (cfg.plEje === false) $('plEje').checked = false; if (cfg.plClaro) $('plClaro').checked = true; if (cfg.map_mapSis) $('mapSis').value = cfg.map_mapSis; if (!PL.listo) { PL.listo = true; plCargarLista(); } else plDibujar(); }
+new ResizeObserver(() => plDibujar()).observe($('plWrap'));
+// puntos medidos con la estación estando en el plano
+function plPuntoEst(g) { PL.est.push({ E: g.E, N: g.N }); if (PL.est.length > 200) PL.est.shift(); PL.cx = g.E; PL.cy = g.N; PL.sel = null; plDibujar(); const box = $('plInfo'); let ab = ''; if (P && P.eje) { try { const u = P.ubicar(g.E, g.N); ab = `<br>${esc(fK(u.s, 3))} · ${fx(Math.abs(u.d), 3)} m ${u.d < 0 ? 'izq.' : 'der.'}`; } catch (e) {} } box.innerHTML = `<b>Medido con la estación</b><br>E <b>${fx(g.E)}</b> · N <b>${fx(g.N)}</b>${Number.isFinite(g.Z) ? ' · Z <b>' + fx(g.Z) + '</b>' : ''}${ab}<div class="btns" style="margin-top:6px"><button class="btn sec" id="plX2">Cerrar</button></div>`; box.classList.remove('hide'); $('plX2').onclick = () => box.classList.add('hide'); }
+
 /* ---------- CALCULADORA CIENTÍFICA flotante ---------- */
 const CALC = { exp: '', ans: 0, rad: false, hist: [], ult: null };
 // evaluador propio (sin eval): + − × ÷ ^ % ( ) funciones, π, Ans, coma decimal
@@ -3042,6 +3285,7 @@ addEventListener('popstate', () => {
   if (!$('calc').classList.contains('hide')) { calcCerrar(); navGuardia(); return; }
   if (!$('zoom').classList.contains('hide')) { cerrarZoom(); navGuardia(); return; }
   if (!$('t-proyecto').classList.contains('hide')) { if ($('pMenu').classList.contains('hide')) irSub('menu'); else cerrarVentana(); navGuardia(); return; }
+  if (!$('plInfo').classList.contains('hide') && secActual() === 'plano') { $('plInfo').classList.add('hide'); PL.sel = null; PL.medPts = []; plDibujar(); navGuardia(); return; }
   if (!$('mapInfo').classList.contains('hide')) { $('mapInfo').classList.add('hide'); MP.sel = null; mapDibujar(); navGuardia(); return; }
   const act = secActual();
   if (NAVP.length) { const t = NAVP.pop(); navBloq = true; ir(t); navBloq = false; navGuardia(); return; }
