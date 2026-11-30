@@ -105,7 +105,7 @@ main{padding-bottom:110px}
 body{font-family:var(--font,Overpass),system-ui,sans-serif}
 @media(prefers-reduced-motion:no-preference){.verd{transition:background .25s}}
 </style></head><body>
-<header><div class="top"><h1>CaTop</h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="pbtn" id="bMenu" aria-label="Mis proyectos: cambiar de proyecto"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6.5h7l2 2h9v10.5H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 13h10M7 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><small>Proyecto</small><b id="projName"></b><small id="projRango" style="display:block;margin-top:2px"></small></span></button><button class="btn sec hide" id="bGrande" aria-pressed="false">Letra grande</button></div></div>
+<header><div class="top"><h1>CaTop</h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="pbtn hide" id="estChip" data-go="t:ajustes" style="min-height:44px"><span><small>Estación</small><b id="estChipT">Conectada</b></span></button><button class="pbtn" id="bMenu" aria-label="Mis proyectos: cambiar de proyecto"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6.5h7l2 2h9v10.5H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 13h10M7 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><small>Proyecto</small><b id="projName"></b><small id="projRango" style="display:block;margin-top:2px"></small></span></button><button class="btn sec hide" id="bGrande" aria-pressed="false">Letra grande</button></div></div>
 <nav role="tablist" class="hide">
 <button role="tab" data-t="medir" aria-selected="true">¿Dónde estoy?</button>
 <button role="tab" data-t="replantear" aria-selected="false">Replantear</button>
@@ -184,6 +184,38 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  </div>
 </section>
 <section id="t-ajustes" class="hide">
+ <div class="card" id="estCard" style="margin-bottom:16px"><h2>Estación total por Bluetooth</h2>
+  <div class="grid2" style="gap:16px">
+   <div>
+    <div class="lbl">Equipo</div>
+    <select id="estModelo"><option value="gsi">GeoMax Zoom / Leica (formato GSI)</option></select>
+    <div class="btns"><button class="btn" id="estCon">Conectar estación</button><button class="btn sec" id="estDes">Desconectar</button></div>
+    <div id="estEstado" class="note" style="margin-top:8px"></div>
+    <label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:12px"><input type="checkbox" id="estAutoLev" style="width:24px;min-height:24px" checked> En Levantamiento, guardar el punto apenas llegue</label>
+    <label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:8px"><input type="checkbox" id="estAutoMed" style="width:24px;min-height:24px"> En ¿Dónde estoy?, guardar también en el levantamiento</label>
+    <div class="lbl" style="margin-top:14px">Último punto recibido</div><div id="estUlt" class="note">Ninguno todavía.</div>
+   </div>
+   <div>
+    <details><summary style="cursor:pointer;font-weight:700">Cómo configurar la GeoMax Zoom 35 Pro</summary>
+     <ol class="note" style="padding-left:20px;margin-top:8px">
+      <li>En el celular: Ajustes › Bluetooth › vincula la estación (PIN 0000 si lo pide).</li>
+      <li>En la estación, <b>Configuración › Comunicación</b>: Puerto <b>Bluetooth</b>, Bluetooth <b>On</b>.</li>
+      <li>En <b>Configuración › General</b>: Salida de datos <b>Interfaz</b>, Formato <b>GSI 16</b>, Máscara <b>Mask2</b> (Pt, Hz, V, distancia, E, N, Z, altura prisma).</li>
+      <li>Haz la estación (coordenadas y orientación) en la Zoom como siempre.</li>
+      <li>En CaTop: Conectar estación y escoge la Zoom en la lista. Usa Chrome en Android.</li>
+      <li>Mide con <b>ALL</b> (mide y envía). El punto llega a la pantalla donde estés: ¿Dónde estoy?, Replantear, Levantamiento o Túnel.</li>
+     </ol>
+    </details>
+    <div class="lbl" style="margin-top:12px">Registro de lo que llega (para revisar si algo falla)</div>
+    <pre id="estLog" style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;max-height:180px;overflow:auto;font-size:12px;white-space:pre-wrap;margin:6px 0">(vacío)</pre>
+    <div class="btns"><button class="btn sec" id="estLogCop">Copiar registro</button><button class="btn sec" id="estLogBorrar">Limpiar</button></div>
+    <details style="margin-top:8px"><summary class="note" style="cursor:pointer">Probar sin estación (pegar una línea GSI)</summary>
+     <textarea id="estSim" style="min-height:60px">*110012+0000000000000101 21.324+0000000004500000 22.324+0000000009000000 31..00+0000000000012345 81..00+0000001050100000 82..00+0000001150050000 83..00+0000000001502100 87..10+0000000000001500</textarea>
+     <div class="btns"><button class="btn sec" id="estSimB">Simular que llegó</button></div>
+    </details>
+   </div>
+  </div>
+ </div>
  <div class="grid2">
   <div class="card"><h2>Apariencia</h2>
    <div class="lbl">Modo</div><div class="seg" id="ajTema"><button class="btn sec" data-v="auto">Auto</button><button class="btn sec" data-v="light">Claro</button><button class="btn sec" data-v="dark">Oscuro</button><button class="btn sec" data-v="sol">Pleno sol</button></div>
@@ -2013,7 +2045,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.3 · 28-nov-2026';
+const VERSION_APP = '2.4 · 30-nov-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -2505,6 +2537,90 @@ $('tuPzDxf').addEventListener('change', async ev => { const f = ev.target.files[
 $('tuQuitar').addEventListener('click', () => { if (!confirm('¿Quitar el túnel de este proyecto? La vía queda igual.')) return; const d = clon(def); delete d.tunel; if (aplicar(d)) { TM = null; pintarTunel(); } });
 FIGZ.fTun = ['Sección del túnel', el => dibTunel(el, vistaTun)];
 { const el = $('fTun'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fTun')); }
+
+/* ---------- ESTACIÓN TOTAL POR BLUETOOTH (Web Serial sobre RFCOMM, Chrome Android) ---------- */
+const SPP = '00001101-0000-1000-8000-00805f9b34fb';
+let estPort = null, estReader = null, estBuf = '', estLogL = [];
+// GSI 8/16: palabras "WI" + 4 de info (la 6.ª posición es la unidad) + signo + dato
+function leerGSI(linea) {
+  const t = linea.trim().replace(/^\*/, ''); if (!t) return null;
+  const out = {}; let n = 0;
+  for (const w of t.split(/\s+/)) {
+    const m = w.match(/^(\d{2})([\d.]{0,4})([+-])(\S+)$/); if (!m) continue;
+    const wi = m[1], info = (m[2] + '....').slice(0, 4), u = info[3], sg = m[3] === '-' ? -1 : 1, d = m[4];
+    if (wi === '11') { out.pt = d.replace(/^0+(?=.)/, ''); n++; continue; }
+    if (/^4[1-9]$/.test(wi)) { out.cod = (out.cod ? out.cod + ' ' : '') + d.replace(/^0+(?=.)/, ''); n++; continue; }
+    if (!/^\d+$/.test(d)) continue; const v = +d;
+    if (['21', '22'].includes(wi)) { // ángulos a grados decimales
+      let g = NaN; if (u === '2') g = v / 1e5 * 0.9; else if (u === '3') g = v / 1e5; else if (u === '4') { const s = String(d).padStart(8, '0').slice(-8); g = +s.slice(0, 3) + +s.slice(3, 5) / 60 + +s.slice(5, 7) / 3600 + +s.slice(7) / 36000; } else if (u === '5') g = v / 1e4 * 360 / 6400;
+      out[wi === '21' ? 'hz' : 'v'] = g; n++; continue;
+    }
+    const f = u === '0' ? 1e-3 : u === '6' ? 1e-4 : u === '8' ? 1e-5 : u === '1' ? 0.0003048 : u === '7' ? 0.00003048 : 1e-3, val = sg * v * f;
+    const k = { '31': 'sd', '32': 'hd', '33': 'dh', '81': 'E', '82': 'N', '83': 'Z', '87': 'hp', '88': 'hi', '84': 'E0', '85': 'N0', '86': 'Z0' }[wi];
+    if (k) { out[k] = val; n++; }
+  }
+  return n ? out : null;
+}
+function estLog(t) { estLogL.push(new Date().toLocaleTimeString('es-CO') + '  ' + t); if (estLogL.length > 40) estLogL.shift(); $('estLog').textContent = estLogL.join('\n'); $('estLog').scrollTop = 1e9; }
+function estEstado() {
+  const ok = !!estPort, soporta = 'serial' in navigator;
+  $('estEstado').innerHTML = !soporta ? '<span style="color:var(--brown);font-weight:700">Este navegador no puede conectarse a la estación.</span> Usa Chrome en un celular Android (en iPhone no se puede).' : ok ? '<b style="color:#2f8f5b">Conectada.</b> Mide con ALL en la estación.' : 'Sin conectar.';
+  $('estChip').classList.toggle('hide', !ok); $('estCon').disabled = !soporta || ok; $('estDes').disabled = !ok;
+}
+function estAvisar(t, ok = true) { const id = { medir: 'rMedir', levantar: 'lvMsg', tunel: 'tuRes', replantear: 'rRep' }[secActual()]; estLog(t); const d = document.createElement('div'); d.className = 'msg ' + (ok ? 'ok' : 'err'); d.textContent = '📡 ' + t; const box = $('estUlt'); box.textContent = t; if (id && $(id)) { const v = $(id).querySelector('.estAviso'); if (v) v.remove(); d.classList.add('estAviso'); $(id).prepend(d); } }
+const secActual = () => (SECS.find(x => !$('t-' + x).classList.contains('hide')) || '');
+const fC = v => String(+v.toFixed(4)).replace('.', ',');
+function estRecibir(linea) {
+  estLog('← ' + linea.trim());
+  const g = leerGSI(linea); if (!g) return;
+  if (![g.E, g.N].every(Number.isFinite)) { estAvisar(`Llegó el punto ${g.pt || ''} pero sin coordenadas. En la estación pon la máscara Mask2 (con E, N, Z).`, false); return; }
+  const Z = Number.isFinite(g.Z) ? g.Z : NaN, txt = `Punto ${g.pt || ''}: E ${fx(g.E)} · N ${fx(g.N)}${Number.isFinite(Z) ? ' · Z ' + fx(Z) : ''}`;
+  const sec = secActual();
+  if (sec === 'levantar') {
+    $('lvE').value = fC(g.E); $('lvN').value = fC(g.N); $('lvZ').value = Number.isFinite(Z) ? fC(Z) : '';
+    if (g.cod && !$('lvCod').value) $('lvCod').value = g.cod;
+    if (g.pt && !levAct().pts.some(q => q.n === g.pt)) { $('lvNum').value = g.pt; $('lvNum').dataset.manual = '1'; }
+    if ($('estAutoLev').checked) $('lvGuardar').click();
+    estAvisar(txt + ($('estAutoLev').checked ? ' · guardado' : ' · revisa y guarda')); return;
+  }
+  if (sec === 'tunel' && !$('tuBox').classList.contains('hide')) { $('tuE').value = fC(g.E); $('tuN').value = fC(g.N); $('tuZ').value = Number.isFinite(Z) ? fC(Z) : ''; pintarMed(); estAvisar(txt); return; }
+  if (sec === 'replantear') { $('pE').value = fC(g.E); $('pN').value = fC(g.N); $('pZ').value = Number.isFinite(Z) ? fC(Z) : ''; $('bRep').click(); estAvisar(txt); return; }
+  // por defecto: ¿Dónde estoy?
+  if (sec !== 'medir') ir('medir');
+  $('mE').value = fC(g.E); $('mN').value = fC(g.N); $('mZ').value = Number.isFinite(Z) ? fC(Z) : ''; $('bMedir').click();
+  if ($('estAutoMed').checked) $('mgGuardar').click();
+  estAvisar(txt);
+}
+async function estLeer() {
+  const dec = new TextDecoder();
+  while (estPort && estPort.readable) {
+    estReader = estPort.readable.getReader();
+    try {
+      for (;;) {
+        const { value, done } = await estReader.read(); if (done) break;
+        estBuf += dec.decode(value, { stream: true });
+        let k; while ((k = estBuf.search(/[\r\n]/)) >= 0) { const l = estBuf.slice(0, k); estBuf = estBuf.slice(k + 1); if (l.trim()) estRecibir(l); }
+      }
+    } catch (e) { estLog('Error de lectura: ' + e.message); break; }
+    finally { try { estReader.releaseLock(); } catch (e) {} }
+  }
+}
+async function estConectar(port) {
+  try {
+    await port.open({ baudRate: 9600 }); estPort = port; estLog('Conectada.'); estEstado(); estLeer().then(() => { if (estPort === port) { estPort = null; estLog('Se perdió la conexión.'); estEstado(); } });
+  } catch (e) { estLog('No se pudo abrir: ' + e.message); $('estEstado').innerHTML = `<span style="color:var(--brown);font-weight:700">No se pudo conectar:</span> ${esc(e.message)}. Revisa que la estación esté encendida, con Bluetooth en On y vinculada en el celular.`; }
+}
+$('estCon').addEventListener('click', async () => {
+  if (!('serial' in navigator)) { estEstado(); return; }
+  try { const port = await navigator.serial.requestPort({ allowedBluetoothServiceClassIds: [SPP] }); await estConectar(port); }
+  catch (e) { if (e.name !== 'NotFoundError') estLog('Conectar: ' + e.message); estEstado(); }
+});
+$('estDes').addEventListener('click', async () => { const p = estPort; estPort = null; try { if (estReader) await estReader.cancel(); } catch (e) {} try { await p.close(); } catch (e) {} estLog('Desconectada.'); estEstado(); });
+$('estLogCop').addEventListener('click', () => navigator.clipboard.writeText(estLogL.join('\n')).then(() => estLog('(registro copiado)')));
+$('estLogBorrar').addEventListener('click', () => { estLogL = []; $('estLog').textContent = '(vacío)'; });
+$('estSimB').addEventListener('click', () => { const l = $('estSim').value.trim(); if (!l) return; ir('medir'); estRecibir(l); });
+if ('serial' in navigator) navigator.serial.addEventListener('disconnect', ev => { if (ev.target === estPort || ev.port === estPort) { estPort = null; estLog('La estación se desconectó.'); estEstado(); } });
+estEstado(); window.estRecibir = estRecibir;
 
 /* ---------- arranque ---------- */
 if (!aplicar(def)) aplicar(clon(VACIO));
