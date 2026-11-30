@@ -87,6 +87,7 @@ body.grande .facts b{font-size:26px}body.grande .fig text{font-size:15px}.seg bu
 .mov{font-size:clamp(20px,3.2vw,26px);font-weight:800;line-height:1.2;margin-top:12px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--mag) 12%,transparent);color:var(--ink)}.mov small{display:block;font-weight:400;font-size:15px;color:var(--mut);margin-top:4px}
 h2{font-size:20px;margin:0 0 6px}
 main{padding-bottom:110px}
+.estfab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:35;display:flex;align-items:center;gap:10px;min-height:64px;padding:0 24px;border:0;border-radius:32px;background:var(--mag);color:#fff;font:700 20px var(--font,Overpass),sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer}.estfab:disabled{opacity:.7}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding:4px 2px calc(6px + env(safe-area-inset-bottom));margin:0}
 .bnav button{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;color:var(--ink);font:600 12.5px var(--font,Overpass),sans-serif;min-height:56px;padding:4px 2px;cursor:pointer;border-radius:0}
 .bnav button[aria-current=page]{color:var(--mag);font-weight:800}
@@ -572,6 +573,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  <div class="znote">Pellizca o usa + y − para acercar · arrastra con el dedo para moverte</div>
 </div>
 </main>
+<button class="estfab hide" id="estFab" aria-label="Medir con la estación"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><b>Medir</b></button>
 <nav class="bnav" id="bnav" aria-label="Menú principal"><button data-bn="inicio"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Inicio</button><button data-bn="medir"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Medir</button><button data-bn="levantar"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 21s-6-6.5-6-11a6 6 0 0 1 12 0c0 4.5-6 11-6 11zM12 8v4M10 10h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Levantar</button><button data-bn="archivos"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6.5h7l2 2h9v10.5H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Archivos</button><button data-bn="ajustes"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Ajustes</button></nav>
 <script src="xlsx.full.min.js"></script>
 <script>
@@ -2047,7 +2049,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.5 · 30-nov-2026';
+const VERSION_APP = '2.6 · 30-nov-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -2095,6 +2097,7 @@ ir = t => {
   if (t === 'levantar') pintarLev();
   if (t === 'archivos') pintarArchivos();
   if (t === 'tunel') { TM = null; tuMarco(); pintarTunel(); }
+  if (typeof estFab === 'function') estFab();
   if (t === 'medir') mgNumSig();
   scrollTo(0, 0); redibujar();
 };
@@ -2575,6 +2578,34 @@ function estPruebaMsg(h) { $('estPrueba').innerHTML = h; }
 // espera una respuesta que cumpla f, hasta ms milisegundos
 function esperar(f, ms) { return new Promise(res => { const t = setTimeout(() => { estEspera = null; res(null); }, ms); estEspera = l => { if (f(l)) { clearTimeout(t); estEspera = null; res(l); return true; } return false; }; }); }
 function leerGeoCOMCoord(l) { const m = l.match(/^%R1P,\d+,\d+(?:,\d+)?:(-?\d+),([-\d.eE+]+),([-\d.eE+]+),([-\d.eE+]+)/); if (!m) return null; return { rc: +m[1], E: +m[2], N: +m[3], Z: +m[4] }; }
+
+const ESTSEC = ['medir', 'levantar', 'replantear', 'tunel'];
+function estFab() { const b = $('estFab'); if (b) b.classList.toggle('hide', !(estPort && ESTSEC.includes(secActual()))); }
+let estMidiendo = false;
+async function estMedir(prueba) { // pide una medida a la estación; devuelve {E,N,Z,sd?} o lanza error
+  if (!estPort) throw new Error('La estación no está conectada.');
+  if (estProto !== 'gsi') {
+    await estEnviar('%R1Q,2008:1,1\r\n'); const a = await esperar(l => /^%R1P/.test(l), 10000);
+    if (a) {
+      const rc0 = +(a.match(/:(-?\d+)/) || [0, 0])[1];
+      await estEnviar('%R1Q,2082:3000,1\r\n'); const l = await esperar(l => /^%R1P/.test(l), 6000), c = l && leerGeoCOMCoord(l);
+      if (c) { estProto = 'geocom'; if (c.rc !== 0) throw new Error(GCERR[c.rc] || `La estación no pudo medir (código ${c.rc}${rc0 ? ', ' + rc0 : ''}). Revisa que vea el prisma.`); return c; }
+      if (estProto === 'geocom') throw new Error('La estación no devolvió coordenadas.');
+    } else if (estProto === 'geocom') throw new Error('La estación no respondió. Revisa la conexión.');
+  }
+  await estEnviar('GET/M/WI11/WI21/WI22/WI31/WI81/WI82/WI83\r\n'); const l = await esperar(l => /^\*?11|^\*?21|^@/.test(l.trim()), 10000);
+  if (!l) throw new Error('La estación no respondió a la orden de medir.');
+  if (/^@/.test(l.trim())) throw new Error(`La estación respondió con error ${l.trim()}.`);
+  const g = leerGSI(l); if (!g || !Number.isFinite(g.E)) throw new Error('Llegó la medida pero sin coordenadas. Revisa que la estación esté orientada.');
+  estProto = 'gsi'; return g;
+}
+const GCERR = { 1283: 'Medida con precisión no garantizada.', 1284: 'Ángulos medidos pero sin distancia.', 1285: 'No midió distancia: revisa que el prisma esté a la vista.', 1288: 'No midió distancia: revisa el prisma.', 1290: 'Sin distancia válida: vuelve a medir.', 1292: 'Sin distancia válida: vuelve a medir.' };
+async function estBotonMedir() {
+  if (estMidiendo) return; estMidiendo = true; const b = $('estFab'); b.disabled = true; b.querySelector('b').textContent = 'Midiendo…';
+  try { const r = await estMedir(); estRuta({ ...r, pt: '' }); }
+  catch (e) { estAvisar(e.message, false); }
+  finally { estMidiendo = false; b.disabled = false; b.querySelector('b').textContent = 'Medir'; }
+}
 $('estTest').addEventListener('click', async () => {
   if (!estPort) { estPruebaMsg('<span style="color:var(--brown);font-weight:700">Primero conecta la estación.</span>'); return; }
   estPruebaMsg('Probando… (no se mide ni se guarda nada)'); estPruebaHasta = Date.now() + 8000; const res = [];
@@ -2588,22 +2619,16 @@ $('estTest').addEventListener('click', async () => {
 });
 $('estTestMed').addEventListener('click', async () => {
   if (!estPort) { estPruebaMsg('<span style="color:var(--brown);font-weight:700">Primero conecta la estación.</span>'); return; }
-  estPruebaMsg('Midiendo de prueba… apunta al prisma. No se guarda nada ni en la estación ni en CaTop.'); estPruebaHasta = Date.now() + 15000;
-  try {
-    let r = null;
-    if (estProto !== 'geocom') { await estEnviar('GET/M/WI11/WI21/WI22/WI31/WI81/WI82/WI83\r\n'); const l = await esperar(l => /^\*?11|^\*?21|^@/.test(l.trim()), 8000); if (l && !/^@/.test(l.trim())) { r = leerGSI(l); if (r) estProto = 'gsi'; } }
-    if (!r) { await estEnviar('%R1Q,2008:1,1\r\n'); await esperar(l => /^%R1P/.test(l), 8000); await estEnviar('%R1Q,2082:3000,1\r\n'); const l = await esperar(l => /^%R1P/.test(l), 5000); const c = l && leerGeoCOMCoord(l); if (c && c.rc === 0) { r = c; estProto = 'geocom'; } else if (c) estPruebaMsg(`La estación respondió con código ${c.rc}. Si es distinto de 0, revisa que el prisma esté visible y que la estación tenga hecha la estación (coordenadas y orientación).`); }
-    if (r && Number.isFinite(r.E)) estPruebaMsg(`<b style="color:#2f8f5b">✅ Llegó la medida:</b><br>E ${fx(r.E)} · N ${fx(r.N)}${Number.isFinite(r.Z) ? ' · Z ' + fx(r.Z) : ''}${Number.isFinite(r.sd) ? ' · dist. ' + fx(r.sd) : ''}<br>No se guardó nada.`);
-    else if (r) estPruebaMsg('Llegó la medida pero sin coordenadas: revisa la máscara (Mask2) y que la estación esté orientada.');
-    else if (!$('estPrueba').textContent.includes('código')) estPruebaMsg('<b>No llegó medida.</b> Copia el registro de abajo y mándamelo para ajustar el comando.');
-  } catch (e) { estPruebaMsg('<span style="color:var(--brown)">' + esc(e.message) + '</span>'); }
+  estPruebaMsg('Midiendo de prueba… apunta al prisma. No se guarda nada ni en la estación ni en CaTop.'); estPruebaHasta = Date.now() + 20000;
+  try { const r = await estMedir(true); estPruebaMsg(`<b style="color:#2f8f5b">✅ Llegó la medida:</b><br>E ${fx(r.E)} · N ${fx(r.N)}${Number.isFinite(r.Z) ? ' · Z ' + fx(r.Z) : ''}${Number.isFinite(r.sd) ? ' · dist. ' + fx(r.sd) : ''}<br>No se guardó nada.`); }
+  catch (e) { estPruebaMsg('<b>No llegó medida:</b> ' + esc(e.message)); }
   estPruebaHasta = Date.now() + 1500;
 });
 function estLog(t) { estLogL.push(new Date().toLocaleTimeString('es-CO') + '  ' + t); if (estLogL.length > 40) estLogL.shift(); $('estLog').textContent = estLogL.join('\n'); $('estLog').scrollTop = 1e9; }
 function estEstado() {
   const ok = !!estPort, soporta = 'serial' in navigator;
-  $('estEstado').innerHTML = !soporta ? '<span style="color:var(--brown);font-weight:700">Este navegador no puede conectarse a la estación.</span> Usa Chrome en un celular Android (en iPhone no se puede).' : ok ? '<b style="color:#2f8f5b">Conectada.</b> Mide con ALL en la estación.' : 'Sin conectar.';
-  $('estChip').classList.toggle('hide', !ok); $('estCon').disabled = !soporta || ok; $('estDes').disabled = !ok;
+  $('estEstado').innerHTML = !soporta ? '<span style="color:var(--brown);font-weight:700">Este navegador no puede conectarse a la estación.</span> Usa Chrome en un celular Android (en iPhone no se puede).' : ok ? '<b style="color:#2f8f5b">Conectada.</b> En ¿Dónde estoy?, Levantamiento, Replantear o Túnel aparece el botón <b>Medir</b>.' : 'Sin conectar.';
+  $('estChip').classList.toggle('hide', !ok); estFab(); $('estCon').disabled = !soporta || ok; $('estDes').disabled = !ok;
 }
 function estAvisar(t, ok = true) { const id = { medir: 'rMedir', levantar: 'lvMsg', tunel: 'tuRes', replantear: 'rRep' }[secActual()]; estLog(t); const d = document.createElement('div'); d.className = 'msg ' + (ok ? 'ok' : 'err'); d.textContent = '📡 ' + t; const box = $('estUlt'); box.textContent = t; if (id && $(id)) { const v = $(id).querySelector('.estAviso'); if (v) v.remove(); d.classList.add('estAviso'); $(id).prepend(d); } }
 const secActual = () => (SECS.find(x => !$('t-' + x).classList.contains('hide')) || '');
@@ -2613,8 +2638,11 @@ function estRecibir(linea) {
   if (estEspera && estEspera(linea)) return;
   if (/^%R1P|^@/.test(linea.trim()) || enPrueba()) return;
   const g = leerGSI(linea); if (!g) { estAvisar('Llegó algo de la estación que no entiendo. Copia el registro en Ajustes y mándamelo.', false); return; }
+  estRuta(g);
+}
+function estRuta(g) {
   if (![g.E, g.N].every(Number.isFinite)) { estAvisar(`Llegó el punto ${g.pt || ''} pero sin coordenadas. En la estación pon la máscara Mask2 (con E, N, Z).`, false); return; }
-  const Z = Number.isFinite(g.Z) ? g.Z : NaN, txt = `Punto ${g.pt || ''}: E ${fx(g.E)} · N ${fx(g.N)}${Number.isFinite(Z) ? ' · Z ' + fx(Z) : ''}`;
+  const Z = Number.isFinite(g.Z) ? g.Z : NaN, txt = `${g.pt ? 'Punto ' + g.pt : 'Medido'}: E ${fx(g.E)} · N ${fx(g.N)}${Number.isFinite(Z) ? ' · Z ' + fx(Z) : ''}`;
   const sec = secActual();
   if (sec === 'levantar') {
     $('lvE').value = fC(g.E); $('lvN').value = fC(g.N); $('lvZ').value = Number.isFinite(Z) ? fC(Z) : '';
@@ -2660,6 +2688,7 @@ $('estLogCop').addEventListener('click', () => navigator.clipboard.writeText(est
 $('estLogBorrar').addEventListener('click', () => { estLogL = []; $('estLog').textContent = '(vacío)'; });
 $('estSimB').addEventListener('click', () => { const l = $('estSim').value.trim(); if (!l) return; ir('medir'); estRecibir(l); });
 if ('serial' in navigator) navigator.serial.addEventListener('disconnect', ev => { if (ev.target === estPort || ev.port === estPort) { estPort = null; estLog('La estación se desconectó.'); estEstado(); } });
+$('estFab').addEventListener('click', estBotonMedir);
 estEstado(); window.estRecibir = estRecibir; window.estConectar = estConectar;
 
 /* ---------- arranque ---------- */
