@@ -124,6 +124,8 @@ main{padding-bottom:110px}
 .edcard .n{flex:none;min-width:34px;height:34px;padding:0 6px;border-radius:17px;background:var(--sea);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
 .edcard b{display:block;font-size:17px}.edcard small{display:block;color:var(--mut);font-size:14px}
 .edcard .tag{margin-left:auto;flex:none;max-width:38%;text-align:center;font-size:13px;font-weight:700;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--mag) 15%,transparent);color:var(--ink)}
+.edlados{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}@media(max-width:640px){.edlados{grid-template-columns:1fr}}
+.edlado{font-size:16px;font-weight:800;color:var(--ink);margin-top:10px}
 .edadd{width:100%;margin-top:8px;min-height:50px;border-style:dashed}
 .edtxt{margin-top:12px}.edtxt summary{cursor:pointer;color:var(--mut);font-size:14px}
 .edsheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
@@ -573,8 +575,12 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    </div>
    <div id="et-sec" class="hide">
     <div id="perFuente" class="note"></div>
-    <div class="lbl" style="margin-top:8px">Sección por abscisa (de una fila a la siguiente cambia poco a poco)</div><div class="edlist" id="lsPer"></div>
-    <button type="button" class="btn sec edadd" data-add="per">+ Agregar abscisa</button>
+    <p class="note" style="margin-top:8px">Cada lado va por separado: si cambias el derecho, el izquierdo no se toca. Entre una abscisa y la siguiente el peralte y el ancho cambian poco a poco.</p>
+    <div class="edlados">
+     <div><div class="lbl edlado">◀ Lado izquierdo</div><div class="edlist" id="lsPerI"></div><button type="button" class="btn sec edadd" data-add="perI">+ Agregar abscisa izquierda</button></div>
+     <div><div class="lbl edlado">Lado derecho ▶</div><div class="edlist" id="lsPerD"></div><button type="button" class="btn sec edadd" data-add="perD">+ Agregar abscisa derecha</button></div>
+    </div>
+    <div class="fig wide" id="fPerPrev" style="margin-top:12px;min-height:200px"></div>
     <div class="btns" style="margin-top:6px"><button class="btn sec" id="bPerC">Sacar peraltes y anchos de las cotas de la cartera</button></div>
     <p class="note">Peralte negativo = ese lado baja hacia afuera del eje (bombeo normal: −2 % y −2 %). Con una sola fila la sección es igual en todo el tramo.</p>
     <details class="edtxt"><summary>Ver como tabla o pegar desde Excel</summary><label for="pPer" class="note">Abscisa · Peralte izq. % · Peralte der. % · Ancho izq. · Ancho der.</label><textarea id="pPer"></textarea></details>
@@ -1582,6 +1588,7 @@ function llenarForm() {
   else $('boxCart').textContent = `Eje cargado desde una cartera con ${def.eje.filas.length} abscisas. Para cambiarlo, importa otro Excel o elige "Cuadro de PIs".`;
   $('pPiv').value = tsv(def.pivs, p => [fK(p.s, 3).replace('K', ''), p.z, p.R > 0 ? 'R' + n4(p.R) : p.L === 'auto' ? 'auto' : p.L || 0]); $('pRasModo').value = def.rasModo || 'punto';
   $('pPer').value = perTexto(def.peraltes);
+  LADOS = def.perLados || null;
   const hayB = !!(def.eje && def.eje.bordes && def.eje.cotas);
   $('bPerC').classList.toggle('hide', !hayB);
   $('perFuente').textContent = !def.eje ? '' : def.peraltesManual ? 'Origen: escritos a mano o traídos de una tabla de peraltes.' : hayB ? 'Origen: calculados con las cotas de los bordes de la cartera.' : 'Origen: tabla de sección del proyecto.';
@@ -1606,6 +1613,7 @@ function leerForm() {
     return o; });
   if (d.pivs.some(p => !Number.isFinite(p.s) || !Number.isFinite(p.z))) throw new Error('Revisa la rasante: cada fila necesita abscisa y cota.');
   d.peraltes = filas($('pPer').value).map(c => ({ s: abs(c[0]), pI: num(c[1]), pD: num(c[2]), wI: Math.abs(num(c[3])), wD: Math.abs(num(c[4])) }));
+  { const V = typeof ladosVigentes === 'function' ? ladosVigentes() : null; if (V) d.perLados = V; }
   d.peraltesManual = $('pPer').value !== perTexto(def.peraltes) ? true : !!def.peraltesManual; d.lineas = lineas();
   if (d.peraltes.some(p => [p.s, p.pI, p.pD, p.wI, p.wD].some(v => !Number.isFinite(v)))) throw new Error('Revisa la sección: cada fila necesita abscisa, dos peraltes y dos anchos.');
   return d;
@@ -2165,7 +2173,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.13 · 1-dic-2026';
+const VERSION_APP = '2.14 · 1-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -3066,10 +3074,10 @@ function edPintar() {
   $('lsPiv').innerHTML = pv.length ? pv.map((p, i) => { const ext = i === 0 || i === pv.length - 1, g = i < pv.length - 1 ? (pv[i + 1].z - p.z) / (pv[i + 1].s - p.s) * 100 : null;
     const tag = ext ? (i === 0 ? 'Inicio' : 'Final') : modo === 'auto' ? 'Curva automática' : modo === 'quiebre' ? 'Quiebre' : p.t === 'auto' ? 'Curva automática' : p.t === 'R' ? `Curva R ${fx(p.v, 0)}` : p.t === 'L' ? `Curva L ${fx(p.v, 1)} m` : 'Quiebre';
     return `<button type="button" class="edcard" data-ed="piv" data-i="${i}"><span class="n">${i + 1}</span><span><b>${esc(fK(p.s, 3))}</b><small>Cota ${fx(p.z)}${g !== null && Number.isFinite(g) ? ' · luego ' + pct(g) : ''}</small></span><span class="tag">${tag}</span></button>`; }).join('') : '<p class="note">Todavía no hay puntos. Agrega el inicio y el final con su cota.</p>';
-  // sección
-  const pe = perLista().sort((a, b) => a.s - b.s);
-  $('lsPer').innerHTML = pe.length ? pe.map((p, i) => { const tag = p.pI < 0 && p.pD < 0 ? 'Bombeo' : p.pI * p.pD < 0 ? 'Peralte' : 'Otra';
-    return `<button type="button" class="edcard" data-ed="per" data-i="${i}"><span class="n">${i + 1}</span><span><b>${esc(fK(p.s, 3))}</b><small>Izq ${pct(p.pI)} · ${fx(p.wI, 2)} m &nbsp;|&nbsp; Der ${pct(p.pD)} · ${fx(p.wD, 2)} m</small></span><span class="tag">${tag}</span></button>`; }).join('') : '<p class="note">Agrega al menos una fila con el bombeo y los anchos.</p>';
+  // sección, un lado a la vez
+  ['I', 'D'].forEach(k => { const L = ladoLista(k);
+    $('lsPer' + k).innerHTML = L.length ? L.map((p, i) => `<button type="button" class="edcard" data-ed="per${k}" data-i="${i}"><span class="n">${i + 1}</span><span><b>${esc(fK(p.s, 3))}</b><small>Peralte ${pct(p.p)} · Ancho ${fx(p.w, 2)} m</small></span><span class="tag">${p.p < 0 ? 'Baja ↘' : p.p > 0 ? 'Sube ↗' : 'Plano'}</span></button>`).join('') : '<p class="note">Agrega al menos una abscisa.</p>'; });
+  edPerPrev();
   edRasPrev(pv);
 }
 function edRasPrev(pv) {
@@ -3085,6 +3093,39 @@ function edRasPrev(pv) {
     pv.forEach((p, i) => { o += `<circle cx="${X(p.s)}" cy="${Y(p.z)}" r="5" fill="${css('--ink')}"/><text x="${X(p.s)}" y="${Y(p.z) - 9}" text-anchor="middle" font-size="12" font-weight="700" fill="${css('--ink')}">${i + 1}</text>`; });
     R.pivs.forEach(p => { if (p.L) o += `<text x="${X(p.s)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${css('--mut')}">L ${fx(p.L, 1)}</text>`; });
     return o + `<text x="6" y="14" font-size="11" fill="${css('--mut')}">Vista del perfil (exagerada en altura)</text>`;
+  });
+}
+// un lado de la sección como lista propia (quita filas que solo repiten la interpolación de ese lado)
+var LADOS = null; // lo que el usuario escribió por lado (para no perder puntos que coinciden con la interpolación)
+const ladosVigentes = () => LADOS && LADOS.I && LADOS.D && perTxt(juntarLados(LADOS.I, LADOS.D)) === perTxt(perLista()) ? LADOS : null;
+function ladoLista(k) {
+  const V = ladosVigentes(); if (V) return V[k].map(r => ({ ...r })).sort((a, b) => a.s - b.s);
+  const f = perLista().filter(r => Number.isFinite(r.s)).sort((a, b) => a.s - b.s).map(r => ({ s: r.s, p: r['p' + k], w: r['w' + k] }));
+  const u = []; f.forEach(r => { if (u.length && Math.abs(u[u.length - 1].s - r.s) < 1e-6) u[u.length - 1] = r; else u.push(r); });
+  for (let ch = true; ch && u.length > 2;) { ch = false;
+    for (let i = 1; i < u.length - 1; i++) { const a = u[i - 1], b = u[i + 1], t = (u[i].s - a.s) / (b.s - a.s);
+      if (Math.abs(a.p + t * (b.p - a.p) - u[i].p) < 1e-6 && Math.abs(a.w + t * (b.w - a.w) - u[i].w) < 1e-6) { u.splice(i, 1); ch = true; break; } } }
+  if (u.length === 2 && Math.abs(u[0].p - u[1].p) < 1e-9 && Math.abs(u[0].w - u[1].w) < 1e-9 && perLista().length <= 2) return u;
+  return u;
+}
+const ladoEn = (L, s) => { if (L.length === 1 || s <= L[0].s) return L[0]; if (s >= L[L.length - 1].s) return L[L.length - 1]; let i = 0; while (s > L[i + 1].s) i++; const a = L[i], b = L[i + 1], t = (s - a.s) / (b.s - a.s); return { p: a.p + t * (b.p - a.p), w: a.w + t * (b.w - a.w) }; };
+function juntarLados(LI, LD) { // vuelve a la tabla de la app: en cada abscisa de cualquiera de los dos lados, cada lado con su propio valor
+  LI = LI.slice().sort((a, b) => a.s - b.s); LD = LD.slice().sort((a, b) => a.s - b.s); if (!LI.length || !LD.length) return [];
+  const ss = [...new Set([...LI, ...LD].map(r => +r.s.toFixed(4)))].sort((a, b) => a - b);
+  return ss.map(s => { const i = ladoEn(LI, s), d = ladoEn(LD, s); return { s, pI: +i.p.toFixed(4), pD: +d.p.toFixed(4), wI: +i.w.toFixed(4), wD: +d.w.toFixed(4) }; });
+}
+function edPerPrev() {
+  const el = $('fPerPrev'); if (!el || !el.offsetParent) return;
+  const LI = ladoLista('I'), LD = ladoLista('D');
+  SVG(el, (W, H) => {
+    if (!LI.length || !LD.length) return '';
+    const all = [...LI, ...LD], s0 = Math.min(...all.map(r => r.s)), s1 = Math.max(...all.map(r => r.s)), sp = s1 - s0 || 1;
+    const ps = all.map(r => r.p), pmax = Math.max(4, ...ps.map(Math.abs)) * 1.15, X = s => 40 + (s - s0) / sp * (W - 60), Y = p => H / 2 - 12 - p / pmax * (H / 2 - 28);
+    const lin = (L, c) => { const pts = [{ s: s0, ...ladoEn(L, s0) }, ...L, { s: s1, ...ladoEn(L, s1) }]; return `<polyline points="${pts.map(r => X(r.s).toFixed(1) + ',' + Y(r.p).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="3"/>` + L.map(r => `<circle cx="${X(r.s)}" cy="${Y(r.p)}" r="5" fill="${c}"/>`).join(''); };
+    let o = `<line x1="40" x2="${W - 20}" y1="${Y(0)}" y2="${Y(0)}" stroke="${css('--mut')}" stroke-dasharray="4 4"/><text x="4" y="${Y(0) + 4}" font-size="11" fill="${css('--mut')}">0 %</text>`;
+    o += lin(LI, '#d33') + lin(LD, '#27c');
+    o += `<text x="${X(s0)}" y="${H - 8}" font-size="11" fill="${css('--mut')}">${fK(s0, 3)}</text><text x="${X(s1)}" y="${H - 8}" text-anchor="end" font-size="11" fill="${css('--mut')}">${fK(s1, 3)}</text>`;
+    return o + `<text x="6" y="14" font-size="12" font-weight="700" fill="#d33">— Izquierdo</text><text x="96" y="14" font-size="12" font-weight="700" fill="#27c">— Derecho</text>`;
   });
 }
 // formulario
@@ -3106,12 +3147,12 @@ function edAbrir(tipo, i) {
     if (modo === 'punto') h += `<div class="lbl" style="margin-top:12px">En este punto</div>` + opciones('edT', [['q', 'Quiebre, sin curva'], ['auto', 'Curva automática'], ['L', 'Curva con longitud'], ['R', 'Curva con radio']], p.t) + `<div id="edValB">${campo('edV', p.t === 'R' ? 'Radio de la curva vertical (m)' : 'Longitud de la curva (m)', p.v ? n4(p.v) : '')}</div><p class="note">En el inicio y el final no se hace curva.</p>`;
     else h += `<p class="note">${modo === 'auto' ? 'La transición se calcula sola (curva automática).' : 'En este punto la pendiente cambia de una vez (quiebre).'} Para escoger en cada punto, cambia arriba "Entre una pendiente y otra".</p>`;
   } else {
-    const L = perLista().sort((a, b) => a.s - b.s), ant = L[L.length - 1], p = nuevo ? { s: NaN, pI: ant ? ant.pI : -2, pD: ant ? ant.pD : -2, wI: ant ? ant.wI : 3.5, wD: ant ? ant.wD : 3.5 } : L[i]; ED.tmp = {};
-    tit = nuevo ? 'Nueva abscisa de la sección' : 'Sección en ' + fK(p.s, 3);
+    const k = tipo.slice(-1), lado = k === 'I' ? 'izquierdo' : 'derecho', L = ladoLista(k), ant = L[L.length - 1], p = nuevo ? { s: NaN, p: ant ? ant.p : -2, w: ant ? ant.w : 3.5 } : L[i]; ED.tmp = { k };
+    tit = (nuevo ? 'Nueva abscisa · lado ' : 'Lado ' + lado + ' en ' + fK(p.s, 3)) + (nuevo ? lado : '');
     h = campo('edS', 'Abscisa', Number.isFinite(p.s) ? kTxt(p.s) : '', 'inputmode="text" placeholder="0+100"')
-      + `<div class="lbl" style="margin-top:12px">Atajos</div><div class="edopc" id="edAt"><button type="button" data-a="b">Bombeo −2 % / −2 %</button><button type="button" data-a="i">Baja a la izquierda</button><button type="button" data-a="d">Baja a la derecha</button><button type="button" data-a="0">Plano 0 %</button></div>`
-      + `<div class="row" style="margin-top:6px"><div><div class="lbl">Lado izquierdo</div>${campo('edPI', 'Peralte (%)', n4(p.pI))}${campo('edWI', 'Ancho (m)', n4(p.wI))}</div><div><div class="lbl">Lado derecho</div>${campo('edPD', 'Peralte (%)', n4(p.pD))}${campo('edWD', 'Ancho (m)', n4(p.wD))}</div></div>`
-      + `<p class="note">Negativo = baja hacia afuera del eje. Positivo = sube hacia afuera.</p>`;
+      + `<div class="row"><div>${campo('edP', 'Peralte (%)', n4(p.p))}</div><div>${campo('edW', 'Ancho (m)', n4(p.w))}</div></div>`
+      + `<div class="lbl" style="margin-top:12px">Atajos</div><div class="edopc" id="edAt"><button type="button" data-a="-2">Bombeo −2 %</button><button type="button" data-a="0">Plano 0 %</button><button type="button" data-a="2">Sube +2 %</button><button type="button" data-a="otro">Igual al otro lado</button></div>`
+      + `<p class="note">Solo cambia el lado ${lado}. Negativo = baja hacia afuera del eje.</p>`;
   }
   $('edTit').textContent = tit; $('edCampos').innerHTML = h; $('edDel').classList.toggle('hide', nuevo); $('edSheet').classList.remove('hide');
   edVis();
@@ -3123,7 +3164,7 @@ function edVis() { // muestra solo los campos que aplican según la opción esco
 }
 $('edCampos').addEventListener('click', ev => {
   const b = ev.target.closest('#edT [data-v]'); if (b) { ED.tmp.t = b.dataset.v; b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); edVis(); return; }
-  const a = ev.target.closest('#edAt [data-a]'); if (a) { const v = { b: [-2, -2], i: [-2, 2], d: [2, -2], 0: [0, 0] }[a.dataset.a]; $('edPI').value = n4(v[0]); $('edPD').value = n4(v[1]); }
+  const a = ev.target.closest('#edAt [data-a]'); if (a) { if (a.dataset.a === 'otro') { const O = ladoLista(ED.tmp.k === 'I' ? 'D' : 'I'), s = abs($('edS').value); if (O.length) { const v = ladoEn(O, Number.isFinite(s) ? s : O[0].s); $('edP').value = n4(+v.p.toFixed(4)); $('edW').value = n4(+v.w.toFixed(4)); } } else $('edP').value = a.dataset.a; }
 });
 function edErr(t) { let d = $('edErr'); if (!d) { d = document.createElement('div'); d.id = 'edErr'; $('edCampos').appendChild(d); } d.innerHTML = `<div class="msg err">${esc(t)}</div>`; }
 function edGuardarTodo() { edPintar(); try { aplicar(leerForm(), 'Guardado.'); } catch (err) { $('pMsg').innerHTML = `<div class="msg err">${esc(err.message)}</div>`; } edPintar(); }
@@ -3139,8 +3180,9 @@ $('edOk').addEventListener('click', () => {
     const tt = $('pRasModo').value === 'punto' ? ED.tmp.t : 'auto', v = Math.abs(num(($('edV') || {}).value)) || 0; if ((tt === 'L' || tt === 'R') && !(v > 0)) return edErr(tt === 'R' ? 'Escribe el radio.' : 'Escribe la longitud de la curva.');
     const p = { s, z, t: tt, v }; if (i < 0) L.push(p); else L[i] = p; $('pPiv').value = pivTxt(L);
   } else {
-    const L = perLista().sort((a, b) => a.s - b.s), s = abs($('edS').value), v = ['edPI', 'edPD', 'edWI', 'edWD'].map(id => num($(id).value)); if (!Number.isFinite(s) || !v.every(Number.isFinite)) return edErr('Revisa la abscisa, los peraltes y los anchos.');
-    const p = { s, pI: v[0], pD: v[1], wI: Math.abs(v[2]), wD: Math.abs(v[3]) }; if (i < 0) L.push(p); else L[i] = p; $('pPer').value = perTxt(L);
+    const k = ED.tmp.k, L = ladoLista(k), s = abs($('edS').value), pp = num($('edP').value), w = Math.abs(num($('edW').value)); if (![s, pp, w].every(Number.isFinite)) return edErr('Revisa la abscisa, el peralte y el ancho.');
+    const r = { s, p: pp, w }; if (i < 0) { const j = L.findIndex(x => Math.abs(x.s - s) < 1e-6); if (j >= 0) L[j] = r; else L.push(r); } else L[i] = r;
+    const O = ladoLista(k === 'I' ? 'D' : 'I'); const LI = k === 'I' ? L : (O.length ? O : L), LD = k === 'D' ? L : (O.length ? O : L); LADOS = { I: LI.sort((x, y) => x.s - y.s), D: LD.sort((x, y) => x.s - y.s) }; $('pPer').value = perTxt(juntarLados(LADOS.I, LADOS.D));
   }
   $('edSheet').classList.add('hide'); edGuardarTodo();
 });
@@ -3149,7 +3191,7 @@ $('edDel').addEventListener('click', () => {
   const t = ED.tipo, i = ED.i; if (!confirm('¿Borrar esta fila?')) return;
   if (t === 'pis') { const L = pisLista(); L.splice(i, 1); $('pPis').value = pisTxt(L); }
   else if (t === 'piv') { const L = pivLista().sort((a, b) => a.s - b.s); L.splice(i, 1); $('pPiv').value = pivTxt(L); }
-  else { const L = perLista().sort((a, b) => a.s - b.s); L.splice(i, 1); $('pPer').value = perTxt(L); }
+  else { const k = t.slice(-1), L = ladoLista(k); if (L.length <= 1) { $('edSheet').classList.add('hide'); return alert('Cada lado necesita al menos una abscisa.'); } L.splice(i, 1); const O = ladoLista(k === 'I' ? 'D' : 'I'); LADOS = k === 'I' ? { I: L, D: O } : { I: O, D: L }; $('pPer').value = perTxt(juntarLados(LADOS.I, LADOS.D)); }
   $('edSheet').classList.add('hide'); edGuardarTodo();
 });
 $('sp-eje').addEventListener('click', ev => { const c = ev.target.closest('[data-ed]'); if (c) { edAbrir(c.dataset.ed, +c.dataset.i); return; } const a = ev.target.closest('[data-add]'); if (a) edAbrir(a.dataset.add, -1); });
