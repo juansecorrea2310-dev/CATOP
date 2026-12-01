@@ -668,7 +668,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <p class="note">Si prefieres cambiar el diseño en sí (cotas de PIV, peraltes por abscisa), entra a Datos del proyecto: las tablas de rasante y de peraltes se pueden editar directamente.</p>
   </div></div>
  <div id="sp-grp" class="hide"><div class="card" style="max-width:820px"><h2>Grupos de puntos</h2>
-   <p class="note" style="margin:0">Una zapata, un dado, un grupo de pilotes… Pega los puntos en orden y la app dibuja la figura.</p>
+   <p class="note" style="margin:0">Una zapata, un dado, un grupo de pilotes… Agrega los puntos en orden (o pégalos desde Excel) y la app dibuja la figura.</p>
    <label for="gLista">Grupo</label><select id="gLista"></select>
    <label for="gNom">Nombre del grupo</label><input id="gNom" placeholder="Ej. Pila 3 – pilotes">
    <label for="gPts">Puntos — Nombre · Este · Norte · Cota (opcional)</label><textarea id="gPts"></textarea>
@@ -2266,7 +2266,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.23 · 1-dic-2026';
+const VERSION_APP = '2.24 · 1-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -3304,12 +3304,14 @@ function edVis() { // muestra solo los campos que aplican según la opción esco
   if (ED.tipo === 'piv' && $('edValB')) { $('edValB').classList.toggle('hide', !(t === 'L' || t === 'R')); const lb = $('edValB').querySelector('label'); if (lb) lb.textContent = t === 'R' ? 'Radio de la curva vertical (m)' : 'Longitud de la curva (m)'; }
 }
 $('edCampos').addEventListener('click', ev => {
+  if (ED.tipo === 'lt') { const b = ev.target.closest('[data-lto] [data-v]'); if (b) { ED.tmp.r[b.parentElement.dataset.lto] = b.dataset.v; b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); ltVis(); } return; }
   const b = ev.target.closest('#edT [data-v]'); if (b) { ED.tmp.t = b.dataset.v; b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); edVis(); return; }
   const a = ev.target.closest('#edAt [data-a]'); if (a) { if (a.dataset.a === 'otro') { const O = ladoLista(ED.tmp.k === 'I' ? 'D' : 'I'), s = abs($('edS').value); if (O.length) { const v = ladoEn(O, Number.isFinite(s) ? s : O[0].s); $('edP').value = n4(+v.p.toFixed(4)); $('edW').value = n4(+v.w.toFixed(4)); } } else $('edP').value = a.dataset.a; }
 });
 function edErr(t) { let d = $('edErr'); if (!d) { d = document.createElement('div'); d.id = 'edErr'; $('edCampos').appendChild(d); } d.innerHTML = `<div class="msg err">${esc(t)}</div>`; }
 function edGuardarTodo() { edPintar(); try { aplicar(leerForm(), 'Guardado.'); } catch (err) { $('pMsg').innerHTML = `<div class="msg err">${esc(err.message)}</div>`; } edPintar(); }
 $('edOk').addEventListener('click', () => {
+  if (ED.tipo === 'lt') { let r; try { r = ltLeerForm(); } catch (e) { return edErr(e.message); } const f = ltFilas(ED.lt).f; if (ED.i < 0) f.push(r); else f[ED.i] = r; ltGuardar(f); return; }
   const t = ED.tipo, i = ED.i;
   if (t === 'pis') {
     const L = pisLista(), E = num($('edE').value), N = num($('edNo').value); if (![E, N].every(Number.isFinite)) return edErr('Escribe el Este y el Norte.');
@@ -3333,6 +3335,7 @@ $('edOk').addEventListener('click', () => {
 document.body.appendChild($('edSheet')); document.body.appendChild($('qrBox'));
 $('edCan').addEventListener('click', () => $('edSheet').classList.add('hide'));
 $('edDel').addEventListener('click', () => {
+  if (ED.tipo === 'lt') { if (!confirm('¿Borrar esta fila?')) return; const f = ltFilas(ED.lt).f; f.splice(ED.i, 1); ltGuardar(f); return; }
   const t = ED.tipo, i = ED.i; if (!confirm('¿Borrar esta fila?')) return;
   if (t === 'pis') { const L = pisLista(); L.splice(i, 1); $('pPis').value = pisTxt(L); }
   else if (t === 'man') { const L = manLista(); L.splice(i, 1); $('mPts').value = manTxt(L); $('edSheet').classList.add('hide'); manPintar(); return; }
@@ -3344,6 +3347,126 @@ $('sp-eje').addEventListener('click', ev => { const c = ev.target.closest('[data
 $('edTabs').addEventListener('click', ev => { const b = ev.target.closest('[data-et]'); if (!b) return; ED.tab = b.dataset.et; document.querySelectorAll('#edTabs button').forEach(x => x.classList.toggle('on', x === b)); ['pla', 'per', 'sec'].forEach(k => $('et-' + k).classList.toggle('hide', k !== ED.tab)); edPintar(); });
 $('pRasModo').addEventListener('change', edPintar);
 ['pPis', 'pPiv', 'pPer'].forEach(id => $(id).addEventListener('change', edPintar));
+/* ---------- LISTAS DE TARJETAS GENÉRICAS (reemplazan los cuadros de texto) ---------- */
+const LTC = {}; // configuración por id de textarea
+const _tav = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+const ltSep = l => l.split(/\s*;\s*|\t|\s{2,}/).map(x => x.trim()).filter(x => x !== '');
+const ltNum = v => Number.isFinite(v) ? n4(v) : '';
+function ltMontar(id, c) {
+  const ta = $(id); if (!ta || ta.dataset.lt) return; ta.dataset.lt = '1'; c.id = id; LTC[id] = c;
+  const lb = document.querySelector(`label[for="${id}"]`), box = document.createElement('div'), det = document.createElement('details');
+  box.innerHTML = `${c.titulo ? `<div class="lbl" style="margin-top:12px">${c.titulo}</div>` : ''}<div class="edlist" data-ltl="${id}"></div><button type="button" class="btn sec edadd" data-lta="${id}">${c.add}</button>`;
+  det.className = 'edtxt'; det.innerHTML = '<summary>Ver como tabla o pegar desde Excel</summary>';
+  ta.parentNode.insertBefore(box, lb && lb.parentNode === ta.parentNode ? lb : ta); ta.parentNode.insertBefore(det, ta);
+  if (lb && lb.parentNode === box.parentNode) { lb.classList.add('note'); det.appendChild(lb); } det.appendChild(ta);
+  Object.defineProperty(ta, 'value', { get() { return _tav.get.call(this); }, set(v) { _tav.set.call(this, v); ltPintar(id); }, configurable: true });
+  ta.addEventListener('input', () => ltPintar(id));
+  box.addEventListener('click', ev => { const t = ev.target.closest('[data-lte]'); if (t) { ltAbrir(id, +t.dataset.lte); return; } if (ev.target.closest('[data-lta]')) ltAbrir(id, -1); });
+  ltPintar(id);
+}
+function ltFilas(id) { const c = LTC[id]; try { return { f: c.leer(_tav.get.call($(id))) }; } catch (e) { return { f: [], err: e.message || String(e) }; } }
+function ltPintar(id) {
+  const c = LTC[id], el = document.querySelector(`[data-ltl="${id}"]`); if (!el) return; const { f, err } = ltFilas(id);
+  el.innerHTML = err ? `<div class="msg err">Hay una fila que no se entiende: ${esc(err)} Ábrela en "Ver como tabla" para corregirla.</div>` : f.length ? f.map((r, i) => { const k = c.tarjeta(r, i, f); return `<button type="button" class="edcard" data-lte="${i}"><span class="n">${i + 1}</span><span><b>${esc(k.t)}</b><small>${esc(k.s || '')}</small></span>${k.tag ? `<span class="tag">${esc(k.tag)}</span>` : ''}</button>`; }).join('') : `<p class="note">${c.vacio || 'Todavía no hay filas.'}</p>`;
+}
+function ltAbrir(id, i) {
+  const c = LTC[id], { f, err } = ltFilas(id); if (err) return; const nuevo = i < 0, r = nuevo ? c.nuevo(f) : { ...f[i] };
+  ED.tipo = 'lt'; ED.lt = id; ED.i = i; ED.tmp = { r };
+  let h = ''; c.campos.forEach((k, ci) => {
+    const ops = typeof k.ops === 'function' ? k.ops() : k.ops;
+    if (ops) h += `<div data-ltc="${ci}"><div class="lbl" style="margin-top:10px">${k.lab}</div><div class="edopc" data-lto="${k.k}">${ops.map(([v, t]) => `<button type="button" data-v="${esc(v)}" class="${String(r[k.k]) === String(v) ? 'on' : ''}">${esc(t)}</button>`).join('')}</div></div>`;
+    else h += `<div data-ltc="${ci}">${campo('lt_' + ci, k.lab + (k.opc ? ' (opcional)' : ''), k.tipo === 'abs' ? (Number.isFinite(r[k.k]) ? kTxt(r[k.k]) : '') : k.tipo === 'num' ? (Number.isFinite(r[k.k]) ? n4(r[k.k]) : '') : (r[k.k] || ''), k.tipo === 'txt' ? 'inputmode="text"' : k.tipo === 'abs' ? 'inputmode="text" placeholder="0+100"' : '')}</div>`;
+  });
+  if (c.nota) h += `<p class="note">${c.nota}</p>`;
+  $('edTit').textContent = (nuevo ? c.nuevoTit : c.editTit) || (nuevo ? 'Nuevo' : 'Editar'); $('edCampos').innerHTML = h; $('edDel').classList.toggle('hide', nuevo); $('edSheet').classList.remove('hide'); ltVis();
+}
+function ltVis() { const c = LTC[ED.lt], r = ED.tmp.r; c.campos.forEach((k, ci) => { const d = document.querySelector(`[data-ltc="${ci}"]`); if (d) d.classList.toggle('hide', !!k.si && !k.si(r)); }); }
+function ltLeerForm() {
+  const c = LTC[ED.lt], r = { ...ED.tmp.r };
+  for (const [ci, k] of c.campos.entries()) { if (k.si && !k.si(r)) continue; const inp = $('lt_' + ci); if (!inp) continue; const v = inp.value.trim();
+    if (k.tipo === 'txt') { if (!v && !k.opc) throw new Error(`Escribe ${k.lab.toLowerCase()}.`); r[k.k] = v; }
+    else { const n = k.tipo === 'abs' ? abs(v) : num(v); if (!Number.isFinite(n)) { if (k.opc && !v) { r[k.k] = NaN; continue; } throw new Error(`Revisa ${k.lab.toLowerCase()}.`); } r[k.k] = n; } }
+  if (c.validar) c.validar(r); return r;
+}
+function ltGuardar(f) { const id = ED.lt, c = LTC[id], ta = $(id); ta.value = c.escribir(f); ta.dispatchEvent(new Event('input', { bubbles: true })); ta.dispatchEvent(new Event('change', { bubbles: true })); $('edSheet').classList.add('hide'); if (c.luego) c.luego(); }
+// ---- configuraciones ----
+const ltNomNum = (lab, def) => ({ k: 'n', lab, tipo: 'txt' });
+function ltIniciar() {
+  // Grupos de puntos
+  ltMontar('gPts', { add: '+ Agregar punto', titulo: 'Puntos del grupo (toca uno para editarlo)', vacio: 'Todavía no hay puntos. Agrega el primero.', nuevoTit: 'Nuevo punto', editTit: 'Editar punto',
+    leer: t => filas(t).map((c, i) => { const conNom = !Number.isFinite(num(c[0])) || c.length >= 4 || (c.length === 3 && num(c[1]) > 1000 && num(c[2]) > 1000); const o = conNom ? c : ['P' + (i + 1), ...c]; const r = { n: String(o[0]), E: num(o[1]), N: num(o[2]), z: num(o[3]) }; if (!Number.isFinite(r.E) || !Number.isFinite(r.N)) throw new Error(`fila ${i + 1}.`); return r; }),
+    escribir: f => f.map(p => [p.n.replace(/\t/g, ' '), n4(p.E), n4(p.N), ltNum(p.z)].join('\t').replace(/\t$/, '')).join('\n'),
+    campos: [{ k: 'n', lab: 'Nombre', tipo: 'txt' }, { k: 'E', lab: 'Este', tipo: 'num' }, { k: 'N', lab: 'Norte', tipo: 'num' }, { k: 'z', lab: 'Cota', tipo: 'num', opc: true }],
+    nuevo: f => ({ n: 'P' + (f.length + 1), E: NaN, N: NaN, z: NaN }),
+    tarjeta: p => ({ t: p.n, s: `E ${fx(p.E)} · N ${fx(p.N)}`, tag: Number.isFinite(p.z) ? 'Cota ' + fx(p.z) : 'Sin cota' }) });
+  ltMontar('gCot', { add: '+ Agregar cota', titulo: 'Cotas del elemento (opcional)', vacio: 'Sin cotas. Ej.: fondo de cimentación, cara superior del fundido.', nuevoTit: 'Nueva cota', editTit: 'Editar cota',
+    leer: t => t.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map((l, i) => { const m = l.match(/^(.*?)[\s;\t]+(-?[\d.,]+)$/); if (!m) throw new Error(`fila ${i + 1}.`); return { n: m[1].trim() || 'Cota', z: num(m[2]) }; }),
+    escribir: f => f.map(c => c.n + '\t' + n4(c.z)).join('\n'),
+    campos: [{ k: 'n', lab: 'Qué es', tipo: 'txt' }, { k: 'z', lab: 'Cota', tipo: 'num' }], nuevo: () => ({ n: '', z: NaN }),
+    tarjeta: c => ({ t: c.n, s: '', tag: fx(c.z) }) });
+  // Taludes: tramos
+  const TT = { talud: 'Talud', berma: 'Berma o banqueta', cuneta: 'Cuneta', tramo: 'Tramo' };
+  ltMontar('tTra', { add: '+ Agregar tramo', titulo: 'Tramos desde el borde de la vía hacia afuera', vacio: 'Agrega los tramos o usa un atajo de abajo.', nuevoTit: 'Nuevo tramo', editTit: 'Editar tramo',
+    leer: t => t.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => { const [w, ...r] = l.split(/\s+/), v = r.map(num), k = w.toLowerCase(); const ti = k.startsWith('tal') ? 'talud' : k.startsWith('ber') || k.startsWith('ban') ? 'berma' : k.startsWith('cun') ? 'cuneta' : k.startsWith('tra') ? 'tramo' : null; if (!ti) throw new Error(`"${l}".`); return { t: ti, a: v[0], b: v[1] }; }),
+    escribir: f => f.map(r => `${r.t} ${ltNum(r.a)}${Number.isFinite(r.b) ? ' ' + n4(r.b) : ''}`).join('\n'),
+    campos: [{ k: 't', lab: '¿Qué es?', ops: Object.entries(TT) },
+      { k: 'a', lab: 'Talud H (horizontal por 1 vertical)', tipo: 'num', si: r => r.t === 'talud' }, { k: 'b', lab: 'Altura hasta la berma (vacío = hasta el terreno)', tipo: 'num', opc: true, si: r => r.t === 'talud' },
+      { k: 'a', lab: 'Ancho (m)', tipo: 'num', si: r => r.t !== 'talud' }, { k: 'b', lab: 'Pendiente (%)', tipo: 'num', si: r => r.t === 'berma' }, { k: 'b', lab: 'Profundidad (m)', tipo: 'num', si: r => r.t === 'cuneta' }, { k: 'b', lab: 'Desnivel (m, + sube)', tipo: 'num', si: r => r.t === 'tramo' }],
+    nuevo: () => ({ t: 'talud', a: 1, b: NaN }),
+    tarjeta: r => ({ t: TT[r.t], s: r.t === 'talud' ? `${fx(r.a, 2)}H : 1V${Number.isFinite(r.b) && r.b ? ' · altura ' + fx(r.b, 2) + ' m' : ' · hasta el terreno'}` : r.t === 'berma' ? `Ancho ${fx(r.a, 2)} m · ${fx(r.b || 0, 1)} %` : r.t === 'cuneta' ? `Ancho ${fx(r.a, 2)} m · profundidad ${fx(r.b, 2)} m` : `Ancho ${fx(r.a, 2)} m · desnivel ${fx(r.b, 2)} m` }) });
+  // Taludes: asignación
+  const nomsT = tipo => [['', '— ninguno —'], ...tal().plantillas.filter(p => p.tipo === tipo).map(p => [p.nombre, p.nombre])];
+  ltMontar('tAsig', { add: '+ Agregar tramo de vía', titulo: '¿Dónde va cada talud?', vacio: 'Si no agregas nada, se usa la primera sección de corte y la primera de lleno en todo el tramo y a los dos lados.', nuevoTit: 'Talud en un tramo de la vía', editTit: 'Talud en un tramo de la vía',
+    leer: t => t.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map((l, i) => { const c = sepFila(l), lado = (c[2] || 'ambos').toLowerCase(); const o = { s0: abs(c[0]), s1: abs(c[1]), lado: lado.startsWith('i') ? 'izq' : lado.startsWith('d') ? 'der' : 'ambos', corte: c[3] || '', lleno: c[4] || '' }; if (!Number.isFinite(o.s0) || !Number.isFinite(o.s1)) throw new Error(`fila ${i + 1}.`); return o; }),
+    escribir: f => f.map(x => [kTxt(x.s0), kTxt(x.s1), x.lado, x.corte || '', x.lleno || ''].join('; ')).join('\n'),
+    campos: [{ k: 's0', lab: 'Desde la abscisa', tipo: 'abs' }, { k: 's1', lab: 'Hasta la abscisa', tipo: 'abs' }, { k: 'lado', lab: 'Lado', ops: [['ambos', 'Los dos lados'], ['izq', 'Izquierdo'], ['der', 'Derecho']] }, { k: 'corte', lab: 'Talud de corte', ops: () => nomsT('corte') }, { k: 'lleno', lab: 'Talud de lleno', ops: () => nomsT('lleno') }],
+    nuevo: f => { const u = f[f.length - 1]; return { s0: u ? u.s1 : (P && P.eje ? P.eje.s0 : NaN), s1: NaN, lado: 'ambos', corte: (nomsT('corte')[1] || [''])[0], lleno: (nomsT('lleno')[1] || [''])[0] }; },
+    tarjeta: x => ({ t: `${fK(x.s0, 3)} a ${fK(x.s1, 3)}`, s: `Corte: ${x.corte || '—'} · Lleno: ${x.lleno || '—'}`, tag: { ambos: 'Dos lados', izq: 'Izquierdo', der: 'Derecho' }[x.lado] }) });
+  // Túnel: eje hidráulico por desplazamiento
+  const MOD = [['brusco', 'De una vez (brusco)'], ['gradual', 'Poco a poco (gradual)']];
+  ltMontar('tuEjeTr', { add: '+ Agregar tramo', titulo: 'Tramos del eje hidráulico', vacio: 'Agrega al menos un tramo.', nuevoTit: 'Tramo del eje hidráulico', editTit: 'Tramo del eje hidráulico',
+    leer: t => t.split('\n').map(l => l.trim()).filter(Boolean).map((l, i) => { const c = l.split(/[\s;\t]+/), o = { s: abs(c[0]), dx: num(c[1]), dz: num(c[2]), modo: modoTxt(c[3]) }; if (![o.s, o.dx, o.dz].every(Number.isFinite)) throw new Error(`fila ${i + 1}.`); return o; }),
+    escribir: f => f.slice().sort((a, b) => a.s - b.s).map(r => `${kTxt(r.s)} ${n4(r.dx)} ${n4(r.dz)} ${r.modo}`).join('\n'),
+    campos: [{ k: 's', lab: 'Desde la abscisa', tipo: 'abs' }, { k: 'dx', lab: 'Desplazamiento del eje (m, derecha +)', tipo: 'num' }, { k: 'dz', lab: 'Altura sobre la rasante (m)', tipo: 'num' }, { k: 'modo', lab: 'El cambio se hace', ops: MOD }],
+    nuevo: f => { const u = f[f.length - 1]; return { s: NaN, dx: u ? u.dx : 0, dz: u ? u.dz : 0, modo: 'brusco' }; },
+    tarjeta: r => ({ t: fK(r.s, 3), s: `Desplazamiento ${fx(r.dx, 3)} m · altura ${fx(r.dz, 3)} m`, tag: r.modo === 'gradual' ? 'Gradual' : 'Brusco' }) });
+  ltMontar('tuEjePis', { add: '+ Agregar PI', titulo: 'PIs del eje hidráulico', vacio: 'Agrega los PIs del eje hidráulico.', nuevoTit: 'Nuevo PI', editTit: 'Editar PI',
+    leer: t => t.split('\n').map(l => l.trim()).filter(Boolean).map((l, i) => { const c = l.split(/[\s;\t]+/), v = c.slice(1).map(num); if (!Number.isFinite(v[0]) || !Number.isFinite(v[1])) throw new Error(`PI ${i + 1}.`); return { n: c[0], E: v[0], N: v[1], R: v[2] || 0, L1: v[3] || 0, L2: v[4] || 0 }; }),
+    escribir: f => f.map(p => [String(p.n).replace(/\s+/g, '_'), n4(p.E), n4(p.N), n4(p.R || 0), n4(p.L1 || 0), n4(p.L2 || 0)].join(' ')).join('\n'),
+    campos: [{ k: 'n', lab: 'Nombre', tipo: 'txt' }, { k: 'E', lab: 'Este', tipo: 'num' }, { k: 'N', lab: 'Norte', tipo: 'num' }, { k: 'R', lab: 'Radio (0 = sin curva)', tipo: 'num' }, { k: 'L1', lab: 'Espiral de entrada (m)', tipo: 'num', opc: true }, { k: 'L2', lab: 'Espiral de salida (m)', tipo: 'num', opc: true }],
+    nuevo: f => ({ n: 'PI' + f.length, E: NaN, N: NaN, R: 0, L1: 0, L2: 0 }),
+    tarjeta: p => ({ t: p.n, s: `E ${fx(p.E)} · N ${fx(p.N)}`, tag: p.R ? 'R ' + fx(p.R, 1) : 'Sin curva' }) });
+  ltMontar('tuEjePivs', { add: '+ Agregar punto', titulo: 'Rasante del eje hidráulico', vacio: 'Agrega el inicio y el final con su cota.', nuevoTit: 'Punto de la rasante', editTit: 'Punto de la rasante',
+    leer: t => t.split('\n').map(l => l.trim()).filter(Boolean).map((l, i) => { const c = l.split(/[\s;\t]+/), o = { s: abs(c[0]), z: num(c[1]), L: num(c[2]) || 0 }; if (![o.s, o.z].every(Number.isFinite)) throw new Error(`fila ${i + 1}.`); return o; }),
+    escribir: f => f.slice().sort((a, b) => a.s - b.s).map(p => [kTxt(p.s), n4(p.z), n4(p.L || 0)].join(' ')).join('\n'),
+    campos: [{ k: 's', lab: 'Abscisa', tipo: 'abs' }, { k: 'z', lab: 'Cota', tipo: 'num' }, { k: 'L', lab: 'Longitud de curva vertical (m, 0 = quiebre)', tipo: 'num', opc: true }],
+    nuevo: () => ({ s: NaN, z: NaN, L: 0 }), tarjeta: p => ({ t: fK(p.s, 3), s: 'Cota ' + fx(p.z), tag: p.L ? 'Curva L ' + fx(p.L, 1) : 'Quiebre' }) });
+  ltMontar('tuAsg', { add: '+ Agregar cambio de sección', titulo: '¿Qué sección va en cada tramo?', vacio: 'Agrega al menos una fila: desde qué abscisa va cada sección.', nuevoTit: 'Sección desde una abscisa', editTit: 'Sección desde una abscisa',
+    leer: t => t.split('\n').map(l => l.trim()).filter(Boolean).map((l, i) => { const c = l.split(';').map(x => x.trim()), s = abs(c[0]); if (!Number.isFinite(s) || !c[1]) throw new Error(`fila ${i + 1}.`); return { s, sec: c[1], modo: modoTxt(c[2]) }; }),
+    escribir: f => f.slice().sort((a, b) => a.s - b.s).map(a => `${kTxt(a.s)} ; ${a.sec} ; ${a.modo}`).join('\n'),
+    campos: [{ k: 's', lab: 'Desde la abscisa', tipo: 'abs' }, { k: 'sec', lab: 'Sección', ops: () => (tuBorr ? tuBorr.secciones : []).map(x => [x.nombre, x.nombre]) }, { k: 'modo', lab: 'El cambio de sección se hace', ops: MOD }],
+    nuevo: () => ({ s: NaN, sec: tuBorr && tuBorr.secciones[0] ? tuBorr.secciones[0].nombre : '', modo: 'brusco' }),
+    tarjeta: a => ({ t: fK(a.s, 3), s: a.sec, tag: a.modo === 'gradual' ? 'Gradual' : 'Brusco' }) });
+  // Túnel: elementos de la sección
+  const TE = [['R', 'Recta'], ['A', 'Arco'], ['C', 'Círculo']];
+  ltMontar('tuEls', { add: '+ Agregar elemento', titulo: 'Elementos de la sección (x desde el eje, y desde la rasante)', vacio: 'Agrega rectas y arcos para dibujar la sección.', nuevoTit: 'Nuevo elemento', editTit: 'Editar elemento',
+    leer: t => leerEls(t).map(e => ({ ...e })), escribir: f => f.map(elTxt).join('\n'),
+    campos: [{ k: 't', lab: '¿Qué es?', ops: TE },
+      { k: 'x1', lab: 'x inicio', tipo: 'num', si: r => r.t === 'R' }, { k: 'y1', lab: 'y inicio', tipo: 'num', si: r => r.t === 'R' }, { k: 'x2', lab: 'x final', tipo: 'num', si: r => r.t === 'R' }, { k: 'y2', lab: 'y final', tipo: 'num', si: r => r.t === 'R' },
+      { k: 'cx', lab: 'x del centro', tipo: 'num', si: r => r.t !== 'R' }, { k: 'cy', lab: 'y del centro', tipo: 'num', si: r => r.t !== 'R' }, { k: 'r', lab: 'Radio', tipo: 'num', si: r => r.t !== 'R' },
+      { k: 'a0', lab: 'Ángulo inicial (°, 0 = derecha, 90 = arriba)', tipo: 'num', si: r => r.t === 'A' }, { k: 'a1', lab: 'Ángulo final (°)', tipo: 'num', si: r => r.t === 'A' }],
+    nuevo: f => { const u = f[f.length - 1]; return u && u.t === 'R' ? { t: 'R', x1: u.x2, y1: u.y2, x2: NaN, y2: NaN } : { t: 'R', x1: NaN, y1: NaN, x2: NaN, y2: NaN }; },
+    validar: r => { if (r.t === 'A' && r.a1 <= r.a0) r.a1 += 360; if (r.t !== 'R') r.r = Math.abs(r.r); },
+    tarjeta: e => e.t === 'R' ? { t: 'Recta', s: `(${fx(e.x1, 3)}; ${fx(e.y1, 3)}) → (${fx(e.x2, 3)}; ${fx(e.y2, 3)})`, tag: 'L ' + fx(Math.hypot(e.x2 - e.x1, e.y2 - e.y1), 2) } : e.t === 'A' ? { t: 'Arco', s: `Centro (${fx(e.cx, 3)}; ${fx(e.cy, 3)}) · ${fx(e.a0, 1)}° a ${fx(e.a1, 1)}°`, tag: 'R ' + fx(e.r, 3) } : { t: 'Círculo', s: `Centro (${fx(e.cx, 3)}; ${fx(e.cy, 3)})`, tag: 'R ' + fx(e.r, 3) } });
+  const ptsCfg = (tit, add, vac) => ({ add, titulo: tit, vacio: vac, nuevoTit: 'Nuevo punto', editTit: 'Editar punto',
+    leer: t => t.split('\n').map(l => l.trim()).filter(Boolean).map((l, i) => { const c = l.split(';').map(x => x.trim()); if (c.length < 3 || !Number.isFinite(num(c[1])) || !Number.isFinite(num(c[2]))) throw new Error(`fila ${i + 1}.`); return { n: c[0] || 'V' + (i + 1), x: num(c[1]), y: num(c[2]) }; }),
+    escribir: f => f.map(p => `${p.n} ; ${n4(p.x)} ; ${n4(p.y)}`).join('\n'),
+    campos: [{ k: 'n', lab: 'Nombre', tipo: 'txt' }, { k: 'x', lab: 'x (m desde el eje, derecha +)', tipo: 'num' }, { k: 'y', lab: 'y (m desde la rasante, arriba +)', tipo: 'num' }],
+    nuevo: f => ({ n: 'V' + (f.length + 1), x: NaN, y: NaN }), tarjeta: p => ({ t: p.n, s: `x ${fx(p.x, 3)} · y ${fx(p.y, 3)}` }) });
+  ltMontar('tuPzPts', ptsCfg('Vértices de la pieza, en orden alrededor', '+ Agregar vértice', 'Agrega al menos 3 vértices.'));
+  ltMontar('tuPts', ptsCfg('Puntos sueltos de la sección', '+ Agregar punto', 'Sin puntos sueltos.'));
+}
+ltIniciar();
 /* ---------- PLANOS DXF ---------- */
 // colores AutoCAD (ACI) más usados; el resto se aproxima
 const ACI = { 1: '#ff0000', 2: '#ffff00', 3: '#00ff00', 4: '#00ffff', 5: '#0000ff', 6: '#ff00ff', 7: '#ffffff', 8: '#808080', 9: '#c0c0c0', 250: '#333333', 251: '#505050', 252: '#696969', 253: '#828282', 254: '#bebebe', 255: '#ffffff' };
