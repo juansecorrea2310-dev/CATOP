@@ -398,6 +398,10 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
     <label for="mapFondo">Fondo del mapa (necesita señal)</label>
     <select id="mapFondo"><option value="sat">Satélite</option><option value="osm">Mapa de calles</option><option value="no">Sin fondo</option></select>
     <label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:12px"><input type="checkbox" id="mapEje" style="width:24px;min-height:24px" checked> Mostrar el eje del proyecto abierto</label>
+    <label for="mapDxf">Plano DXF encima del mapa</label>
+    <select id="mapDxf"><option value="">Ninguno</option></select>
+    <div class="row" id="mapDxfOpc"><div><label for="mapDxfCol">Color de las líneas</label><select id="mapDxfCol"><option value="orig">Los del plano</option><option value="#ffff00">Todo amarillo</option><option value="#ffffff">Todo blanco</option><option value="#ff00aa">Todo fucsia</option></select></div><div><label for="mapDxfTxt">Textos del plano</label><select id="mapDxfTxt"><option value="si">Mostrar</option><option value="no">Ocultar</option></select></div></div>
+    <p class="note" id="mapDxfNota">Sale con las capas que dejaste prendidas en Planos DXF. Para que caiga en su sitio escoge abajo el sistema de coordenadas del plano.</p>
     <label for="mapSis">Sistema de coordenadas de los proyectos</label>
     <select id="mapSis"><option value="ctm12">Origen Nacional (CTM12)</option><option value="bog">MAGNA-SIRGAS Bogotá</option><option value="oes">MAGNA-SIRGAS Oeste</option><option value="ooe">MAGNA-SIRGAS Oeste Oeste</option><option value="ece">MAGNA-SIRGAS Este Central</option><option value="ees">MAGNA-SIRGAS Este Este</option><option value="utm17">UTM zona 17 Norte</option><option value="utm18">UTM zona 18 Norte</option><option value="utm19">UTM zona 19 Norte</option><option value="utm18s">UTM zona 18 Sur</option><option value="no">No mostrar en el mapa</option></select>
     <p class="note">Escoge el sistema en que están las coordenadas de tus proyectos. Con eso la app pone el eje sobre la imagen, pasa tu GPS a Este/Norte y te dice en qué abscisa estás. La imagen satelital sirve en cualquier zona. El GPS del celular tiene error de 3 a 10 m: sirve para ubicarte, no para replantear.</p>
@@ -424,6 +428,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
     <div id="plCapas" class="scroll" style="max-height:300px;margin-top:8px"></div>
     <label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:12px"><input type="checkbox" id="plEje" style="width:24px;min-height:24px" checked> Mostrar el eje del proyecto abierto</label>
     <label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:8px"><input type="checkbox" id="plClaro" style="width:24px;min-height:24px"> Fondo claro</label>
+    <div class="btns"><button class="btn sec" id="plAlMapa">🛰 Ver este plano sobre el satélite</button></div>
    </div>
   </div>
  </div>
@@ -2284,7 +2289,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.20 · 1-dic-2026';
+const VERSION_APP = '2.21 · 1-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -3070,6 +3075,8 @@ function mapDibujarYa() {
     [...(lv !== lvs[lvs.length - 1] ? base : []), ...vis].slice(0, 160).forEach(o => { const bm = ovBitmap(c, o); if (!bm) return; const a = X(mx(o.W)), b = Y(my(o.N)), w = X(mx(o.E)) - a, h = Y(my(o.S)) - b;
       if (o.rot) { g.save(); g.translate(a + w / 2, b + h / 2); g.rotate(-o.rot * Math.PI / 180); g.drawImage(bm, -w / 2, -h / 2, w, h); g.restore(); } else g.drawImage(bm, a, b, w + 0.5, h + 0.5); });
     g.globalAlpha = 1; });
+  // plano DXF
+  mapDxfDibujar(g, W, H, X, Y, dpr);
   // eje del proyecto
   const ej = ejeMapa();
   if (ej) { g.strokeStyle = '#ff00aa'; g.lineWidth = 3; g.setLineDash([10, 6]); g.beginPath(); ej.forEach((p, k) => { const a = X(mx(p[0])), b = Y(my(p[1])); k ? g.lineTo(a, b) : g.moveTo(a, b); }); g.stroke(); g.setLineDash([]); }
@@ -3131,8 +3138,9 @@ $('mapYo').addEventListener('click', () => {
 });
 $('mapMas').addEventListener('click', () => { MP.res = Math.max(0.03, MP.res / 2); mapDibujar(); });
 $('mapMenos').addEventListener('click', () => { MP.res *= 2; mapDibujar(); });
-$('mapTodo').addEventListener('click', () => { const els = MP.capas.filter(c => c.vis !== false).flatMap(c => [...c.els, ...(c.ovs || []).map(v => ({ c: [[v.W, v.S], [v.E, v.N]] }))]), ej = ejeMapa(); if (ej) els.push({ c: ej }); if (MP.gps) els.push({ c: [[MP.gps.lon, MP.gps.lat]] }); mapEncuadrar(mapExt(els)); });
+$('mapTodo').addEventListener('click', () => { const els = MP.capas.filter(c => c.vis !== false).flatMap(c => [...c.els, ...(c.ovs || []).map(v => ({ c: [[v.W, v.S], [v.E, v.N]] }))]), ej = ejeMapa(); if (ej) els.push({ c: ej }); if (MP.gps) els.push({ c: [[MP.gps.lon, MP.gps.lat]] }); if (MP.dxf && MP.dxf.ext) { const e = MP.dxf.ext; els.push({ c: [[ilon(e[0]), ilat(e[1])], [ilon(e[2]), ilat(e[3])]] }); } mapEncuadrar(mapExt(els)); });
 ['mapFondo', 'mapEje', 'mapSis'].forEach(id => $(id).addEventListener('change', () => { cfg['map_' + id] = $(id).type === 'checkbox' ? $(id).checked : $(id).value; guardarCfg(); mapDibujar(); mapGpsInfo(); }));
+$('mapSis').addEventListener('change', () => { if ($('mapDxf').value) mapDxfPreparar(); });
 $('mapFile').addEventListener('change', async ev => {
   const fs = [...ev.target.files]; ev.target.value = ''; const msg = [];
   for (const f of fs) {
@@ -3160,9 +3168,48 @@ $('mapCapas').addEventListener('change', async ev => { const v = ev.target.close
 function abrirMapa() {
   ['mapFondo', 'mapSis'].forEach(id => { if (cfg['map_' + id]) $(id).value = cfg['map_' + id]; }); if (cfg.map_mapEje === false) $('mapEje').checked = false;
   const prim = !MP.listo; MP.listo = true;
+  mapDxfLista().then(() => { if (MP.irDxf && MP.dxf && MP.dxf.ext) { MP.irDxf = false; mapEncuadrarM(MP.dxf.ext); } });
   (prim ? mapCargarCapas() : Promise.resolve()).then(() => { if (prim) { const els = MP.capas.filter(c => c.vis !== false).flatMap(c => [...c.els, ...(c.ovs || []).map(v => ({ c: [[v.W, v.S], [v.E, v.N]] }))]), ej = ejeMapa(); if (ej) els.push({ c: ej }); const ex = mapExt(els); if (ex) mapEncuadrar(ex); else mapDibujar(); } else mapDibujar(); });
 }
 new ResizeObserver(() => mapDibujar()).observe($('mapWrap'));
+/* ---- plano DXF encima del mapa ---- */
+async function mapDxfLista() {
+  let L = []; try { L = (await IDB2.todas()) || []; } catch (e) {} L.sort((x, y) => y.fecha - x.fecha);
+  const v = cfg.map_mapDxf || ''; $('mapDxf').innerHTML = '<option value="">Ninguno</option>' + L.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('');
+  $('mapDxf').value = L.some(p => p.id === v) ? v : ''; MP.dxfLista = L; $('mapDxfOpc').classList.toggle('hide', !$('mapDxf').value);
+  if (cfg.map_mapDxfCol) $('mapDxfCol').value = cfg.map_mapDxfCol; if (cfg.map_mapDxfTxt) $('mapDxfTxt').value = cfg.map_mapDxfTxt;
+  return mapDxfPreparar();
+}
+function mapDxfPreparar() {
+  const id = $('mapDxf').value; MP.dxf = null; $('mapDxfOpc').classList.toggle('hide', !id); if (!id) { mapDibujar(); return; }
+  const pl = (MP.dxfLista || []).find(p => p.id === id) || (PL.lista || []).find(p => p.id === id); if (!pl) return;
+  if (!usarSis()) { $('mapDxfNota').innerHTML = '<b>Escoge abajo el sistema de coordenadas</b> para poder poner el plano sobre el mapa.'; return; }
+  const on = ly => !pl.capas || !pl.capas[ly] || pl.capas[ly].on !== false;
+  const aM = (E, N) => { const g = ctmAGeo(E, N); return [mx(g.lon), my(g.lat)]; };
+  const ex = pl.ext || [0, 0, 1, 1], c0 = aM((ex[0] + ex[2]) / 2, (ex[1] + ex[3]) / 2), ox = c0[0], oy = c0[1];
+  if (!Number.isFinite(ox) || !Number.isFinite(oy)) { $('mapDxfNota').innerHTML = '<div class="msg err">Las coordenadas de este plano no caen en el sistema escogido. Revisa el sistema de coordenadas.</div>'; return; }
+  const grupos = {}; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  pl.geo.lin.forEach(l => { if (!on(l.ly)) return; const k = l.col; const g = grupos[k] || (grupos[k] = { col: l.col, path: new Path2D() });
+    l.pts.forEach((p, j) => { const q = aM(p[0], p[1]); if (!Number.isFinite(q[0])) return; const x = q[0] - ox, y = -(q[1] - oy); j ? g.path.lineTo(x, y) : g.path.moveTo(x, y); if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }); });
+  const txt = pl.geo.txt.filter(t => on(t.ly)).slice(0, 4000).map(t => { const q = aM(t.p[0], t.p[1]); return { x: q[0], y: q[1], t: t.t, h: t.h, rot: t.rot, col: t.col }; }).filter(t => Number.isFinite(t.x));
+  MP.dxf = { id, ox, oy, grupos: Object.values(grupos), txt, ext: Number.isFinite(x0) ? [x0, y0, x1, y1] : null, nombre: pl.nombre };
+  $('mapDxfNota').textContent = 'Sale con las capas que dejaste prendidas en Planos DXF. Si no cae en su sitio, revisa abajo el sistema de coordenadas del plano.';
+  mapDibujar();
+}
+function mapDxfDibujar(g, W, H, X, Y, dpr) {
+  const D = MP.dxf; if (!D) return; const fijo = $('mapDxfCol').value, sat = $('mapFondo').value === 'sat';
+  const col = c => { if (fijo !== 'orig') return fijo; const k = aciCol(c); return !sat && (k === '#ffffff' || k === '#ffff00') ? (k === '#ffff00' ? '#b8a000' : '#000000') : k; };
+  g.save(); g.setTransform(dpr / MP.res, 0, 0, dpr / MP.res, dpr * X(D.ox), dpr * Y(D.oy)); g.lineWidth = 1.6 * MP.res; g.lineJoin = 'round';
+  D.grupos.forEach(gr => { g.strokeStyle = col(gr.col); g.stroke(gr.path); }); g.restore();
+  if ($('mapDxfTxt').value === 'no') return;
+  let n = 0; for (const t of D.txt) { const hp = t.h / MP.res; if (hp < 6) continue; const a = X(t.x), b = Y(t.y); if (a < -300 || a > W + 300 || b < -80 || b > H + 80) continue; if (++n > 600) break;
+    g.save(); g.translate(a, b); g.rotate(-(t.rot || 0) * Math.PI / 180); g.font = `${Math.min(hp, 160)}px sans-serif`; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.55)'; g.strokeText(t.t, 0, 0); g.fillStyle = col(t.col); g.fillText(t.t, 0, 0); g.restore(); }
+}
+$('mapDxf').addEventListener('change', () => { cfg.map_mapDxf = $('mapDxf').value; guardarCfg(); mapDxfPreparar(); if (MP.dxf && MP.dxf.ext) mapEncuadrarM(MP.dxf.ext); });
+['mapDxfCol', 'mapDxfTxt'].forEach(id => $(id).addEventListener('change', () => { cfg['map_' + id] = $(id).value; guardarCfg(); mapDibujar(); }));
+function mapEncuadrarM(ext) { const cv = $('mapCv'), W = cv.clientWidth || 300, H = cv.clientHeight || 300; MP.cx = (ext[0] + ext[2]) / 2; MP.cy = (ext[1] + ext[3]) / 2; MP.res = Math.max(0.05, Math.max((ext[2] - ext[0]) / (W - 60), (ext[3] - ext[1]) / (H - 60))); mapDibujar(); }
+$('plAlMapa').addEventListener('click', () => { if (!PL.act) { toast('Primero abre un plano'); return; } cfg.map_mapDxf = PL.act.id; if (!cfg.map_mapFondo) cfg.map_mapFondo = 'sat'; MP.irDxf = true; guardarCfg(); ir('mapa'); });
+
 
 /* ---------- EDITOR DE PLANTA, PERFIL Y SECCIÓN (tarjetas, estilo ApeSurvey) ---------- */
 const ED = { tab: 'pla', tipo: null, i: -1, tmp: null };
