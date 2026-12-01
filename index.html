@@ -116,6 +116,21 @@ main{padding-bottom:110px}
 #t-inicio .dcard b{font-size:17px;line-height:1.2}
 #t-inicio .dcard small{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
 @media (min-width:900px){#t-inicio .dcards{grid-template-columns:repeat(4,1fr)}}
+.edtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 6px}
+.edtabs button{min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 16px var(--font,Overpass),sans-serif;cursor:pointer}
+.edtabs button.on{background:var(--mag);border-color:var(--mag);color:#fff}
+.edlist{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.edcard{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;width:100%}
+.edcard .n{flex:none;min-width:34px;height:34px;padding:0 6px;border-radius:17px;background:var(--sea);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.edcard b{display:block;font-size:17px}.edcard small{display:block;color:var(--mut);font-size:14px}
+.edcard .tag{margin-left:auto;flex:none;max-width:38%;text-align:center;font-size:13px;font-weight:700;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--mag) 15%,transparent);color:var(--ink)}
+.edadd{width:100%;margin-top:8px;min-height:50px;border-style:dashed}
+.edtxt{margin-top:12px}.edtxt summary{cursor:pointer;color:var(--mut);font-size:14px}
+.edsheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.edsheet .edbox{background:var(--panel);color:var(--ink);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.edopc{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.edopc button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px var(--font,Overpass),sans-serif;cursor:pointer}
+.edopc button.on{background:var(--mag);border-color:var(--mag);color:#fff}
 .estfab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:35;display:flex;align-items:center;gap:10px;min-height:64px;padding:0 24px;border:0;border-radius:32px;background:var(--mag);color:#fff;font:700 20px var(--font,Overpass),sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer}.estfab:disabled{opacity:.7}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding:4px 2px calc(6px + env(safe-area-inset-bottom));margin:0}
 .bnav button{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;color:var(--ink);font:600 12.5px var(--font,Overpass),sans-serif;min-height:56px;padding:4px 2px;cursor:pointer;border-radius:0}
@@ -538,18 +553,33 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  </div>
  <div id="sp-eje" class="hide"><div class="card" style="max-width:820px">
    <label for="pNom">Nombre</label><input id="pNom">
-   <label for="pTipo">El eje se define por</label>
-   <select id="pTipo"><option value="pis">Cuadro de PIs (coordenadas, radio y espirales)</option><option value="cartera">Cartera de coordenadas importada</option><option value="ninguno">Sin eje todavía (solo grupos de puntos)</option></select>
+   <div class="edtabs" id="edTabs" role="tablist"><button type="button" data-et="pla" class="on">1 · Planta</button><button type="button" data-et="per">2 · Perfil</button><button type="button" data-et="sec">3 · Sección</button></div>
+   <div id="et-pla">
+   <label for="pTipo">¿Cómo está definido el eje?</label>
+   <select id="pTipo"><option value="pis">Por PIs (coordenadas de los vértices y radios)</option><option value="cartera">Por cartera de coordenadas (puntos del eje)</option><option value="ninguno">Sin eje todavía (solo grupos de puntos)</option></select>
    <div id="boxPis"><label for="pS0">Abscisa del primer PI</label><input id="pS0">
-   <label for="pPis">PIs — Nombre · Este · Norte · Radio · Le entrada · Le salida (pega desde Excel)</label><textarea id="pPis"></textarea></div>
+    <div class="lbl" style="margin-top:12px">PIs del eje (toca uno para editarlo)</div><div class="edlist" id="lsPis"></div>
+    <button type="button" class="btn sec edadd" data-add="pis">+ Agregar PI</button>
+    <details class="edtxt"><summary>Ver como tabla o pegar desde Excel</summary><label for="pPis" class="note">Nombre · Este · Norte · Radio · Espiral entrada · Espiral salida</label><textarea id="pPis"></textarea></details></div>
    <div id="boxCart" class="hide note" style="margin-top:8px"></div>
-   <label for="pPiv">Rasante — Abscisa · Cota · Longitud curva vertical (0 si no hay curva)</label><textarea id="pPiv"></textarea>
-   <label for="pPer">Sección y peraltes — Abscisa · Peralte izq. % · Peralte der. % · Ancho izq. · Ancho der.</label>
-   <div id="perFuente" class="note"></div>
-   <textarea id="pPer"></textarea>
-   <div class="btns" style="margin-top:6px"><button class="btn sec" id="bPerC">Sacar peraltes y anchos de las cotas de la cartera</button></div>
-   <p class="note">Puedes escribirlos o corregirlos a mano aquí mismo y presionar "Guardar y calcular". El botón de arriba los vuelve a calcular con las cotas de los bordes de la cartera.</p>
-   <p class="note">Peralte negativo = el agua corre hacia afuera del eje (bombeo normal, −2 %). Con una sola fila la sección es igual en todo el tramo; con varias, la app interpola entre abscisas.</p>
+   </div>
+   <div id="et-per" class="hide">
+    <label for="pRasModo">Entre una pendiente y otra</label>
+    <select id="pRasModo"><option value="auto">Curva automática (la app la calcula)</option><option value="quiebre">Quiebre, sin curva</option><option value="punto">Escoger en cada punto</option></select>
+    <div class="lbl" style="margin-top:12px">Puntos de la rasante (toca uno para editarlo)</div><div class="edlist" id="lsPiv"></div>
+    <button type="button" class="btn sec edadd" data-add="piv">+ Agregar punto</button>
+    <div class="fig wide" id="fRasPrev" style="margin-top:12px;min-height:190px"></div>
+    <details class="edtxt"><summary>Ver como tabla o pegar desde Excel</summary><label for="pPiv" class="note">Abscisa · Cota · Curva: longitud en m, <b>auto</b>, <b>0</b> (quiebre) o <b>R</b> y el radio (ej. R800)</label><textarea id="pPiv"></textarea></details>
+   </div>
+   <div id="et-sec" class="hide">
+    <div id="perFuente" class="note"></div>
+    <div class="lbl" style="margin-top:8px">Sección por abscisa (de una fila a la siguiente cambia poco a poco)</div><div class="edlist" id="lsPer"></div>
+    <button type="button" class="btn sec edadd" data-add="per">+ Agregar abscisa</button>
+    <div class="btns" style="margin-top:6px"><button class="btn sec" id="bPerC">Sacar peraltes y anchos de las cotas de la cartera</button></div>
+    <p class="note">Peralte negativo = ese lado baja hacia afuera del eje (bombeo normal: −2 % y −2 %). Con una sola fila la sección es igual en todo el tramo.</p>
+    <details class="edtxt"><summary>Ver como tabla o pegar desde Excel</summary><label for="pPer" class="note">Abscisa · Peralte izq. % · Peralte der. % · Ancho izq. · Ancho der.</label><textarea id="pPer"></textarea></details>
+   </div>
+   <div class="edsheet hide" id="edSheet" role="dialog" aria-modal="true"><div class="edbox"><h2 id="edTit" style="margin-top:0"></h2><div id="edCampos"></div><div class="btns"><button class="btn" id="edOk">Listo</button><button class="btn sec" id="edCan">Cancelar</button><button class="btn sec" id="edDel" style="margin-left:auto">Borrar</button></div></div></div>
    <div class="btns"><button class="btn" id="bApl">Guardar y calcular</button></div>
    <h2 style="margin-top:22px">Completar este proyecto con un Excel</h2>
    <p class="note" style="margin:0">Agrega o reemplaza solo lo que traiga el archivo (por ejemplo solo los peraltes, o solo la rasante). Lo demás del proyecto se conserva.</p>
@@ -777,9 +807,19 @@ const Motor = (() => {
 
   // rasante por PIVs [{s,z,L}]
   function rasante(pivs) {
-    const p = pivs.slice().sort((a, b) => a.s - b.s);
+    const p = pivs.slice().sort((a, b) => a.s - b.s).map(q => ({ ...q }));
     if (p.length < 2) throw new Error('La rasante necesita al menos 2 puntos (abscisa y cota).');
     const g = []; for (let i = 0; i < p.length - 1; i++) g.push((p[i + 1].z - p[i].z) / (p[i + 1].s - p[i].s));
+    // curvas automáticas: L = 'auto' -> la mayor longitud que cabe sin pisar las curvas vecinas
+    const esAuto = q => q.L === 'auto';
+    p.forEach((q, i) => {
+      if (+q.R > 0 && i > 0 && i < p.length - 1) { q.L = +(q.R * Math.abs(g[i] - g[i - 1])).toFixed(3); return; }
+      if (!esAuto(q)) { q.L = +q.L || 0; return; }
+      if (i === 0 || i === p.length - 1) { q.L = 0; q.auto = true; return; }
+      const lado = j => { const gap = Math.abs(p[j].s - q.s), v = p[j]; if (j === 0 || j === p.length - 1) return 0.5 * gap; if (esAuto(v)) return 0.4 * gap; return Math.max(0, 0.9 * (gap - (+v.L || 0) / 2)); };
+      q.L = +(2 * Math.min(lado(i - 1), lado(i + 1))).toFixed(3); q.auto = true;
+      if (Math.abs(g[i] - g[i - 1]) < 1e-5) q.L = 0;
+    });
     const z = st => {
       for (let i = 1; i < p.length - 1; i++) {
         const L = +p[i].L || 0; if (!L) continue;
@@ -1105,7 +1145,7 @@ const VACIO = { nombre: 'Proyecto nuevo', eje: null, pivs: [], peraltes: [], gru
 const SEMILLAS = typeof SEM !== 'undefined' ? SEM : [];
 const clon = o => JSON.parse(JSON.stringify(o));
 let lib = null, def, P;
-const LIBK = SEMILLAS.length ? 'replanteo.lib.v2' : 'replanteo.pub.lib.v2', OLDK = SEMILLAS.length ? 'replanteo.v1' : 'replanteo.pub.v1';
+const LIBK = typeof LIBKEY !== 'undefined' ? LIBKEY : SEMILLAS.length ? 'replanteo.lib.v2' : 'replanteo.pub.lib.v2', OLDK = typeof LIBKEY !== 'undefined' ? LIBKEY + '.old' : SEMILLAS.length ? 'replanteo.v1' : 'replanteo.pub.v1';
 const guardarLib = () => { try { localStorage.setItem(LIBK, JSON.stringify(lib)); } catch (e) {} };
 const guardar = () => { if (lib && def) { lib.lista[lib.act] = def; guardarLib(); } };
 try { lib = JSON.parse(localStorage.getItem(LIBK)); } catch (e) { lib = null; }
@@ -1563,12 +1603,12 @@ function llenarForm() {
   if (tipo === 'ninguno') { $('pS0').value = ''; $('pPis').value = ''; }
   else if (def.eje.tipo === 'pis') { $('pS0').value = fK(def.eje.s0, 3).replace('K', ''); $('pPis').value = tsv(def.eje.pis, p => [p.nombre, p.E, p.N, p.R || 0, p.L1 || 0, p.L2 || 0]); }
   else $('boxCart').textContent = `Eje cargado desde una cartera con ${def.eje.filas.length} abscisas. Para cambiarlo, importa otro Excel o elige "Cuadro de PIs".`;
-  $('pPiv').value = tsv(def.pivs, p => [fK(p.s, 3).replace('K', ''), p.z, p.L || 0]);
+  $('pPiv').value = tsv(def.pivs, p => [fK(p.s, 3).replace('K', ''), p.z, p.R > 0 ? 'R' + n4(p.R) : p.L === 'auto' ? 'auto' : p.L || 0]); $('pRasModo').value = def.rasModo || 'punto';
   $('pPer').value = perTexto(def.peraltes);
   const hayB = !!(def.eje && def.eje.bordes && def.eje.cotas);
   $('bPerC').classList.toggle('hide', !hayB);
   $('perFuente').textContent = !def.eje ? '' : def.peraltesManual ? 'Origen: escritos a mano o traídos de una tabla de peraltes.' : hayB ? 'Origen: calculados con las cotas de los bordes de la cartera.' : 'Origen: tabla de sección del proyecto.';
-  pintarTaludes();
+  pintarTaludes(); if (typeof edPintar === 'function') edPintar();
 }
 const perTexto = ps => tsv(ps, p => [fK(p.s, 3).replace('K', ''), p.pI, p.pD, p.wI, p.wD]);
 function leerForm() {
@@ -1582,7 +1622,11 @@ function leerForm() {
     if (!Number.isFinite(s0)) throw new Error('Falta la abscisa del primer PI.');
     d.eje = { tipo: 'pis', s0, pis };
   }
-  d.pivs = filas($('pPiv').value).map(c => ({ s: abs(c[0]), z: num(c[1]), L: num(c[2]) || 0 }));
+  d.rasModo = $('pRasModo').value;
+  d.pivs = $('pPiv').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => l.split(/[\s;]+/)).map(c => { const t = String(c[2] == null ? '' : c[2]).trim().toLowerCase(); const o = { s: abs(c[0]), z: num(c[1]) };
+    if (d.rasModo === 'auto') o.L = 'auto'; else if (d.rasModo === 'quiebre') o.L = 0;
+    else if (t.startsWith('r') && num(t.slice(1)) > 0) { o.R = Math.abs(num(t.slice(1))); o.L = 0; } else o.L = t === '' || t.startsWith('a') ? 'auto' : t.startsWith('q') ? 0 : Math.abs(num(t)) || 0;
+    return o; });
   if (d.pivs.some(p => !Number.isFinite(p.s) || !Number.isFinite(p.z))) throw new Error('Revisa la rasante: cada fila necesita abscisa y cota.');
   d.peraltes = filas($('pPer').value).map(c => ({ s: abs(c[0]), pI: num(c[1]), pD: num(c[2]), wI: Math.abs(num(c[3])), wD: Math.abs(num(c[4])) }));
   d.peraltesManual = $('pPer').value !== perTexto(def.peraltes) ? true : !!def.peraltesManual; d.lineas = lineas();
@@ -1597,6 +1641,7 @@ function resumen() {
   const cc = cv.filter(c => !c.quiebre);
   if (cc.length) h += `<div class="scroll" style="max-height:300px;margin-top:10px"><table><thead><tr><th>PI</th><th>Radio</th><th>Le</th><th>Gira</th><th>TE / PC</th><th>ET / PT</th></tr></thead><tbody>${cc.map(c => `<tr><td>${esc(c.nombre)}</td><td>${fx(c.R, 2)}</td><td>${c.L1 || c.L2 ? fx(c.L1, 2) + (c.L2 !== c.L1 ? ' / ' + fx(c.L2, 2) : '') : '—'}</td><td>${c.lado}</td><td>${fK(c.sTS)}</td><td>${fK(c.sST)}</td></tr>`).join('')}</tbody></table></div>`;
   const av = cc.filter(c => c.aviso); if (av.length) h += `<p class="warn">PIs con espiral-espiral (se ajustó Le para cerrar la deflexión): ${esc(av.map(c => c.nombre).join(', '))}.</p>`;
+  if (P.ras.pivs.some(p => p.auto && p.L)) h += `<p class="note">Curvas verticales calculadas: ${P.ras.pivs.filter(p => p.auto && p.L).map(p => esc(fK(p.s, 2)) + ' → L ' + fx(p.L, 1) + ' m').join(' · ')}</p>`;
   if (P.ras.pivs.some(p => p.L)) h += `<p class="note">Pendientes: ${P.ras.pend.slice(0, 12).map(g => fx(g * 100, 3) + ' %').join(' · ')}${P.ras.pend.length > 12 ? ' …' : ''}</p>`;
   $('pRes').innerHTML = h;
 }
@@ -2143,7 +2188,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.11 · 30-nov-2026';
+const VERSION_APP = '2.13 · 1-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -3023,6 +3068,117 @@ function abrirMapa() {
 }
 new ResizeObserver(() => mapDibujar()).observe($('mapWrap'));
 
+/* ---------- EDITOR DE PLANTA, PERFIL Y SECCIÓN (tarjetas, estilo ApeSurvey) ---------- */
+const ED = { tab: 'pla', tipo: null, i: -1, tmp: null };
+const kTxt = s => fK(s, 3).replace('K', '');
+const filasDe = id => $(id).value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => l.split(/\t|;|\s+/).filter(x => x !== ''));
+function pisLista() { return filasDe('pPis').map((c, i) => { const hn = !Number.isFinite(num(c[0])) || c.length >= 6; const o = hn ? c : ['PI' + i, ...c]; return { n: o[0], E: num(o[1]), N: num(o[2]), R: num(o[3]) || 0, L1: num(o[4]) || 0, L2: num(o[5]) || 0 }; }); }
+function pivLista() { return filasDe('pPiv').map(c => { const t = String(c[2] == null ? '' : c[2]).toLowerCase(); return { s: abs(c[0]), z: num(c[1]), t: t.startsWith('r') ? 'R' : t === '' || t.startsWith('a') ? 'auto' : num(t) > 0 ? 'L' : 'q', v: t.startsWith('r') ? num(t.slice(1)) : num(t) || 0 }; }); }
+function perLista() { return filasDe('pPer').map(c => ({ s: abs(c[0]), pI: num(c[1]), pD: num(c[2]), wI: num(c[3]), wD: num(c[4]) })); }
+const pisTxt = L => L.map(p => [p.n, n4(p.E), n4(p.N), n4(p.R || 0), n4(p.L1 || 0), n4(p.L2 || 0)].join('\t')).join('\n');
+const pivTxt = L => L.slice().sort((a, b) => a.s - b.s).map(p => [kTxt(p.s), n4(p.z), p.t === 'R' ? 'R' + n4(p.v) : p.t === 'auto' ? 'auto' : p.t === 'L' ? n4(p.v) : 0].join('\t')).join('\n');
+const perTxt = L => L.slice().sort((a, b) => a.s - b.s).map(p => [kTxt(p.s), n4(p.pI), n4(p.pD), n4(p.wI), n4(p.wD)].join('\t')).join('\n');
+const pct = v => (v > 0 ? '+' : '') + fx(v, 2) + ' %';
+function edPintar() {
+  // PIs
+  const pis = pisLista();
+  $('lsPis').innerHTML = pis.length ? pis.map((p, i) => { const ext = i === 0 || i === pis.length - 1; const tag = ext ? (i === 0 ? 'Inicio' : 'Final') : !p.R ? 'Vértice sin curva' : p.L1 || p.L2 ? `Curva R ${fx(p.R, 1)} + espirales` : `Curva R ${fx(p.R, 1)}`;
+    return `<button type="button" class="edcard" data-ed="pis" data-i="${i}"><span class="n">${i + 1}</span><span><b>${esc(p.n)}</b><small>E ${fx(p.E)} · N ${fx(p.N)}</small></span><span class="tag">${tag}</span></button>`; }).join('') : '<p class="note">Todavía no hay PIs. Agrega el primero.</p>';
+  // rasante
+  const pv = pivLista().sort((a, b) => a.s - b.s), modo = $('pRasModo').value;
+  $('lsPiv').innerHTML = pv.length ? pv.map((p, i) => { const ext = i === 0 || i === pv.length - 1, g = i < pv.length - 1 ? (pv[i + 1].z - p.z) / (pv[i + 1].s - p.s) * 100 : null;
+    const tag = ext ? (i === 0 ? 'Inicio' : 'Final') : modo === 'auto' ? 'Curva automática' : modo === 'quiebre' ? 'Quiebre' : p.t === 'auto' ? 'Curva automática' : p.t === 'R' ? `Curva R ${fx(p.v, 0)}` : p.t === 'L' ? `Curva L ${fx(p.v, 1)} m` : 'Quiebre';
+    return `<button type="button" class="edcard" data-ed="piv" data-i="${i}"><span class="n">${i + 1}</span><span><b>${esc(fK(p.s, 3))}</b><small>Cota ${fx(p.z)}${g !== null && Number.isFinite(g) ? ' · luego ' + pct(g) : ''}</small></span><span class="tag">${tag}</span></button>`; }).join('') : '<p class="note">Todavía no hay puntos. Agrega el inicio y el final con su cota.</p>';
+  // sección
+  const pe = perLista().sort((a, b) => a.s - b.s);
+  $('lsPer').innerHTML = pe.length ? pe.map((p, i) => { const tag = p.pI < 0 && p.pD < 0 ? 'Bombeo' : p.pI * p.pD < 0 ? 'Peralte' : 'Otra';
+    return `<button type="button" class="edcard" data-ed="per" data-i="${i}"><span class="n">${i + 1}</span><span><b>${esc(fK(p.s, 3))}</b><small>Izq ${pct(p.pI)} · ${fx(p.wI, 2)} m &nbsp;|&nbsp; Der ${pct(p.pD)} · ${fx(p.wD, 2)} m</small></span><span class="tag">${tag}</span></button>`; }).join('') : '<p class="note">Agrega al menos una fila con el bombeo y los anchos.</p>';
+  edRasPrev(pv);
+}
+function edRasPrev(pv) {
+  const el = $('fRasPrev'); if (!el || !el.offsetParent) return;
+  SVG(el, (W, H) => {
+    if (pv.length < 2 || pv.some(p => !Number.isFinite(p.s) || !Number.isFinite(p.z))) return `<text x="14" y="30" fill="${css('--mut')}">Agrega al menos dos puntos para ver el perfil</text>`;
+    const modo = $('pRasModo').value, piv = pv.map(p => ({ s: p.s, z: p.z, ...(modo === 'auto' ? { L: 'auto' } : modo === 'quiebre' ? { L: 0 } : p.t === 'R' ? { L: 0, R: p.v } : { L: p.t === 'auto' ? 'auto' : p.t === 'L' ? p.v : 0 }) }));
+    let R; try { R = Motor.rasante(piv); } catch (e) { return ''; }
+    const s0 = pv[0].s, s1 = pv[pv.length - 1].s, zs = pv.map(p => p.z), z0 = Math.min(...zs), z1 = Math.max(...zs), pad = Math.max(0.5, (z1 - z0) * 0.15);
+    const X = s => 36 + (s - s0) / (s1 - s0 || 1) * (W - 56), Y = z => H - 26 - (z - (z0 - pad)) / ((z1 + pad) - (z0 - pad)) * (H - 46);
+    let d = ''; for (let k = 0; k <= 200; k++) { const s = s0 + (s1 - s0) * k / 200; d += (k ? 'L' : 'M') + X(s).toFixed(1) + ',' + Y(R.z(s).z).toFixed(1); }
+    let o = `<polyline points="${pv.map(p => X(p.s).toFixed(1) + ',' + Y(p.z).toFixed(1)).join(' ')}" fill="none" stroke="${css('--mut')}" stroke-dasharray="4 4"/><path d="${d}" fill="none" stroke="${css('--mag')}" stroke-width="3"/>`;
+    pv.forEach((p, i) => { o += `<circle cx="${X(p.s)}" cy="${Y(p.z)}" r="5" fill="${css('--ink')}"/><text x="${X(p.s)}" y="${Y(p.z) - 9}" text-anchor="middle" font-size="12" font-weight="700" fill="${css('--ink')}">${i + 1}</text>`; });
+    R.pivs.forEach(p => { if (p.L) o += `<text x="${X(p.s)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${css('--mut')}">L ${fx(p.L, 1)}</text>`; });
+    return o + `<text x="6" y="14" font-size="11" fill="${css('--mut')}">Vista del perfil (exagerada en altura)</text>`;
+  });
+}
+// formulario
+const campo = (id, lab, val, extra = '') => `<label for="${id}">${lab}</label><input id="${id}" inputmode="decimal" autocomplete="off" value="${esc(val == null ? '' : String(val))}" ${extra}>`;
+const opciones = (id, ops, sel) => `<div class="edopc" id="${id}">${ops.map(([v, t]) => `<button type="button" data-v="${v}" class="${v === sel ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+function edAbrir(tipo, i) {
+  ED.tipo = tipo; ED.i = i; const nuevo = i < 0; let h = '', tit = '';
+  if (tipo === 'pis') {
+    const L = pisLista(), p = nuevo ? { n: 'PI' + L.length, E: '', N: '', R: 0, L1: 0, L2: 0 } : L[i], t = !p.R ? 'v' : p.L1 || p.L2 ? 'e' : 'c'; ED.tmp = { t };
+    tit = nuevo ? 'Nuevo PI' : 'PI ' + (i + 1);
+    h = campo('edN', 'Nombre', p.n, 'inputmode="text"') + `<div class="row">${'<div>' + campo('edE', 'Este', p.E === '' ? '' : n4(p.E)) + '</div><div>' + campo('edNo', 'Norte', p.N === '' ? '' : n4(p.N)) + '</div>'}</div>`
+      + `<div class="lbl" style="margin-top:12px">¿Qué hay en este PI?</div>` + opciones('edT', [['v', 'Vértice sin curva'], ['c', 'Curva circular'], ['e', 'Curva con espirales']], t)
+      + `<div id="edCur">${campo('edR', 'Radio (m)', p.R ? n4(p.R) : '')}<div class="row" id="edEsp"><div>${campo('edL1', 'Espiral de entrada (m)', p.L1 ? n4(p.L1) : '')}</div><div>${campo('edL2', 'Espiral de salida (m)', p.L2 ? n4(p.L2) : '')}</div></div></div>`
+      + `<p class="note">El primer y el último PI son el inicio y el final del eje: no llevan curva.</p>`;
+  } else if (tipo === 'piv') {
+    const L = pivLista().sort((a, b) => a.s - b.s), p = nuevo ? { s: NaN, z: NaN, t: 'auto', v: 0 } : L[i], modo = $('pRasModo').value; ED.tmp = { t: p.t };
+    tit = nuevo ? 'Nuevo punto de la rasante' : 'Punto ' + (i + 1) + ' de la rasante';
+    h = `<div class="row"><div>${campo('edS', 'Abscisa', Number.isFinite(p.s) ? kTxt(p.s) : '', 'inputmode="text" placeholder="0+100"')}</div><div>${campo('edZ', 'Cota', Number.isFinite(p.z) ? n4(p.z) : '')}</div></div>`;
+    if (modo === 'punto') h += `<div class="lbl" style="margin-top:12px">En este punto</div>` + opciones('edT', [['q', 'Quiebre, sin curva'], ['auto', 'Curva automática'], ['L', 'Curva con longitud'], ['R', 'Curva con radio']], p.t) + `<div id="edValB">${campo('edV', p.t === 'R' ? 'Radio de la curva vertical (m)' : 'Longitud de la curva (m)', p.v ? n4(p.v) : '')}</div><p class="note">En el inicio y el final no se hace curva.</p>`;
+    else h += `<p class="note">${modo === 'auto' ? 'La transición se calcula sola (curva automática).' : 'En este punto la pendiente cambia de una vez (quiebre).'} Para escoger en cada punto, cambia arriba "Entre una pendiente y otra".</p>`;
+  } else {
+    const L = perLista().sort((a, b) => a.s - b.s), ant = L[L.length - 1], p = nuevo ? { s: NaN, pI: ant ? ant.pI : -2, pD: ant ? ant.pD : -2, wI: ant ? ant.wI : 3.5, wD: ant ? ant.wD : 3.5 } : L[i]; ED.tmp = {};
+    tit = nuevo ? 'Nueva abscisa de la sección' : 'Sección en ' + fK(p.s, 3);
+    h = campo('edS', 'Abscisa', Number.isFinite(p.s) ? kTxt(p.s) : '', 'inputmode="text" placeholder="0+100"')
+      + `<div class="lbl" style="margin-top:12px">Atajos</div><div class="edopc" id="edAt"><button type="button" data-a="b">Bombeo −2 % / −2 %</button><button type="button" data-a="i">Baja a la izquierda</button><button type="button" data-a="d">Baja a la derecha</button><button type="button" data-a="0">Plano 0 %</button></div>`
+      + `<div class="row" style="margin-top:6px"><div><div class="lbl">Lado izquierdo</div>${campo('edPI', 'Peralte (%)', n4(p.pI))}${campo('edWI', 'Ancho (m)', n4(p.wI))}</div><div><div class="lbl">Lado derecho</div>${campo('edPD', 'Peralte (%)', n4(p.pD))}${campo('edWD', 'Ancho (m)', n4(p.wD))}</div></div>`
+      + `<p class="note">Negativo = baja hacia afuera del eje. Positivo = sube hacia afuera.</p>`;
+  }
+  $('edTit').textContent = tit; $('edCampos').innerHTML = h; $('edDel').classList.toggle('hide', nuevo); $('edSheet').classList.remove('hide');
+  edVis();
+}
+function edVis() { // muestra solo los campos que aplican según la opción escogida
+  const t = ED.tmp.t;
+  if (ED.tipo === 'pis') { $('edCur').classList.toggle('hide', t === 'v'); $('edEsp').classList.toggle('hide', t !== 'e'); }
+  if (ED.tipo === 'piv' && $('edValB')) { $('edValB').classList.toggle('hide', !(t === 'L' || t === 'R')); const lb = $('edValB').querySelector('label'); if (lb) lb.textContent = t === 'R' ? 'Radio de la curva vertical (m)' : 'Longitud de la curva (m)'; }
+}
+$('edCampos').addEventListener('click', ev => {
+  const b = ev.target.closest('#edT [data-v]'); if (b) { ED.tmp.t = b.dataset.v; b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); edVis(); return; }
+  const a = ev.target.closest('#edAt [data-a]'); if (a) { const v = { b: [-2, -2], i: [-2, 2], d: [2, -2], 0: [0, 0] }[a.dataset.a]; $('edPI').value = n4(v[0]); $('edPD').value = n4(v[1]); }
+});
+function edErr(t) { let d = $('edErr'); if (!d) { d = document.createElement('div'); d.id = 'edErr'; $('edCampos').appendChild(d); } d.innerHTML = `<div class="msg err">${esc(t)}</div>`; }
+function edGuardarTodo() { edPintar(); try { aplicar(leerForm(), 'Guardado.'); } catch (err) { $('pMsg').innerHTML = `<div class="msg err">${esc(err.message)}</div>`; } edPintar(); }
+$('edOk').addEventListener('click', () => {
+  const t = ED.tipo, i = ED.i;
+  if (t === 'pis') {
+    const L = pisLista(), E = num($('edE').value), N = num($('edNo').value); if (![E, N].every(Number.isFinite)) return edErr('Escribe el Este y el Norte.');
+    const R = ED.tmp.t === 'v' ? 0 : Math.abs(num($('edR').value)); if (ED.tmp.t !== 'v' && !(R > 0)) return edErr('Escribe el radio de la curva.');
+    const p = { n: ($('edN').value.trim() || 'PI' + (i < 0 ? L.length : i)).replace(/\s+/g, '_'), E, N, R, L1: ED.tmp.t === 'e' ? Math.abs(num($('edL1').value)) || 0 : 0, L2: ED.tmp.t === 'e' ? Math.abs(num($('edL2').value)) || 0 : 0 };
+    if (i < 0) L.push(p); else L[i] = p; $('pPis').value = pisTxt(L); if ($('pTipo').value !== 'pis') { $('pTipo').value = 'pis'; $('boxPis').classList.remove('hide'); $('boxCart').classList.add('hide'); }
+  } else if (t === 'piv') {
+    const L = pivLista().sort((a, b) => a.s - b.s), s = abs($('edS').value), z = num($('edZ').value); if (![s, z].every(Number.isFinite)) return edErr('Escribe la abscisa (ej. 0+100) y la cota.');
+    const tt = $('pRasModo').value === 'punto' ? ED.tmp.t : 'auto', v = Math.abs(num(($('edV') || {}).value)) || 0; if ((tt === 'L' || tt === 'R') && !(v > 0)) return edErr(tt === 'R' ? 'Escribe el radio.' : 'Escribe la longitud de la curva.');
+    const p = { s, z, t: tt, v }; if (i < 0) L.push(p); else L[i] = p; $('pPiv').value = pivTxt(L);
+  } else {
+    const L = perLista().sort((a, b) => a.s - b.s), s = abs($('edS').value), v = ['edPI', 'edPD', 'edWI', 'edWD'].map(id => num($(id).value)); if (!Number.isFinite(s) || !v.every(Number.isFinite)) return edErr('Revisa la abscisa, los peraltes y los anchos.');
+    const p = { s, pI: v[0], pD: v[1], wI: Math.abs(v[2]), wD: Math.abs(v[3]) }; if (i < 0) L.push(p); else L[i] = p; $('pPer').value = perTxt(L);
+  }
+  $('edSheet').classList.add('hide'); edGuardarTodo();
+});
+$('edCan').addEventListener('click', () => $('edSheet').classList.add('hide'));
+$('edDel').addEventListener('click', () => {
+  const t = ED.tipo, i = ED.i; if (!confirm('¿Borrar esta fila?')) return;
+  if (t === 'pis') { const L = pisLista(); L.splice(i, 1); $('pPis').value = pisTxt(L); }
+  else if (t === 'piv') { const L = pivLista().sort((a, b) => a.s - b.s); L.splice(i, 1); $('pPiv').value = pivTxt(L); }
+  else { const L = perLista().sort((a, b) => a.s - b.s); L.splice(i, 1); $('pPer').value = perTxt(L); }
+  $('edSheet').classList.add('hide'); edGuardarTodo();
+});
+$('sp-eje').addEventListener('click', ev => { const c = ev.target.closest('[data-ed]'); if (c) { edAbrir(c.dataset.ed, +c.dataset.i); return; } const a = ev.target.closest('[data-add]'); if (a) edAbrir(a.dataset.add, -1); });
+$('edTabs').addEventListener('click', ev => { const b = ev.target.closest('[data-et]'); if (!b) return; ED.tab = b.dataset.et; document.querySelectorAll('#edTabs button').forEach(x => x.classList.toggle('on', x === b)); ['pla', 'per', 'sec'].forEach(k => $('et-' + k).classList.toggle('hide', k !== ED.tab)); edPintar(); });
+$('pRasModo').addEventListener('change', edPintar);
+['pPis', 'pPiv', 'pPer'].forEach(id => $(id).addEventListener('change', edPintar));
 /* ---------- PLANOS DXF ---------- */
 // colores AutoCAD (ACI) más usados; el resto se aproxima
 const ACI = { 1: '#ff0000', 2: '#ffff00', 3: '#00ff00', 4: '#00ffff', 5: '#0000ff', 6: '#ff00ff', 7: '#ffffff', 8: '#808080', 9: '#c0c0c0', 250: '#333333', 251: '#505050', 252: '#696969', 253: '#828282', 254: '#bebebe', 255: '#ffffff' };
@@ -3282,6 +3438,7 @@ const NAVP = []; let navBloq = false, navSalir = 0;
 function toast(t) { let d = $('toastBox'); if (!d) { d = document.createElement('div'); d.id = 'toastBox'; d.className = 'toast'; document.body.appendChild(d); } d.textContent = t; d.classList.remove('hide'); clearTimeout(d._t); d._t = setTimeout(() => d.classList.add('hide'), 2200); }
 function navGuardia() { if (!history.state || history.state.catop !== 'app') history.pushState({ catop: 'app' }, ''); }
 addEventListener('popstate', () => {
+  if (!$('edSheet').classList.contains('hide')) { $('edSheet').classList.add('hide'); navGuardia(); return; }
   if (!$('calc').classList.contains('hide')) { calcCerrar(); navGuardia(); return; }
   if (!$('zoom').classList.contains('hide')) { cerrarZoom(); navGuardia(); return; }
   if (!$('t-proyecto').classList.contains('hide')) { if ($('pMenu').classList.contains('hide')) irSub('menu'); else cerrarVentana(); navGuardia(); return; }
