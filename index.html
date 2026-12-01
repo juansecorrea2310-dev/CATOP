@@ -2289,7 +2289,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.22 · 1-dic-2026';
+const VERSION_APP = '2.23 · 1-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -3374,6 +3374,46 @@ function aciCol(i) { i = Math.abs(i); if (ACI[i]) return ACI[i]; if (i >= 10 && 
 // lee un DXF de texto: capas, bloques y entidades -> geometría en coordenadas del plano
 // paso angular (grados) para que la cuerda se separe del arco máximo 2 mm, sin bajar de 0,05° ni pasar de 6°
 const pasoArco = r => { r = Math.abs(r); if (!(r > 0)) return 6; return Math.max(0.05, Math.min(6, 2 * Math.acos(Math.max(-1, 1 - 0.002 / r)) * 180 / Math.PI)); };
+
+// SPLINE de AutoCAD/Civil: NURBS con grado, nudos, pesos y puntos de control. Se evalúa la curva real (no el polígono de control).
+function splinePts(e) {
+  const fit = [], ctl = [], kn = [], w = []; let deg = 3, cur = null, tipo = 0;
+  for (const [c, v] of e.g) {
+    if (c === 71) deg = parseInt(v, 10) || 3; else if (c === 40) kn.push(+v); else if (c === 41) w.push(+v);
+    else if (c === 10) { cur = [+v, 0, 0]; tipo = 1; ctl.push(cur); } else if (c === 11) { cur = [+v, 0, 0]; tipo = 2; fit.push(cur); }
+    else if ((c === 20 || c === 21) && cur) cur[1] = +v; else if ((c === 30 || c === 31) && cur) cur[2] = +v;
+  }
+  const n = ctl.length;
+  if (n >= 2 && kn.length === n + deg + 1) {
+    const W = w.length === n ? w : ctl.map(() => 1), t0 = kn[deg], t1 = kn[n];
+    let L = 0; for (let i = 1; i < n; i++) L += Math.hypot(ctl[i][0] - ctl[i - 1][0], ctl[i][1] - ctl[i - 1][1]);
+    const m = Math.max(8 * (n - deg), Math.min(4000, Math.ceil(L / 0.25)));
+    const out = [];
+    for (let s = 0; s <= m; s++) {
+      let t = t0 + (t1 - t0) * s / m; if (s === m) t = t1 - 1e-12 * Math.max(1, Math.abs(t1));
+      let k = deg; while (k < n - 1 && t >= kn[k + 1]) k++;
+      const d = []; for (let j = 0; j <= deg; j++) { const i = k - deg + j, ww = W[i]; d.push([ctl[i][0] * ww, ctl[i][1] * ww, ctl[i][2] * ww, ww]); }
+      for (let r = 1; r <= deg; r++) for (let j = deg; j >= r; j--) { const i = k - deg + j, den = kn[i + deg - r + 1] - kn[i], al = den ? (t - kn[i]) / den : 0; for (let q = 0; q < 4; q++) d[j][q] = (1 - al) * d[j - 1][q] + al * d[j][q]; }
+      const h = d[deg][3] || 1; out.push([d[deg][0] / h, d[deg][1] / h, d[deg][2] / h]);
+    }
+    return out;
+  }
+  if (fit.length > 1) { // solo puntos de ajuste: spline cúbica que pasa por ellos, parametrizada por la longitud de cuerda (como AutoCAD)
+    const P = fit, N = P.length, u = [0]; for (let i = 1; i < N; i++) u.push(u[i - 1] + (Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) || 1e-9));
+    if (N === 2) return P;
+    const sp = q => { const y = P.map(p => p[q]), h = [], al = [0], l = [1], mu = [0], z = [0], c = new Array(N).fill(0), b = [], d = [];
+      for (let i = 0; i < N - 1; i++) h.push(u[i + 1] - u[i]);
+      for (let i = 1; i < N - 1; i++) al.push(3 / h[i] * (y[i + 1] - y[i]) - 3 / h[i - 1] * (y[i] - y[i - 1]));
+      for (let i = 1; i < N - 1; i++) { l.push(2 * (u[i + 1] - u[i - 1]) - h[i - 1] * mu[i - 1]); mu.push(h[i] / l[i]); z.push((al[i] - h[i - 1] * z[i - 1]) / l[i]); }
+      for (let j = N - 2; j >= 0; j--) { c[j] = (j < N - 2 || true) ? z[j] - mu[j] * c[j + 1] : 0; b[j] = (y[j + 1] - y[j]) / h[j] - h[j] * (c[j + 1] + 2 * c[j]) / 3; d[j] = (c[j + 1] - c[j]) / (3 * h[j]); }
+      c[0] = 0; for (let j = N - 2; j >= 0; j--) { if (j === 0) { b[0] = (y[1] - y[0]) / h[0] - h[0] * (c[1] + 2 * c[0]) / 3; d[0] = (c[1] - c[0]) / (3 * h[0]); } }
+      return (i, t) => y[i] + b[i] * t + c[i] * t * t + d[i] * t * t * t; };
+    const fx = sp(0), fy = sp(1), fz = sp(2), out = [];
+    for (let i = 0; i < N - 1; i++) { const h = u[i + 1] - u[i], seg = Math.max(4, Math.min(200, Math.ceil(h / 0.25))); for (let s = 0; s < seg; s++) { const t = h * s / seg; out.push([fx(i, t), fy(i, t), fz(i, t)]); } }
+    out.push(P[N - 1].slice()); return out;
+  }
+  return ctl;
+}
 function leerDXF2(txt) {
   const L = txt.split(/\r?\n/); const pr = []; for (let i = 0; i + 1 < L.length; i += 2) pr.push([parseInt(L[i], 10), L[i + 1]]);
   const capas = {}, bloques = {}; let i = 0, sec = '';
@@ -3391,7 +3431,7 @@ function leerDXF2(txt) {
     if (sec === 'BLOCKS') { if (e.t === 'BLOCK') { blk = { n: val(e, 2, '').trim(), bx: num(e, 10), by: num(e, 20), ents: [] }; bloques[blk.n] = blk; continue; } if (e.t === 'ENDBLK') { blk = null; continue; } }
     const dest = sec === 'BLOCKS' && blk ? blk.ents : sec === 'ENTITIES' ? ents : null; if (!dest) continue;
     if (e.t === 'POLYLINE') { polyAbierta = { t: 'PL', g: e.g, v: [], cerr: (parseInt(val(e, 70, '0'), 10) & 1) === 1 }; dest.push(polyAbierta); continue; }
-    if (e.t === 'VERTEX' && polyAbierta) { polyAbierta.v.push([num(e, 10), num(e, 20), num(e, 30), num(e, 42)]); continue; }
+    if (e.t === 'VERTEX' && polyAbierta) { if (parseInt(val(e, 70, '0'), 10) & 16) continue; /* vértice de marco de spline: no es parte de la línea */ polyAbierta.v.push([num(e, 10), num(e, 20), num(e, 30), num(e, 42)]); continue; }
     if (e.t === 'SEQEND') { polyAbierta = null; continue; }
     dest.push(e);
   }
@@ -3413,7 +3453,7 @@ function leerDXF2(txt) {
         case 'ARC': add(arco(num(e, 10), num(e, 20), num(e, 40), num(e, 50), num(e, 51), [])); break;
         case 'CIRCLE': add(arco(num(e, 10), num(e, 20), num(e, 40), 0, 360, []), true); geo.pts.push({ ly, col, p: T(m, [num(e, 10), num(e, 20), num(e, 30)]), cen: 1 }); break;
         case 'ELLIPSE': { const cx = num(e, 10), cy = num(e, 20), ax = num(e, 11), ay = num(e, 21), rt = num(e, 40, 1), t0 = num(e, 41), t1 = num(e, 42, 2 * Math.PI), out = []; let t1b = t1 < t0 ? t1 + 2 * Math.PI : t1; const n = 360; for (let k = 0; k <= n; k++) { const t = t0 + (t1b - t0) * k / n, u = Math.cos(t), w = Math.sin(t) * rt; out.push([cx + ax * u - ay * w, cy + ay * u + ax * w, 0]); } add(out); break; }
-        case 'SPLINE': { const fit = [], ctl = []; let cur = null; for (const [c, v] of e.g) { if (c === 11) { cur = [+v, 0, 0]; fit.push(cur); } else if (c === 21 && cur && fit.includes(cur)) cur[1] = +v; if (c === 10) { cur = [+v, 0, 0]; ctl.push(cur); } else if (c === 20 && cur && ctl.includes(cur)) cur[1] = +v; } add(fit.length > 1 ? fit : ctl); break; }
+        case 'SPLINE': { add(splinePts(e)); break; }
         case 'POINT': geo.pts.push({ ly, col, p: T(m, [num(e, 10), num(e, 20), num(e, 30)]) }); break;
         case 'SOLID': case '3DFACE': { const q = [[num(e, 10), num(e, 20), num(e, 30)], [num(e, 11), num(e, 21), num(e, 31)], [num(e, 13), num(e, 23), num(e, 33)], [num(e, 12), num(e, 22), num(e, 32)]]; q.push(q[0]); add(q, true); break; }
         case 'TEXT': case 'MTEXT': case 'ATTRIB': { let t = e.t === 'MTEXT' ? e.g.filter(q => q[0] === 3 || q[0] === 1).map(q => q[1]).join('') : val(e, 1, ''); t = t.replace(/\\P/g, ' ').replace(/\\[A-Za-z][^;\\]*;/g, '').replace(/[{}]/g, '').replace(/%%[cC]/g, 'Ø').replace(/%%[dD]/g, '°').replace(/%%[pP]/g, '±').replace(/\\~/g, ' ').trim(); if (!t) break;
