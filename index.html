@@ -2289,7 +2289,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.21 · 1-dic-2026';
+const VERSION_APP = '2.22 · 1-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -3188,9 +3188,10 @@ function mapDxfPreparar() {
   const aM = (E, N) => { const g = ctmAGeo(E, N); return [mx(g.lon), my(g.lat)]; };
   const ex = pl.ext || [0, 0, 1, 1], c0 = aM((ex[0] + ex[2]) / 2, (ex[1] + ex[3]) / 2), ox = c0[0], oy = c0[1];
   if (!Number.isFinite(ox) || !Number.isFinite(oy)) { $('mapDxfNota').innerHTML = '<div class="msg err">Las coordenadas de este plano no caen en el sistema escogido. Revisa el sistema de coordenadas.</div>'; return; }
-  const grupos = {}; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  pl.geo.lin.forEach(l => { if (!on(l.ly)) return; const k = l.col; const g = grupos[k] || (grupos[k] = { col: l.col, path: new Path2D() });
-    l.pts.forEach((p, j) => { const q = aM(p[0], p[1]); if (!Number.isFinite(q[0])) return; const x = q[0] - ox, y = -(q[1] - oy); j ? g.path.lineTo(x, y) : g.path.moveTo(x, y); if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }); });
+  const grupos = {}, CEL = 250; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  pl.geo.lin.forEach(l => { if (!on(l.ly) || !l.pts.length) return; const q0 = aM(l.pts[0][0], l.pts[0][1]); if (!Number.isFinite(q0[0])) return; const cx = Math.floor(q0[0] / CEL), cy = Math.floor(q0[1] / CEL), k = l.col + '|' + cx + ',' + cy;
+    const g = grupos[k] || (grupos[k] = { col: l.col, ox: (cx + 0.5) * CEL, oy: (cy + 0.5) * CEL, path: new Path2D() });
+    l.pts.forEach((p, j) => { const q = aM(p[0], p[1]); if (!Number.isFinite(q[0])) return; const x = q[0] - g.ox, y = -(q[1] - g.oy); j ? g.path.lineTo(x, y) : g.path.moveTo(x, y); if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }); });
   const txt = pl.geo.txt.filter(t => on(t.ly)).slice(0, 4000).map(t => { const q = aM(t.p[0], t.p[1]); return { x: q[0], y: q[1], t: t.t, h: t.h, rot: t.rot, col: t.col }; }).filter(t => Number.isFinite(t.x));
   MP.dxf = { id, ox, oy, grupos: Object.values(grupos), txt, ext: Number.isFinite(x0) ? [x0, y0, x1, y1] : null, nombre: pl.nombre };
   $('mapDxfNota').textContent = 'Sale con las capas que dejaste prendidas en Planos DXF. Si no cae en su sitio, revisa abajo el sistema de coordenadas del plano.';
@@ -3199,8 +3200,8 @@ function mapDxfPreparar() {
 function mapDxfDibujar(g, W, H, X, Y, dpr) {
   const D = MP.dxf; if (!D) return; const fijo = $('mapDxfCol').value, sat = $('mapFondo').value === 'sat';
   const col = c => { if (fijo !== 'orig') return fijo; const k = aciCol(c); return !sat && (k === '#ffffff' || k === '#ffff00') ? (k === '#ffff00' ? '#b8a000' : '#000000') : k; };
-  g.save(); g.setTransform(dpr / MP.res, 0, 0, dpr / MP.res, dpr * X(D.ox), dpr * Y(D.oy)); g.lineWidth = 1.6 * MP.res; g.lineJoin = 'round';
-  D.grupos.forEach(gr => { g.strokeStyle = col(gr.col); g.stroke(gr.path); }); g.restore();
+  g.save(); g.lineWidth = 1.6 * MP.res; g.lineJoin = 'round';
+  D.grupos.forEach(gr => { g.setTransform(dpr / MP.res, 0, 0, dpr / MP.res, dpr * X(gr.ox), dpr * Y(gr.oy)); g.strokeStyle = col(gr.col); g.stroke(gr.path); }); g.restore();
   if ($('mapDxfTxt').value === 'no') return;
   let n = 0; for (const t of D.txt) { const hp = t.h / MP.res; if (hp < 6) continue; const a = X(t.x), b = Y(t.y); if (a < -300 || a > W + 300 || b < -80 || b > H + 80) continue; if (++n > 600) break;
     g.save(); g.translate(a, b); g.rotate(-(t.rot || 0) * Math.PI / 180); g.font = `${Math.min(hp, 160)}px sans-serif`; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.55)'; g.strokeText(t.t, 0, 0); g.fillStyle = col(t.col); g.fillText(t.t, 0, 0); g.restore(); }
@@ -3371,6 +3372,8 @@ $('pRasModo').addEventListener('change', edPintar);
 const ACI = { 1: '#ff0000', 2: '#ffff00', 3: '#00ff00', 4: '#00ffff', 5: '#0000ff', 6: '#ff00ff', 7: '#ffffff', 8: '#808080', 9: '#c0c0c0', 250: '#333333', 251: '#505050', 252: '#696969', 253: '#828282', 254: '#bebebe', 255: '#ffffff' };
 function aciCol(i) { i = Math.abs(i); if (ACI[i]) return ACI[i]; if (i >= 10 && i <= 249) { const h = Math.floor((i - 10) / 10) * 15, k = (i - 10) % 10, l = [50, 50, 40, 40, 30, 30, 20, 20, 15, 15][k] + (k % 2 ? 0 : 0), sat = k % 2 ? 50 : 100; return `hsl(${h},${sat}%,${l + 10}%)`; } return '#ffffff'; }
 // lee un DXF de texto: capas, bloques y entidades -> geometría en coordenadas del plano
+// paso angular (grados) para que la cuerda se separe del arco máximo 2 mm, sin bajar de 0,05° ni pasar de 6°
+const pasoArco = r => { r = Math.abs(r); if (!(r > 0)) return 6; return Math.max(0.05, Math.min(6, 2 * Math.acos(Math.max(-1, 1 - 0.002 / r)) * 180 / Math.PI)); };
 function leerDXF2(txt) {
   const L = txt.split(/\r?\n/); const pr = []; for (let i = 0; i + 1 < L.length; i += 2) pr.push([parseInt(L[i], 10), L[i + 1]]);
   const capas = {}, bloques = {}; let i = 0, sec = '';
@@ -3394,8 +3397,8 @@ function leerDXF2(txt) {
   }
   // geometría: lista de {ly, col, pts:[[x,y,z]...], cerr} / textos / puntos
   const geo = { lin: [], txt: [], pts: [] };
-  const arco = (cx, cy, r, a0, a1, out) => { if (a1 < a0) a1 += 360; const n = Math.max(6, Math.min(180, Math.ceil((a1 - a0) / 6))); for (let k = 0; k <= n; k++) { const a = (a0 + (a1 - a0) * k / n) * Math.PI / 180; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a), 0]); } return out; };
-  const bulge = (p, q, b, out) => { const th = 4 * Math.atan(b), c = Math.hypot(q[0] - p[0], q[1] - p[1]); if (c < 1e-12) return; const r = c / (2 * Math.sin(Math.abs(th) / 2)), mxx = (p[0] + q[0]) / 2, myy = (p[1] + q[1]) / 2, ux = (q[0] - p[0]) / c, uy = (q[1] - p[1]) / c, h = r * Math.cos(th / 2) * Math.sign(b), cx = mxx - uy * h, cy = myy + ux * h; const a0 = Math.atan2(p[1] - cy, p[0] - cx), n = Math.max(4, Math.ceil(Math.abs(th) * 180 / Math.PI / 6)); for (let k = 1; k <= n; k++) { const a = a0 + th * k / n; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a), p[2] + (q[2] - p[2]) * k / n]); } };
+  const arco = (cx, cy, r, a0, a1, out) => { if (a1 < a0) a1 += 360; const n = Math.max(6, Math.min(3000, Math.ceil((a1 - a0) / pasoArco(r)))); for (let k = 0; k <= n; k++) { const a = (a0 + (a1 - a0) * k / n) * Math.PI / 180; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a), 0]); } return out; };
+  const bulge = (p, q, b, out) => { const th = 4 * Math.atan(b), c = Math.hypot(q[0] - p[0], q[1] - p[1]); if (c < 1e-12) return; const r = c / (2 * Math.sin(Math.abs(th) / 2)), mxx = (p[0] + q[0]) / 2, myy = (p[1] + q[1]) / 2, ux = (q[0] - p[0]) / c, uy = (q[1] - p[1]) / c, h = r * Math.cos(th / 2) * Math.sign(b), cx = mxx - uy * h, cy = myy + ux * h; const a0 = Math.atan2(p[1] - cy, p[0] - cx), n = Math.max(4, Math.min(3000, Math.ceil(Math.abs(th) * 180 / Math.PI / pasoArco(r)))); for (let k = 1; k <= n; k++) { const a = a0 + th * k / n; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a), p[2] + (q[2] - p[2]) * k / n]); } };
   const T = (m, p) => [m[0] * p[0] + m[1] * p[1] + m[4], m[2] * p[0] + m[3] * p[1] + m[5], (p[2] || 0) + m[6]];
   const capaDe = (e, ly0) => { let ly = (val(e, 8, '0') || '0').trim(); if (ly === '0' && ly0) ly = ly0; return ly; };
   const colDe = (e, ly, col0) => { const c = parseInt(val(e, 62, '256'), 10); if (c === 256 || Number.isNaN(c)) return capas[ly] ? capas[ly].col : 7; if (c === 0) return col0 || 7; return c; };
@@ -3409,7 +3412,7 @@ function leerDXF2(txt) {
         case 'PL': { const vs = e.v, out = []; for (let k = 0; k < vs.length; k++) { const p = vs[k], q = vs[(k + 1) % vs.length]; out.push([p[0], p[1], p[2]]); if (k === vs.length - 1 && !e.cerr) break; if (p[3]) bulge(p, q, p[3], out); } if (e.cerr && out.length) out.push(out[0].slice()); add(out, e.cerr); break; }
         case 'ARC': add(arco(num(e, 10), num(e, 20), num(e, 40), num(e, 50), num(e, 51), [])); break;
         case 'CIRCLE': add(arco(num(e, 10), num(e, 20), num(e, 40), 0, 360, []), true); geo.pts.push({ ly, col, p: T(m, [num(e, 10), num(e, 20), num(e, 30)]), cen: 1 }); break;
-        case 'ELLIPSE': { const cx = num(e, 10), cy = num(e, 20), ax = num(e, 11), ay = num(e, 21), rt = num(e, 40, 1), t0 = num(e, 41), t1 = num(e, 42, 2 * Math.PI), out = []; let t1b = t1 < t0 ? t1 + 2 * Math.PI : t1; const n = 72; for (let k = 0; k <= n; k++) { const t = t0 + (t1b - t0) * k / n, u = Math.cos(t), w = Math.sin(t) * rt; out.push([cx + ax * u - ay * w, cy + ay * u + ax * w, 0]); } add(out); break; }
+        case 'ELLIPSE': { const cx = num(e, 10), cy = num(e, 20), ax = num(e, 11), ay = num(e, 21), rt = num(e, 40, 1), t0 = num(e, 41), t1 = num(e, 42, 2 * Math.PI), out = []; let t1b = t1 < t0 ? t1 + 2 * Math.PI : t1; const n = 360; for (let k = 0; k <= n; k++) { const t = t0 + (t1b - t0) * k / n, u = Math.cos(t), w = Math.sin(t) * rt; out.push([cx + ax * u - ay * w, cy + ay * u + ax * w, 0]); } add(out); break; }
         case 'SPLINE': { const fit = [], ctl = []; let cur = null; for (const [c, v] of e.g) { if (c === 11) { cur = [+v, 0, 0]; fit.push(cur); } else if (c === 21 && cur && fit.includes(cur)) cur[1] = +v; if (c === 10) { cur = [+v, 0, 0]; ctl.push(cur); } else if (c === 20 && cur && ctl.includes(cur)) cur[1] = +v; } add(fit.length > 1 ? fit : ctl); break; }
         case 'POINT': geo.pts.push({ ly, col, p: T(m, [num(e, 10), num(e, 20), num(e, 30)]) }); break;
         case 'SOLID': case '3DFACE': { const q = [[num(e, 10), num(e, 20), num(e, 30)], [num(e, 11), num(e, 21), num(e, 31)], [num(e, 13), num(e, 23), num(e, 33)], [num(e, 12), num(e, 22), num(e, 32)]]; q.push(q[0]); add(q, true); break; }
@@ -3446,7 +3449,8 @@ function plPreparar(pl) { // extensión, índice de enganche y caminos por capa 
   pl.geo.lin.forEach(l => l.pts.forEach(ext)); pl.geo.pts.forEach(q => ext(q.p)); pl.geo.txt.forEach(t => ext(t.p));
   // descarta lo que esté absurdamente lejos (bloques en 0,0 de planos en coordenadas reales)
   pl.ext = Number.isFinite(x0) ? [x0, y0, x1, y1] : [0, 0, 1, 1]; pl.ox = (pl.ext[0] + pl.ext[2]) / 2; pl.oy = (pl.ext[1] + pl.ext[3]) / 2;
-  const grupos = {}; pl.geo.lin.forEach(l => { const k = l.ly + '|' + l.col; (grupos[k] = grupos[k] || { ly: l.ly, col: l.col, path: new Path2D(), n: 0 }); const g = grupos[k]; l.pts.forEach((p, j) => j ? g.path.lineTo(p[0] - pl.ox, -(p[1] - pl.oy)) : g.path.moveTo(p[0] - pl.ox, -(p[1] - pl.oy))); g.n++; });
+  const grupos = {}, CEL = 250; pl.geo.lin.forEach(l => { if (!l.pts.length) return; const cx = Math.floor(l.pts[0][0] / CEL), cy = Math.floor(l.pts[0][1] / CEL), k = l.ly + '|' + l.col + '|' + cx + ',' + cy; // origen propio por celda: el celular dibuja en float32 y con coordenadas grandes se quiebran las líneas
+    const g = grupos[k] || (grupos[k] = { ly: l.ly, col: l.col, ox: (cx + 0.5) * CEL, oy: (cy + 0.5) * CEL, path: new Path2D(), n: 0 }); l.pts.forEach((p, j) => j ? g.path.lineTo(p[0] - g.ox, -(p[1] - g.oy)) : g.path.moveTo(p[0] - g.ox, -(p[1] - g.oy))); g.n++; });
   pl.grupos = Object.values(grupos);
   // puntos de enganche: extremos, medios de tramos rectos, centros y puntos
   const cel = Math.max((pl.ext[2] - pl.ext[0]), (pl.ext[3] - pl.ext[1])) / 200 || 1, idx = new Map(), meter = (x, y, z, tipo, ly) => { const k = Math.floor(x / cel) + ',' + Math.floor(y / cel); let a = idx.get(k); if (!a) { a = []; idx.set(k, a); } a.push([x, y, z, tipo, ly]); };
@@ -3470,8 +3474,8 @@ function plDibujarYa() {
   const X = x => W / 2 + (x - PL.cx) / PL.res, Y = y => H / 2 - (y - PL.cy) / PL.res, p = PL.act;
   const col = c => { const k = aciCol(c); return claro && (k === '#ffffff' || k === '#ffff00') ? (k === '#ffff00' ? '#b8a000' : '#000000') : k; };
   if (p) {
-    g.save(); g.setTransform(dpr / PL.res, 0, 0, dpr / PL.res, dpr * X(p.ox), dpr * Y(p.oy)); g.lineWidth = 1.2 * PL.res; g.lineJoin = 'round';
-    p.grupos.forEach(gr => { if (!p.capas[gr.ly] || !p.capas[gr.ly].on) return; g.strokeStyle = col(gr.col); g.stroke(gr.path); });
+    g.save(); g.lineWidth = 1.2 * PL.res; g.lineJoin = 'round';
+    p.grupos.forEach(gr => { if (!p.capas[gr.ly] || !p.capas[gr.ly].on) return; g.setTransform(dpr / PL.res, 0, 0, dpr / PL.res, dpr * X(gr.ox), dpr * Y(gr.oy)); g.strokeStyle = col(gr.col); g.stroke(gr.path); });
     g.restore();
     // puntos
     p.geo.pts.forEach(q => { if (q.cen || !p.capas[q.ly] || !p.capas[q.ly].on) return; const a = X(q.p[0]), b = Y(q.p[1]); if (a < -5 || a > W + 5 || b < -5 || b > H + 5) return; g.fillStyle = col(q.col); g.fillRect(a - 2, b - 2, 4, 4); });
