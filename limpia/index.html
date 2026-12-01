@@ -542,7 +542,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <div class="edopc"><button type="button" id="shArch">📎 Enviar como archivo</button><button type="button" id="shQR">▦ Mostrar código QR</button><button type="button" id="shCopiar">Copiar código corto</button></div>
    <div class="lbl" style="margin-top:14px">Recibir un proyecto</div>
    <div class="edopc"><button type="button" id="shAbrir">📂 Abrir archivo recibido</button><button type="button" id="shEsc">📷 Escanear código QR</button></div>
-   <input type="file" id="shFile" accept=".catop,.json,application/json,text/plain" class="hide">
+   <input type="file" id="shFile" class="hide">
    <label for="shTxt">O pega aquí el código que te enviaron</label><textarea id="shTxt" style="min-height:70px;white-space:pre-wrap" placeholder="RV2:…"></textarea>
    <div class="btns"><button class="btn" id="shCargar">Cargar el código pegado</button></div>
    <div class="edsheet hide" id="qrBox"><div class="edbox" style="text-align:center"><h2 id="qrTit" style="margin-top:0"></h2><div id="qrImg" style="background:#fff;padding:12px;border-radius:12px;display:inline-block;max-width:100%"></div><video id="qrVid" class="hide" playsinline muted style="width:100%;border-radius:12px;background:#000"></video><p class="note" id="qrNota"></p><div class="btns" style="justify-content:center"><button class="btn sec" id="qrCerrar">Cerrar</button></div></div></div>
@@ -1479,17 +1479,19 @@ $('shCopiar').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(txt); $('pMsg').innerHTML = `<div class="msg ok">Código copiado (${txt.length.toLocaleString('es-CO')} letras). Pégalo en WhatsApp o correo.</div>`; }
   catch (e) { $('shTxt').value = txt; $('shTxt').select(); $('pMsg').innerHTML = '<div class="msg err">El navegador no dejó copiar solo. Quedó seleccionado en el cuadro de arriba: cópialo tú.</div>'; }
 });
-const QR_MAX = 2300;
-let qrStream = null, qrLoop = 0;
-function qrCerrar() { $('qrBox').classList.add('hide'); cancelAnimationFrame(qrLoop); if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; } $('qrVid').classList.add('hide'); }
+const QR_PARTE = 800, QR_MAXP = 30;
+let qrStream = null, qrLoop = 0, qrTimer = 0;
+function qrCerrar() { $('qrBox').classList.add('hide'); cancelAnimationFrame(qrLoop); clearInterval(qrTimer); if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; } $('qrVid').classList.add('hide'); }
 $('qrCerrar').addEventListener('click', qrCerrar);
+function qrPintar(txt) { const q = qrcode(0, 'L'); q.addData(txt, 'Byte'); q.make(); $('qrImg').innerHTML = q.createSvgTag({ cellSize: 4, margin: 3, scalable: true }); const sv = $('qrImg').querySelector('svg'); if (sv) { sv.style.width = 'min(80vw,420px)'; sv.style.height = 'auto'; } }
 $('shQR').addEventListener('click', async () => {
-  const txt = await codigoCorto(def);
-  if (txt.length > QR_MAX || typeof qrcode !== 'function') { $('pMsg').innerHTML = `<div class="msg err">Este proyecto es muy grande para un código QR (${txt.length.toLocaleString('es-CO')} letras). Usa "Enviar como archivo".</div>`; return; }
-  const q = qrcode(0, 'L'); q.addData(txt, 'Byte'); q.make();
-  $('qrTit').textContent = def.nombre || 'Proyecto'; $('qrImg').classList.remove('hide'); $('qrImg').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
-  const sv = $('qrImg').querySelector('svg'); if (sv) { sv.style.width = 'min(80vw,420px)'; sv.style.height = 'auto'; }
-  $('qrNota').textContent = 'En el otro celular: Proyecto → Compartir → "Escanear código QR" y apunta a esta pantalla. Sube el brillo si no lo lee.';
+  if (typeof qrcode !== 'function') return;
+  const txt = await codigoCorto(def), n = Math.ceil(txt.length / QR_PARTE);
+  if (n > QR_MAXP) { $('pMsg').innerHTML = `<div class="msg err">Este proyecto es muy grande para código QR (${n} códigos). Usa "Enviar como archivo".</div>`; return; }
+  const id = Math.random().toString(36).slice(2, 6), partes = n === 1 ? [txt] : Array.from({ length: n }, (_, k) => `RVP:${id}:${k + 1}/${n}:` + txt.slice(k * QR_PARTE, (k + 1) * QR_PARTE));
+  $('qrTit').textContent = def.nombre || 'Proyecto'; $('qrImg').classList.remove('hide'); $('qrVid').classList.add('hide');
+  let k = 0; const paso = () => { qrPintar(partes[k]); $('qrNota').innerHTML = (n > 1 ? `<b>Código ${k + 1} de ${n}</b> · cambian solos, el otro celular los va juntando.<br>` : '') + 'En el otro celular: Mis proyectos → "Escanear código QR" y apunta a esta pantalla. Sube el brillo si no lo lee.'; k = (k + 1) % n; };
+  paso(); clearInterval(qrTimer); if (n > 1) qrTimer = setInterval(paso, 1300);
   $('qrBox').classList.remove('hide');
 });
 $('shEsc').addEventListener('click', async () => {
@@ -1499,7 +1501,17 @@ $('shEsc').addEventListener('click', async () => {
   catch (e) { $('pMsg').innerHTML = '<div class="msg err">No se pudo abrir la cámara. Revisa el permiso de cámara para esta página.</div>'; return; }
   const v = $('qrVid'); v.srcObject = qrStream; v.classList.remove('hide'); $('qrImg').classList.add('hide');
   $('qrTit').textContent = 'Escanear proyecto'; $('qrNota').textContent = 'Apunta la cámara al código QR del otro celular.'; $('qrBox').classList.remove('hide'); await v.play().catch(() => {});
-  const paso = async () => { if (!qrStream) return; try { const r = await det.detect(v); const t = r.map(x => x.rawValue).find(x => /^RV[12]:/.test(x)); if (t) { qrCerrar(); await cargarRecibido(t, 'qr'); return; } } catch (e) {} qrLoop = requestAnimationFrame(paso); };
+  const got = {}; let tot = 0, idAct = '';
+  const paso = async () => { if (!qrStream) return;
+    try { const r = await det.detect(v);
+      for (const x of r.map(y => y.rawValue)) {
+        if (/^RV[12]:/.test(x)) { qrCerrar(); await cargarRecibido(x, 'qr'); return; }
+        const m = /^RVP:(\w+):(\d+)\/(\d+):(.*)$/s.exec(x);
+        if (m) { if (m[1] !== idAct) { idAct = m[1]; for (const k in got) delete got[k]; } tot = +m[3]; got[m[2]] = m[4];
+          const c = Object.keys(got).length; $('qrNota').innerHTML = `<b>Leídos ${c} de ${tot}</b> · deja la cámara quieta apuntando, los códigos cambian solos.`;
+          if (c === tot) { const t = Array.from({ length: tot }, (_, k) => got[k + 1]).join(''); qrCerrar(); await cargarRecibido(t, 'qr'); return; } }
+      } } catch (e) {}
+    qrLoop = requestAnimationFrame(paso); };
   paso();
 });
 $('shAbrir').addEventListener('click', () => $('shFile').click());
@@ -2249,7 +2261,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.19 · 1-dic-2026';
+const VERSION_APP = '2.20 · 1-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
