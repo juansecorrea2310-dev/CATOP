@@ -171,7 +171,8 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  <button class="dcard" data-go="t:mapa"><span class="dic" style="background:#2e7d32"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Mapa</b><small>KML, KMZ, ortofotos y tu GPS</small></span></button>
  <button class="dcard" data-go="t:plano"><span class="dic" style="background:#37474f"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 4h18v16H3z M3 9h7v11 M14 4v6h7 M10 14h4" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Planos DXF</b><small>Ver planos de AutoCAD, medir y replantear</small></span></button>
  <button class="dcard" data-go="t:tunel"><span class="dic" style="background:#6d4c41"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 21V11a9 9 0 0 1 18 0v10M7 21v-9a5 5 0 0 1 10 0v9M3 21h18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Túneles</b><small>Secciones, viga base y excavación</small></span></button>
- <button class="dcard" data-go="v:menu"><span class="dic" style="background:#7a6a3a"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 4h10l6 6v10H4zM14 4v6h6M8 14h8M8 17h5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Proyecto</b><small>Datos, ensanches, empalmes y grupos</small></span></button>
+ <button class="dcard" data-go="t:herr"><span class="dic" style="background:#00897b"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 4h6zM21 12l-4-3v6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.5" fill="#fff"/></svg></span><span><b>Coordenadas</b><small>Convertir, distancia y azimut, punto por ángulo y distancia</small></span></button>
+ <button class="dcard" data-go="v:menu"><span class="dic" style="background:#7a6a3a"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 4h10l6 6v10H4zM14 4v6h6M8 14h8M8 17h5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Proyecto</b><small>Abrir, crear, compartir y traer de Excel</small></span></button>
  </div>
 </section>
 <section id="t-vias" class="hide">
@@ -180,11 +181,12 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  <button class="ditem" data-go="v:eje"><span><b>Eje, rasante y peraltes</b><small>Cuadro de PIs o cartera, PIV y peraltes por abscisa</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <button class="ditem" data-go="v:man"><span><b>Vía por coordenadas del eje</b><small>Pegar puntos del eje con Este, Norte y Cota</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <button class="ditem" data-go="v:tal"><span><b>Taludes</b><small>Taludes de corte y lleno por tramos</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
- <button class="ditem" data-go="v:lin"><span><b>Líneas base</b><small>Replantear respecto a una línea entre dos puntos</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+</div>
  <div class="dsec"><div class="lbl dlbl">En campo</div>
  <button class="ditem" data-go="t:medir"><span><b>¿Dónde estoy?</b><small>Abscisa, corte o lleno y chaflán de un punto medido</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <button class="ditem" data-go="t:replantear"><span><b>Replantear</b><small>Abscisa y desplazamiento, coordenadas o línea</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
- <button class="ditem" data-go="t:cartera"><span><b>Cartera</b><small>Eje, bordes y puntos para la estación</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+ <button class="ditem" data-go="t:cartera"><span><b>Cartera</b><small>Eje, bordes y puntos para la estación</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <button class="ditem" data-go="v:lin"><span><b>Líneas base</b><small>Replantear respecto a una línea entre dos puntos</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
  <div class="dsec"><div class="lbl dlbl">Ajustes de obra</div>
  <button class="ditem" data-go="v:ens"><span><b>Ensanches / anchos</b><small>Cambiar anchos entre dos abscisas</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <button class="ditem" data-go="v:emp"><span><b>Empalmes forzados</b><small>Llegar a algo ya construido</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
@@ -193,6 +195,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  <button class="btn sec dback" data-go="t:inicio">‹ Inicio</button><h2 style="margin:10px 0">Estructuras y puentes</h2>
  <div class="dsec"><div class="lbl dlbl">Superestructura</div>
  <button class="ditem" data-go="t:dovelas"><span><b>Dovelas y formaleta del carro</b><small>Sección, voladizo, abscisas, coordenadas y quiebres de formaleta</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <button class="ditem" data-go="v:dov"><span><b>Crear o editar dovelas</b><small>Nombre, abscisas, altura y puntos de cada sección</small></span></button>
  <p class="note hide" id="pNoDov" style="margin:0">El proyecto abierto no trae dovelas. Abre uno de puente (por ejemplo "Puente El Chivo – vía y apoyos").</p></div>
  <div class="dsec"><div class="lbl dlbl">Apoyos y elementos</div>
  <button class="ditem" data-go="rc"><span><b>Replantear un elemento</b><small>Dados, columnas, pilotes, zapatas: escoges el punto en su figura</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -409,6 +412,41 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
   </div>
  </div>
 </section>
+<section id="t-herr" class="hide">
+ <button class="btn sec dback" data-go="t:inicio">‹ Inicio</button><h2 style="margin:10px 0">Herramientas de coordenadas</h2>
+ <div class="edtabs" id="hTabs"><button type="button" data-ht="conv" class="on">Convertir</button><button type="button" data-ht="inv">Distancia</button><button type="button" data-ht="rad">Ángulo y distancia</button></div>
+ <div class="card" id="h-conv">
+  <h3 style="margin-top:0">Convertir coordenadas</h3>
+  <label for="hcDe">De</label><select id="hcDe"></select>
+  <div id="hcInG" class="hide"><div class="row"><div><label for="hcLat">Latitud (+ norte)</label><input id="hcLat" placeholder="6.234567 o 6 14 4.44"></div><div><label for="hcLon">Longitud (− oeste)</label><input id="hcLon" placeholder="-75.56789 o -75 34 4.4"></div></div></div>
+  <div id="hcInP"><div class="row"><div><label for="hcE">Este</label><input id="hcE" inputmode="decimal"></div><div><label for="hcN">Norte</label><input id="hcN" inputmode="decimal"></div></div></div>
+  <label for="hcA">A</label><select id="hcA"></select>
+  <div class="btns"><button class="btn" id="hcOk">Convertir</button><button class="btn sec" id="hcInv">⇅ Intercambiar</button><button class="btn sec" id="hcGps">📍 Mi ubicación</button></div>
+  <div id="hcRes"></div>
+  <p class="note">Ángulos en grados decimales o en grados minutos segundos separados por espacios (ej. 6 14 4,44). Los sistemas son los mismos del mapa (MAGNA-SIRGAS / WGS84).</p>
+ </div>
+ <div class="card hide" id="h-inv">
+  <h3 style="margin-top:0">Distancia y azimut entre dos puntos</h3>
+  <div class="lbl">Punto 1</div><div class="row3"><div><label for="hiE1">Este</label><input id="hiE1" inputmode="decimal"></div><div><label for="hiN1">Norte</label><input id="hiN1" inputmode="decimal"></div><div><label for="hiZ1">Cota (opcional)</label><input id="hiZ1" inputmode="decimal"></div></div>
+  <div class="lbl" style="margin-top:8px">Punto 2</div><div class="row3"><div><label for="hiE2">Este</label><input id="hiE2" inputmode="decimal"></div><div><label for="hiN2">Norte</label><input id="hiN2" inputmode="decimal"></div><div><label for="hiZ2">Cota (opcional)</label><input id="hiZ2" inputmode="decimal"></div></div>
+  <div class="btns"><button class="btn" id="hiOk">Calcular</button><button class="btn sec" id="hiInv">⇅ Intercambiar puntos</button></div>
+  <div id="hiRes"></div><div class="fig wide hide" id="fHerrI" style="margin-top:10px;min-height:200px"></div>
+ </div>
+ <div class="card hide" id="h-rad">
+  <h3 style="margin-top:0">Punto por ángulo y distancia</h3>
+  <div class="lbl">Estación (desde donde mides)</div><div class="row3"><div><label for="hrE">Este</label><input id="hrE" inputmode="decimal"></div><div><label for="hrN">Norte</label><input id="hrN" inputmode="decimal"></div><div><label for="hrZ">Cota (opcional)</label><input id="hrZ" inputmode="decimal"></div></div>
+  <div class="lbl" style="margin-top:10px">El ángulo es</div>
+  <div class="edopc" id="hrModo"><button type="button" data-v="az" class="on">Azimut (desde el norte)</button><button type="button" data-v="ang">Ángulo desde un punto atrás</button></div>
+  <div id="hrAtras" class="hide"><div class="row"><div><label for="hrEa">Este del punto atrás</label><input id="hrEa" inputmode="decimal"></div><div><label for="hrNa">Norte del punto atrás</label><input id="hrNa" inputmode="decimal"></div></div><p class="note" style="margin:4px 0 0">Ángulo horizontal medido a la derecha (sentido del reloj) desde el punto atrás.</p></div>
+  <label for="hrAng" id="hrAngL">Azimut</label><input id="hrAng" placeholder="45 30 15  o  45.50417">
+  <div class="lbl" style="margin-top:10px">La distancia es</div>
+  <div class="edopc" id="hrDm"><button type="button" data-v="h" class="on">Horizontal</button><button type="button" data-v="i">Inclinada (con ángulo vertical)</button></div>
+  <div class="row"><div><label for="hrD">Distancia (m)</label><input id="hrD" inputmode="decimal"></div><div id="hrZenB" class="hide"><label for="hrZen">Ángulo cenital (90° = horizontal)</label><input id="hrZen" placeholder="88 30 00"></div></div>
+  <div class="row"><div><label for="hrAi">Altura instrumento (m, opcional)</label><input id="hrAi" inputmode="decimal"></div><div><label for="hrAp">Altura prisma (m, opcional)</label><input id="hrAp" inputmode="decimal"></div></div>
+  <div class="btns"><button class="btn" id="hrOk">Calcular punto</button><button class="btn sec" id="hrRep">Replantear este punto</button></div>
+  <div id="hrRes"></div><div class="fig wide hide" id="fHerrR" style="margin-top:10px;min-height:200px"></div>
+ </div>
+</section>
 <section id="t-plano" class="hide">
  <button class="btn sec dback" data-go="t:inicio">‹ Inicio</button><h2 style="margin:10px 0">Planos DXF</h2>
  <div class="grid" style="grid-template-columns:minmax(0,1fr)">
@@ -523,15 +561,9 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  <div class="vbar"><button class="btn sec" id="vAtras">← Menú</button><b id="vTit">Proyecto</b><button class="btn" id="vCerrar">Cerrar</button></div>
  <div class="vcont">
  <div id="pMenu" class="tiles">
-  <button data-sp="lista"><b>Mis proyectos</b><span>Abrir, crear, borrar, recibir por WhatsApp o traer de Excel</span></button>
-  <button data-sp="eje"><b>Datos del proyecto</b><span>Eje por PIs, rasante y sección (bombeo, peraltes, anchos)</span></button>
-  <button data-sp="man"><b>Vía por coordenadas del eje</b><span>Digita Este, Norte y Cota del eje y la app arma la vía</span></button>
-  <button data-sp="lin"><b>Líneas base</b><span>Una línea de A a B para replantear a distancia y desplazamiento</span></button>
-  <button data-sp="tal"><b>Taludes</b><span>Cortes y llenos para calcular chaflanes</span></button>
-  <button data-sp="ens"><b>Ensanches / anchos</b><span>Cambiar el ancho de la vía entre dos abscisas</span></button>
-  <button data-sp="emp"><b>Empalmes forzados</b><span>Ajustar cota y peralte para llegar a algo ya construido</span></button>
-  <button data-sp="grp"><b>Grupos de puntos</b><span>Zapatas, pilotes, esquinas… con su dibujo</span></button>
-  <button data-sp="dov"><b>Crear dovela</b><span>Nombre, abscisas, altura y puntos de cada sección</span></button>
+  <button data-sp="lista"><b>Mis proyectos</b><span>Abrir, crear, duplicar o borrar proyectos</span></button>
+  <button data-sp="compartir"><b>Compartir y recibir</b><span>Enviar por archivo, código QR o WhatsApp, y abrir lo que te manden</span></button>
+  <button data-sp="gen"><b>Nombre y Excel</b><span>Cambiar el nombre del proyecto abierto o completarlo con un Excel o LandXML</span></button>
   <button data-sp="ayuda"><b>¿Qué significa?</b><span>Los términos explicados en sencillo</span></button>
  </div>
  <div id="pMsg"></div>
@@ -542,7 +574,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <div class="btns"><button class="btn" id="pNuevo">+ Proyecto nuevo</button><button class="btn sec" id="pDup">Duplicar el abierto</button><button class="btn sec hide" id="bSem">Volver a cargar los proyectos de ejemplo</button></div>
   </div>
   <div class="card"><h2>Proyecto abierto</h2><div id="pRes"></div>
-   <h2 style="margin-top:22px">Recibir o enviar un proyecto</h2>
+   <h2 style="margin-top:22px" id="shSec">Recibir o enviar un proyecto</h2>
    <p class="note" style="margin:0">Una persona arma el proyecto una sola vez y lo comparte por WhatsApp o correo. Lo más fácil: envíalo como archivo por WhatsApp. Si es pequeño también puedes mostrar un código QR y el otro celular lo escanea.</p>
    <div class="lbl" style="margin-top:6px">Enviar el proyecto abierto</div>
    <div class="edopc"><button type="button" id="shArch">📎 Enviar como archivo</button><button type="button" id="shQR">▦ Mostrar código QR</button><button type="button" id="shCopiar">Copiar código corto</button></div>
@@ -565,8 +597,14 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
 </ul><p class="note">La app reconoce las columnas por sus títulos y lee todas las hojas del archivo.</p></details>
   </div>
  </div>
- <div id="sp-eje" class="hide"><div class="card" style="max-width:820px">
+ <div id="sp-gen" class="hide"><div class="card" style="max-width:820px"><h2 style="margin-top:0">Nombre del proyecto</h2>
    <label for="pNom">Nombre</label><input id="pNom">
+   <div class="btns"><button class="btn" id="bNom">Guardar nombre</button></div>
+   <h2 style="margin-top:26px">Completar este proyecto con un Excel</h2>
+   <p class="note" style="margin:0">Agrega o reemplaza solo lo que traiga el archivo (por ejemplo solo los peraltes, o solo la rasante). Lo demás del proyecto se conserva.</p>
+   <input type="file" id="pFile2" accept=".xls,.xlsx,.csv,.xml" multiple style="margin-top:8px">
+ </div></div>
+ <div id="sp-eje" class="hide"><div class="card" style="max-width:820px">
    <div class="edtabs" id="edTabs" role="tablist"><button type="button" data-et="pla" class="on">1 · Planta</button><button type="button" data-et="per">2 · Perfil</button><button type="button" data-et="sec">3 · Sección</button></div>
    <div id="et-pla">
    <label for="pTipo">¿Cómo está definido el eje?</label>
@@ -599,9 +637,6 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    </div>
    <div class="edsheet hide" id="edSheet" role="dialog" aria-modal="true"><div class="edbox"><h2 id="edTit" style="margin-top:0"></h2><div id="edCampos"></div><div class="btns"><button class="btn" id="edOk">Listo</button><button class="btn sec" id="edCan">Cancelar</button><button class="btn sec" id="edDel" style="margin-left:auto">Borrar</button></div></div></div>
    <div class="btns"><button class="btn" id="bApl">Guardar y calcular</button></div>
-   <h2 style="margin-top:22px">Completar este proyecto con un Excel</h2>
-   <p class="note" style="margin:0">Agrega o reemplaza solo lo que traiga el archivo (por ejemplo solo los peraltes, o solo la rasante). Lo demás del proyecto se conserva.</p>
-   <input type="file" id="pFile2" accept=".xls,.xlsx,.csv,.xml" multiple style="margin-top:8px">
  </div></div>
  <div id="sp-man" class="hide"><div class="card" style="max-width:820px"><h2>Vía por coordenadas del eje</h2>
    <p class="note" style="margin:0">Para vías cortas o provisionales: digita o pega los puntos del eje en orden y la app calcula las abscisas, la rasante y los bordes. Reemplaza el eje, la rasante y la sección del proyecto abierto.</p>
@@ -1329,8 +1364,8 @@ function medir() {
     const dv = zm - ta.zTal;
     h += `<div class="mov" style="margin-top:10px">${Math.abs(dv) < 0.01 ? 'El terreno está sobre el talud de diseño' : `El talud de diseño pasa ${fx(Math.abs(dv), 2)} m ${dv > 0 ? 'por debajo' : 'por encima'} del terreno aquí`}<small>${ta.tipo === 'lleno' ? (dv > 0 ? 'Aquí no hay que llenar: el chaflán está más hacia el eje.' : `Aquí habría que llenar ${fx(-dv, 2)} m: el chaflán está más hacia afuera.`) : (dv > 0 ? `Aquí habría que cortar ${fx(dv, 2)} m: el chaflán está más hacia afuera.` : 'Aquí no hay que cortar: el chaflán está más hacia el eje.')} A medida que te acercas al chaflán esta diferencia llega a cero.</small></div>`;
     h += `<div class="facts"><div><span class="lbl">Chaflán a</span><b>${Number.isFinite(ta.xc) ? fx(ta.w + ta.xc, 2) + ' m del eje' : '—'}</b></div><div><span class="lbl">Alto del ${ta.tipo} en el chaflán (para la estaca)</span><b>${fx(ta.altura, 2)} m</b></div><div><span class="lbl">Cota del borde de calzada</span><b>${fx(ta.z0)}</b></div></div>`;
-  } else if (ta && ta.falta) h = h.replace(/<div class="verd[\s\S]*$/, '') + `<div class="warn">Estás por fuera de la calzada, en zona de ${ta.tipo}, pero no hay sección de talud de ${ta.tipo} para este lado y abscisa. Créala en el menú Proyecto → Taludes.</div>`;
-  else if (Math.abs(u.d) > lim + 0.01) h += `<div class="warn">Ojo: el punto está ${fx(Math.abs(u.d) - lim, 2)} m por fuera del borde de la calzada. ${Number.isFinite(zm) ? 'No hay taludes cargados; la' : 'Pon la cota medida para calcular el chaflán. La'} cota de diseño se calculó prolongando la pendiente del borde.</div>`;
+  } else if (ta && ta.falta) h += `<div class="warn">Estás ${fx(Math.abs(u.d) - lim, 2)} m por fuera de la calzada y no hay talud de ${ta.tipo} para este lado y abscisa: la cota de diseño se calculó prolongando el mismo peralte de la vía.</div>`;
+  else if (Math.abs(u.d) > lim + 0.01) h += `<div class="warn">Estás ${fx(Math.abs(u.d) - lim, 2)} m por fuera del borde de la calzada. La cota de diseño se calculó prolongando el mismo peralte de la vía${Number.isFinite(zm) ? '' : '; pon la cota medida para saber si es corte o lleno'}.</div>`;
   if (u.fuera) h += `<div class="warn">Ojo: el punto queda por fuera del tramo del proyecto (${esc(fK(P.eje.s0))} a ${esc(fK(P.eje.s1))}).</div>`;
   r.innerHTML = h;
   vista.medir = { s: u.s, d: u.d, zm, esp, tol, marca: true, ta }; redibujar();
@@ -1943,18 +1978,20 @@ $('bPerC').addEventListener('click', () => {
 });
 
 /* ---------- ventana de Proyecto ---------- */
-const VT = { menu: 'Proyecto', lista: 'Mis proyectos', eje: 'Datos del proyecto', man: 'Vía por coordenadas del eje', lin: 'Líneas base', tal: 'Taludes', grp: 'Grupos de puntos', dov: 'Crear dovela', emp: 'Empalmes forzados', ens: 'Ensanches / anchos', ayuda: '¿Qué significa?' };
+const VT = { menu: 'Proyecto', lista: 'Mis proyectos', eje: 'Datos del proyecto', man: 'Vía por coordenadas del eje', lin: 'Líneas base', tal: 'Taludes', grp: 'Grupos de puntos', dov: 'Crear dovela', emp: 'Empalmes forzados', ens: 'Ensanches / anchos', ayuda: '¿Qué significa?', gen: 'Nombre y Excel' };
 function irSub(k, msg) {
-  $('pMenu').classList.toggle('hide', k !== 'menu'); ['lista', 'eje', 'man', 'lin', 'tal', 'grp', 'dov', 'emp', 'ens', 'ayuda'].forEach(x => $('sp-' + x).classList.toggle('hide', x !== k));
-  $('vTit').textContent = VT[k]; $('vAtras').style.visibility = k === 'menu' ? 'hidden' : 'visible'; $('pMsg').innerHTML = msg || '';
+  $('pMenu').classList.toggle('hide', k !== 'menu'); ['lista', 'gen', 'eje', 'man', 'lin', 'tal', 'grp', 'dov', 'emp', 'ens', 'ayuda'].forEach(x => $('sp-' + x).classList.toggle('hide', x !== k));
+  subAct = k; $('vTit').textContent = VT[k]; $('vAtras').style.visibility = k === 'menu' ? 'hidden' : 'visible'; $('pMsg').innerHTML = msg || '';
   document.querySelector('#t-proyecto .vcont').scrollTop = 0; redibujar(); if (k === 'man' && typeof manPintar === 'function') manPintar(); if (k === 'dov' && typeof abrirDovEditor === 'function') abrirDovEditor();
 }
+var subAct = 'menu';
 function abrirVentana(k) { $('t-proyecto').classList.remove('hide'); document.body.style.overflow = 'hidden'; irSub(k || 'menu'); }
 function cerrarVentana() { $('t-proyecto').classList.add('hide'); document.body.style.overflow = ''; redibujar(); }
 $('bMenu').addEventListener('click', () => abrirVentana('lista'));
-$('vAtras').addEventListener('click', () => irSub('menu'));
+$('vAtras').addEventListener('click', () => ['lista', 'gen', 'ayuda'].includes(subAct) ? irSub('menu') : cerrarVentana());
 $('vCerrar').addEventListener('click', cerrarVentana);
-$('pMenu').addEventListener('click', ev => { const b = ev.target.closest('[data-sp]'); if (b) irSub(b.dataset.sp); });
+$('pMenu').addEventListener('click', ev => { const b = ev.target.closest('[data-sp]'); if (!b) return; if (b.dataset.sp === 'compartir') { irSub('lista'); setTimeout(() => $('shSec').scrollIntoView({ block: 'start' }), 60); return; } irSub(b.dataset.sp); });
+$('bNom').addEventListener('click', () => { const n = $('pNom').value.trim(); if (!n) { $('pMsg').innerHTML = '<div class="msg err">Escribe un nombre.</div>'; return; } const d = clon(def); d.nombre = n; if (aplicar(d)) $('pMsg').innerHTML = '<div class="msg ok">Nombre guardado.</div>'; });
 
 /* ---------- vía por coordenadas del eje ---------- */
 $('mCrear').addEventListener('click', () => {
@@ -2307,7 +2344,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.27 · 1-dic-2026';
+const VERSION_APP = '2.29 · 4-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -2343,7 +2380,7 @@ $('ajVib').addEventListener('change', () => { cfg.vib = $('ajVib').checked; guar
 $('ajGuardarCods').addEventListener('click', () => { cfg.cods = $('ajCods').value.trim(); guardarCfg(); pintarLev(); $('ajGuardarCods').textContent = 'Guardado ✓'; setTimeout(() => { $('ajGuardarCods').textContent = 'Guardar códigos'; }, 1500); });
 
 /* navegación */
-const SECS = ['inicio', 'vias', 'puentes', 'medir', 'replantear', 'cartera', 'dovelas', 'tunel', 'mapa', 'plano', 'levantar', 'archivos', 'ajustes'];
+const SECS = ['inicio', 'vias', 'puentes', 'medir', 'replantear', 'cartera', 'dovelas', 'tunel', 'mapa', 'plano', 'herr', 'levantar', 'archivos', 'ajustes'];
 const BNAV = { medir: 'medir', levantar: 'levantar', archivos: 'archivos', ajustes: 'ajustes' };
 const NOMT = { medir: '¿Dónde estoy?', replantear: 'Replantear', cartera: 'Cartera', dovelas: 'Dovelas', tunel: 'Túnel', levantar: 'Levantamiento' };
 ir = t => {
@@ -2358,6 +2395,7 @@ ir = t => {
   if (t === 'tunel') { TM = null; tuMarco(); pintarTunel(); }
   if (t === 'mapa') abrirMapa();
   if (t === 'plano') abrirPlano();
+  if (t === 'herr') abrirHerr();
   if (typeof estFab === 'function') estFab();
   if (t === 'medir') mgNumSig();
   scrollTo(0, 0); redibujar();
@@ -3644,6 +3682,77 @@ $('dvGuardar').addEventListener('click', () => {
 });
 $('dvBorrar').addEventListener('click', () => { if (DV.i < 0) { DV.x = null; dvCargar(); return; } const x = def.dovelas[DV.i]; if (!confirm(`¿Borrar la dovela ${x.id}?`)) return; def.dovelas.splice(DV.i, 1); def.dovelasManual = true; guardarLib(); DV.i = -1; dvPintarSel(); dvCargar(); $('pMsg').innerHTML = '<div class="msg ok">Dovela borrada.</div>'; });
 function abrirDovEditor() { if (DV.i >= dvList().length) DV.i = -1; dvPintarSel(); dvCargar(); }
+/* ---------- HERRAMIENTAS DE COORDENADAS ---------- */
+const enSis = (k, f) => { const g = { ...CTM }; Object.assign(CTM, SISTEMAS[k]); try { return f(); } finally { Object.assign(CTM, g); } };
+function leerAng(t) { // "45 30 15", "45°30'15\"", "45.50417" -> grados decimales
+  t = String(t || '').trim().replace(/[°º'’"″]/g, ' ').replace(/,/g, '.'); if (!t) return NaN;
+  const p = t.split(/\s+/).filter(Boolean).map(Number); if (p.some(x => !Number.isFinite(x))) return NaN;
+  const sg = /^-/.test(t) || p[0] < 0 ? -1 : 1; const v = Math.abs(p[0]) + (p[1] || 0) / 60 + (p[2] || 0) / 3600; return sg * v;
+}
+const hGms = v => aGMS(v);
+const hAzim = (dE, dN) => { let a = Math.atan2(dE, dN) * 180 / Math.PI; return a < 0 ? a + 360 : a; };
+const hFila = (a, b) => `<div><span class="lbl">${a}</span><b>${b}</b></div>`;
+function hOpts() { const o = '<option value="geo">Geográficas (latitud / longitud)</option>' + Object.entries(SISTEMAS).map(([k, v]) => `<option value="${k}">${esc(v.n)}</option>`).join(''); $('hcDe').innerHTML = o; $('hcA').innerHTML = o; $('hcDe').value = cfg.h_de || 'geo'; $('hcA').value = cfg.h_a || (sisAct() || 'ctm12'); hVis(); }
+function hVis() { const g = $('hcDe').value === 'geo'; $('hcInG').classList.toggle('hide', !g); $('hcInP').classList.toggle('hide', g); }
+$('hcDe').addEventListener('change', () => { cfg.h_de = $('hcDe').value; guardarCfg(); hVis(); });
+$('hcA').addEventListener('change', () => { cfg.h_a = $('hcA').value; guardarCfg(); });
+$('hTabs').addEventListener('click', ev => { const b = ev.target.closest('[data-ht]'); if (!b) return; document.querySelectorAll('#hTabs button').forEach(x => x.classList.toggle('on', x === b)); ['conv', 'inv', 'rad'].forEach(k => $('h-' + k).classList.toggle('hide', k !== b.dataset.ht)); });
+function hConvertir() {
+  const de = $('hcDe').value, a = $('hcA').value, r = $('hcRes'); let lat, lon;
+  if (de === 'geo') { lat = leerAng($('hcLat').value); lon = leerAng($('hcLon').value); if (![lat, lon].every(Number.isFinite) || Math.abs(lat) > 90 || Math.abs(lon) > 180) { r.innerHTML = '<div class="msg err">Revisa la latitud y la longitud.</div>'; return; } }
+  else { const E = num($('hcE').value), N = num($('hcN').value); if (![E, N].every(Number.isFinite)) { r.innerHTML = '<div class="msg err">Escribe el Este y el Norte.</div>'; return; } const g = enSis(de, () => ctmAGeo(E, N)); lat = g.lat; lon = g.lon; }
+  let h = '<div class="facts">';
+  if (a === 'geo') h += hFila('Latitud', `${fx(lat, 8)}°<br><small>${esc(hGms(lat))}</small>`) + hFila('Longitud', `${fx(lon, 8)}°<br><small>${esc(hGms(lon))}</small>`);
+  else { const q = enSis(a, () => geoACTM(lat, lon)); h += hFila('Este', fx(q.E, 3)) + hFila('Norte', fx(q.N, 3)); hCopia = `${q.E.toFixed(3)}\t${q.N.toFixed(3)}`; }
+  if (a === 'geo') hCopia = `${lat.toFixed(8)}\t${lon.toFixed(8)}`;
+  h += '</div><div class="btns"><button class="btn sec" id="hcCopy">Copiar resultado</button></div>';
+  if (de !== 'geo' && a !== 'geo') h += `<p class="note">En geográficas: ${fx(lat, 7)}°, ${fx(lon, 7)}°</p>`;
+  r.innerHTML = h; $('hcCopy').onclick = () => navigator.clipboard && navigator.clipboard.writeText(hCopia).then(() => toast('Copiado'));
+}
+let hCopia = '';
+$('hcOk').addEventListener('click', hConvertir);
+$('hcInv').addEventListener('click', () => { const a = $('hcDe').value; $('hcDe').value = $('hcA').value; $('hcA').value = a; cfg.h_de = $('hcDe').value; cfg.h_a = $('hcA').value; guardarCfg(); hVis(); $('hcRes').innerHTML = ''; });
+$('hcGps').addEventListener('click', () => { if (!navigator.geolocation) return; $('hcRes').innerHTML = '<p class="note">Buscando tu ubicación…</p>'; navigator.geolocation.getCurrentPosition(p => { $('hcDe').value = 'geo'; hVis(); $('hcLat').value = p.coords.latitude.toFixed(8); $('hcLon').value = p.coords.longitude.toFixed(8); hConvertir(); $('hcRes').insertAdjacentHTML('beforeend', `<p class="note">GPS del celular: precisión ±${Math.round(p.coords.accuracy)} m.</p>`); }, e => { $('hcRes').innerHTML = '<div class="msg err">No se pudo leer el GPS. Revisa el permiso de ubicación.</div>'; }, { enableHighAccuracy: true, timeout: 20000 }); });
+// distancia y azimut
+function dibHerr(el, pts) { // pts: [{E,N,t}]
+  el.classList.remove('hide'); SVG(el, (W, H) => { const xs = pts.map(p => p.E), ys = pts.map(p => p.N), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), sc = Math.min((W - 80) / ((x1 - x0) || 1), (H - 60) / ((y1 - y0) || 1));
+    const X = E => W / 2 + (E - (x0 + x1) / 2) * sc, Y = N => H / 2 - (N - (y0 + y1) / 2) * sc, ink = css('--ink'), mag = css('--mag'), mut = css('--mut');
+    let o = `<path d="M${W - 26},40 l0,-22 M${W - 26},14 l-5,9 h10z" stroke="${mut}" fill="${mut}" stroke-width="2"/><text x="${W - 26}" y="54" text-anchor="middle" fill="${mut}" font-size="11">N</text>`;
+    for (let i = 1; i < pts.length; i++) o += `<line x1="${X(pts[i - 1].E)}" y1="${Y(pts[i - 1].N)}" x2="${X(pts[i].E)}" y2="${Y(pts[i].N)}" stroke="${i === pts.length - 1 ? mag : mut}" stroke-width="${i === pts.length - 1 ? 3 : 2}" ${i < pts.length - 1 ? 'stroke-dasharray="5 4"' : ''}/>`;
+    pts.forEach(p => { o += `<circle cx="${X(p.E)}" cy="${Y(p.N)}" r="6" fill="${ink}"/><text x="${X(p.E) + 9}" y="${Y(p.N) - 8}" fill="${ink}" font-size="13" font-weight="700">${esc(p.t)}</text>`; });
+    return o; });
+}
+$('hiOk').addEventListener('click', () => {
+  const v = ['hiE1', 'hiN1', 'hiZ1', 'hiE2', 'hiN2', 'hiZ2'].map(id => num($(id).value)), r = $('hiRes');
+  if (![v[0], v[1], v[3], v[4]].every(Number.isFinite)) { r.innerHTML = '<div class="msg err">Escribe Este y Norte de los dos puntos.</div>'; return; }
+  const dE = v[3] - v[0], dN = v[4] - v[1], dh = Math.hypot(dE, dN), az = hAzim(dE, dN); let h = '<div class="facts">' + hFila('Distancia horizontal', fx(dh, 3) + ' m') + hFila('Azimut 1 → 2', `${esc(hGms(az))}<br><small>${fx(az, 5)}°</small>`) + hFila('Azimut 2 → 1', esc(hGms((az + 180) % 360))) + hFila('ΔEste / ΔNorte', `${fx(dE, 3)} / ${fx(dN, 3)}`);
+  if (Number.isFinite(v[2]) && Number.isFinite(v[5])) { const dz = v[5] - v[2]; h += hFila('Desnivel (2 − 1)', fx(dz, 3) + ' m') + hFila('Distancia inclinada', fx(Math.hypot(dh, dz), 3) + ' m') + hFila('Pendiente', dh ? fx(dz / dh * 100, 2) + ' %' : '—') + hFila('Ángulo cenital 1 → 2', esc(hGms(90 - Math.atan2(dz, dh) * 180 / Math.PI))); }
+  r.innerHTML = h + '</div>'; dibHerr($('fHerrI'), [{ E: v[0], N: v[1], t: '1' }, { E: v[3], N: v[4], t: '2' }]);
+});
+$('hiInv').addEventListener('click', () => { [['hiE1', 'hiE2'], ['hiN1', 'hiN2'], ['hiZ1', 'hiZ2']].forEach(([a, b]) => { const t = $(a).value; $(a).value = $(b).value; $(b).value = t; }); $('hiOk').click(); });
+// radiación
+const HR = { modo: 'az', dm: 'h', res: null };
+function hrVis() { $('hrModo').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === HR.modo)); $('hrDm').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === HR.dm)); $('hrAtras').classList.toggle('hide', HR.modo !== 'ang'); $('hrAngL').textContent = HR.modo === 'az' ? 'Azimut' : 'Ángulo horizontal'; $('hrZenB').classList.toggle('hide', HR.dm !== 'i'); }
+$('hrModo').addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if (b) { HR.modo = b.dataset.v; hrVis(); } });
+$('hrDm').addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if (b) { HR.dm = b.dataset.v; hrVis(); } });
+$('hrOk').addEventListener('click', () => {
+  const r = $('hrRes'), E = num($('hrE').value), N = num($('hrN').value), Z = num($('hrZ').value), ang = leerAng($('hrAng').value), D = num($('hrD').value);
+  if (![E, N].every(Number.isFinite)) { r.innerHTML = '<div class="msg err">Escribe el Este y el Norte de la estación.</div>'; return; }
+  if (!Number.isFinite(ang) || !(D > 0)) { r.innerHTML = '<div class="msg err">Escribe el ángulo y la distancia.</div>'; return; }
+  let az = ang, azA = null;
+  if (HR.modo === 'ang') { const Ea = num($('hrEa').value), Na = num($('hrNa').value); if (![Ea, Na].every(Number.isFinite)) { r.innerHTML = '<div class="msg err">Escribe el Este y el Norte del punto atrás.</div>'; return; } azA = hAzim(Ea - E, Na - N); az = ((azA + ang) % 360 + 360) % 360; }
+  let dh = D, dz = null;
+  if (HR.dm === 'i') { const zen = leerAng($('hrZen').value); if (!Number.isFinite(zen)) { r.innerHTML = '<div class="msg err">Escribe el ángulo cenital.</div>'; return; } dh = D * Math.sin(zen * Math.PI / 180); dz = D * Math.cos(zen * Math.PI / 180); }
+  const E2 = E + dh * Math.sin(az * Math.PI / 180), N2 = N + dh * Math.cos(az * Math.PI / 180);
+  const ai = num($('hrAi').value) || 0, ap = num($('hrAp').value) || 0, Z2 = Number.isFinite(Z) && dz !== null ? Z + ai + dz - ap : null;
+  HR.res = { E: E2, N: N2, Z: Z2 };
+  let h = '<div class="facts">' + hFila('Este', fx(E2, 3)) + hFila('Norte', fx(N2, 3)) + (Z2 !== null ? hFila('Cota', fx(Z2, 3)) : '') + hFila('Azimut usado', esc(hGms(az))) + hFila('Distancia horizontal', fx(dh, 3) + ' m') + (dz !== null ? hFila('Desnivel', fx(dz + ai - ap, 3) + ' m') : '') + '</div>';
+  if (dz === null && Number.isFinite(Z)) h += '<p class="note">Para calcular la cota escoge distancia inclinada con ángulo cenital.</p>';
+  if (P && P.eje) { try { const u = P.ubicar(E2, N2); if (!u.fuera && Math.abs(u.d) < 300) h += `<p class="note">En el proyecto: abscisa ${esc(fK(u.s))}, ${fx(Math.abs(u.d), 3)} m a la ${u.d < 0 ? 'izquierda' : 'derecha'} del eje.</p>`; } catch (e) {} }
+  r.innerHTML = h; const pts = [{ E, N, t: 'Estación' }, { E: E2, N: N2, t: 'Punto' }]; if (azA !== null) pts.unshift({ E: num($('hrEa').value), N: num($('hrNa').value), t: 'Atrás' }); dibHerr($('fHerrR'), pts);
+});
+$('hrRep').addEventListener('click', () => { if (!HR.res) $('hrOk').click(); if (!HR.res) return; $('gSel').value = ''; selP = null; $('cE').value = HR.res.E.toFixed(3); $('cN').value = HR.res.N.toFixed(3); ir('replantear'); $('modoC').click(); });
+function abrirHerr() { if (!$('hcDe').options.length) hOpts(); hrVis(); }
 /* ---------- PLANOS DXF ---------- */
 // colores AutoCAD (ACI) más usados; el resto se aproxima
 const ACI = { 1: '#ff0000', 2: '#ffff00', 3: '#00ff00', 4: '#00ffff', 5: '#0000ff', 6: '#ff00ff', 7: '#ffffff', 8: '#808080', 9: '#c0c0c0', 250: '#333333', 251: '#505050', 252: '#696969', 253: '#828282', 254: '#bebebe', 255: '#ffffff' };
