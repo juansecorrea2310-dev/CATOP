@@ -2322,7 +2322,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.29 · 4-dic-2026';
+const VERSION_APP = '2.30 · 4-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -3685,7 +3685,20 @@ function hConvertir() {
   if (a === 'geo') hCopia = `${lat.toFixed(8)}\t${lon.toFixed(8)}`;
   h += '</div><div class="btns"><button class="btn sec" id="hcCopy">Copiar resultado</button></div>';
   if (de !== 'geo' && a !== 'geo') h += `<p class="note">En geográficas: ${fx(lat, 7)}°, ${fx(lon, 7)}°</p>`;
+  h += hSugeridos(lat, lon, a);
   r.innerHTML = h; $('hcCopy').onclick = () => navigator.clipboard && navigator.clipboard.writeText(hCopia).then(() => toast('Copiado'));
+  r.querySelectorAll('[data-hsis]').forEach(b => b.onclick = () => { $('hcA').value = b.dataset.hsis; cfg.h_a = b.dataset.hsis; guardarCfg(); hConvertir(); });
+}
+function hSisPara(lat, lon) { // sistemas que corresponden a un punto según su longitud
+  const mag = lon > -69.58 ? 'ees' : lon > -72.58 ? 'ece' : lon > -75.58 ? 'bog' : lon > -78.58 ? 'oes' : 'ooe';
+  const z = Math.floor((lon + 180) / 6) + 1, utm = lat < 0 ? (z === 18 ? 'utm18s' : null) : ({ 17: 'utm17', 18: 'utm18', 19: 'utm19' })[z] || null;
+  return { mag, utm, z };
+}
+function hSugeridos(lat, lon, act) {
+  const s = hSisPara(lat, lon), L = [['ctm12', 'Nacional (oficial desde 2020)'], [s.mag, 'Origen local que te corresponde por tu longitud'], ...(s.utm ? [[s.utm, `Zona UTM ${s.z}${lat < 0 ? ' Sur' : ' Norte'}`]] : [])];
+  let h = '<div class="lbl" style="margin-top:14px">Por esta ubicación te corresponden</div><div class="edlist">';
+  L.forEach(([k, por]) => { const q = enSis(k, () => geoACTM(lat, lon)); h += `<button type="button" class="edcard" data-hsis="${k}" style="${k === act ? 'border-color:var(--mag);border-width:2px' : ''}"><span><b>${esc(SISTEMAS[k].n)}</b><small>${esc(por)} · E ${fx(q.E, 3)} · N ${fx(q.N, 3)}</small></span><span class="tag">${k === act ? 'Escogido' : 'Usar'}</span></button>`; });
+  return h + '</div>';
 }
 let hCopia = '';
 $('hcOk').addEventListener('click', hConvertir);
