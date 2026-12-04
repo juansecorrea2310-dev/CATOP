@@ -164,6 +164,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  <button class="seguir hide" id="bSeguir"></button>
  <h2 style="margin:6px 0 10px">¿En qué vas a trabajar?</h2>
  <div class="dcards">
+ <button class="dcard" data-go="v:menu"><span class="dic" style="background:#7a6a3a"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 4h10l6 6v10H4zM14 4v6h6M8 14h8M8 17h5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Proyecto</b><small>Abrir, crear, compartir y traer de Excel</small></span></button>
  <button class="dcard" data-go="t:replantear"><span class="dic" style="background:#0a84c6"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2v4M5 22l7-16 7 16M8 15h8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Replantear</b><small>Por abscisa, coordenadas o línea base</small></span></button>
  <button class="dcard" data-go="t:levantar"><span class="dic" style="background:#2f8f5b"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 21s-6-6.5-6-11a6 6 0 0 1 12 0c0 4.5-6 11-6 11zM12 8v4M10 10h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Levantamiento</b><small>Puntos con código, exportar a AutoCAD</small></span></button>
  <button class="dcard" data-go="t:vias"><span class="dic" style="background:#13242e"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 21L11 3M16 21L13 3M12 6v2M12 11v2M12 16v2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Vías</b><small>Eje, rasante, peraltes y cartera</small></span></button>
@@ -172,7 +173,6 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  <button class="dcard" data-go="t:plano"><span class="dic" style="background:#37474f"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 4h18v16H3z M3 9h7v11 M14 4v6h7 M10 14h4" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Planos DXF</b><small>Ver planos de AutoCAD, medir y replantear</small></span></button>
  <button class="dcard" data-go="t:tunel"><span class="dic" style="background:#6d4c41"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 21V11a9 9 0 0 1 18 0v10M7 21v-9a5 5 0 0 1 10 0v9M3 21h18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Túneles</b><small>Secciones, viga base y excavación</small></span></button>
  <button class="dcard" data-go="t:herr"><span class="dic" style="background:#00897b"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 4h6zM21 12l-4-3v6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.5" fill="#fff"/></svg></span><span><b>Coordenadas</b><small>Convertir, distancia y azimut, punto por ángulo y distancia</small></span></button>
- <button class="dcard" data-go="v:menu"><span class="dic" style="background:#7a6a3a"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 4h10l6 6v10H4zM14 4v6h6M8 14h8M8 17h5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Proyecto</b><small>Abrir, crear, compartir y traer de Excel</small></span></button>
  </div>
 </section>
 <section id="t-vias" class="hide">
@@ -2321,7 +2321,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.30 · 4-dic-2026';
+const VERSION_APP = '2.31 · 4-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
