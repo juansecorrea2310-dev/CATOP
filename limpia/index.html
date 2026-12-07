@@ -1241,29 +1241,45 @@ function dibSeccion(el, v) {
     const zs = [zr, zI, zD, zr - esp, zI - esp, zD - esp]; if (Number.isFinite(v.zm)) zs.push(v.zm);
     tl.forEach(t => { if (t.fuerte) t.q.forEach(p => zs.push(p[1])); });
     let zmin = Math.min(...zs), zmax = Math.max(...zs); const mid = (zmin + zmax) / 2, span = Math.max(zmax - zmin, 0.6) * 1.5; zmin = mid - span / 2; zmax = mid + span / 2;
-    const L = 16, R = W - 16, T = 40, B = H - 34;
+    const enZoom = !!(el.closest && el.closest('#zoom')), uid = (el.id || 'z') + (enZoom ? 'Z' : ''), Hd = enZoom ? Math.min(H, Math.max(320, W * 0.85)) : H, oy = (H - Hd) / 2;
+    const L = 16, R = W - 16, T = oy + 40, B = oy + Hd - 50;
     const X = x => L + (x - x0) / (x1 - x0) * (R - L), Y = z => B - (z - zmin) / (zmax - zmin) * (B - T);
     const ink = css('--ink'), mut = css('--mut'), mag = css('--mag'), br = css('--brown'), bl = css('--blue'), sea = css('--sea');
     let o = `<rect x="${X(-c.wI)}" y="${Y(zmax)}" width="${X(c.wD) - X(-c.wI)}" height="${B - Y(zmax)}" fill="${sea}" opacity=".35"/>`;
     o += `<line x1="${X(0)}" y1="${T - 6}" x2="${X(0)}" y2="${B}" stroke="${mag}" stroke-dasharray="6 5" stroke-width="1.5"/>`;
-    o += `<clipPath id="clipS"><rect x="${L}" y="${T - 10}" width="${R - L}" height="${B - T + 10}"/></clipPath>`;
-    tl.forEach(t => { o += `<polyline clip-path="url(#clipS)" points="${t.q.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${t.tipo === 'corte' ? br : bl}" stroke-width="${t.fuerte ? 3 : 1.5}" ${t.fuerte ? '' : 'stroke-dasharray="5 4" opacity=".7"'}/>`; });
-    if (ta && Number.isFinite(ta.xc) && Number.isFinite(v.zm)) { const xs = (ta.lado === 'izq' ? -1 : 1) * (ta.w + ta.xc); o += `<line x1="${X(xs)}" y1="${Y(v.zm) - 22}" x2="${X(xs)}" y2="${Y(v.zm) + 4}" stroke="${ink}" stroke-width="3"/><path d="M${X(xs) - 6},${Y(v.zm) - 22} h12 l-6,-8z" fill="${ink}"/><text x="${X(xs)}" y="${Y(v.zm) - 34}" text-anchor="middle" fill="${ink}" font-size="12" font-weight="700">Chaflán</text>`; }
+    o += `<clipPath id="clipS${uid}"><rect x="${L}" y="${T - 10}" width="${R - L}" height="${B - T + 10}"/></clipPath>`;
+    tl.forEach(t => { o += `<polyline clip-path="url(#clipS${uid})" points="${t.q.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${t.tipo === 'corte' ? br : bl}" stroke-width="${t.fuerte ? 3 : 1.5}" ${t.fuerte ? '' : 'stroke-dasharray="5 4" opacity=".7"'}/>`; });
     o += `<polyline points="${X(-c.wI)},${Y(zI)} ${X(0)},${Y(zr)} ${X(c.wD)},${Y(zD)}" fill="none" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`;
     if (esp) o += `<polyline points="${X(-c.wI)},${Y(zI - esp)} ${X(0)},${Y(zr - esp)} ${X(c.wD)},${Y(zD - esp)}" fill="none" stroke="${ink}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
     const t = (x, y, s, a = 'middle', col = mut, w = 400) => `<text x="${x}" y="${y}" text-anchor="${a}" fill="${col}" font-size="13" font-weight="${w}">${esc(s)}</text>`;
     o += t(X(0), T - 10, 'Eje', 'middle', mag, 700);
     const ang = W < 520;
-    o += t(X(-c.wI), B + 18, ang ? `Izq. ${fx(c.pI, 1)} %` : `Borde izq. ${fx(c.pI, 1)} %`, 'start') + t(X(c.wD), B + 18, ang ? `${fx(c.pD, 1)} % Der.` : `${fx(c.pD, 1)} % Borde der.`, 'end');
+    o += t(X(-c.wI), B + 20, ang ? `Izq. ${fx(c.pI, 1)} %` : `Borde izq. ${fx(c.pI, 1)} %`, 'start') + t(X(c.wD), B + 20, ang ? `${fx(c.pD, 1)} % Der.` : `${fx(c.pD, 1)} % Borde der.`, 'end');
     o += t(Math.min(Math.max(X(0) + 8, 60), W - 120), Y(zr) - 14, `Rasante ${fx(zr)}`, 'start', ink, 700);
+    let labV = null;
     if (Number.isFinite(v.zm) || v.marca) {
       const zd = ta ? ta.zTal : P.cotaDiseno(v.s, v.d) - esp, zp = Number.isFinite(v.zm) ? v.zm : zd, dif = zp - zd;
       const col = !Number.isFinite(v.zm) || Math.abs(dif) <= v.tol ? ink : dif > 0 ? br : bl;
-      if (ta && Number.isFinite(ta.xc) && Number.isFinite(v.zm)) { const xs = (ta.lado === 'izq' ? -1 : 1) * (ta.w + ta.xc); if (Math.abs(X(xs) - X(v.d)) > 14) o += `<line x1="${X(v.d)}" y1="${Y(v.zm)}" x2="${X(xs) + (xs > v.d ? -8 : 8)}" y2="${Y(v.zm)}" stroke="${ink}" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#ah2)"/><defs><marker id="ah2" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${ink}"/></marker></defs>`; }
+      if (ta && Number.isFinite(ta.xc) && Number.isFinite(v.zm)) {
+        const xs = (ta.lado === 'izq' ? -1 : 1) * (ta.w + ta.xc), zc = Motor.zEn(ta.pts, ta.xc), ok = Math.abs(ta.mover) < 0.05, colT = ta.tipo === 'corte' ? br : bl;
+        o += `<defs><marker id="ahC${uid}" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${mag}"/></marker><marker id="ahV${uid}" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${colT}"/></marker></defs>`;
+        o += `<line x1="${X(xs)}" y1="${Y(zc) - 38}" x2="${X(xs)}" y2="${Y(zc) + 4}" stroke="${ink}" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="${X(xs)}" cy="${Y(zc)}" r="3" fill="${ink}"/><text x="${X(xs) + (xs > v.d ? 6 : -6)}" y="${Y(zc) - 40}" text-anchor="${xs > v.d ? 'start' : 'end'}" font-size="11" font-weight="700" paint-order="stroke" stroke="${css('--panel')}" stroke-width="4" stroke-linejoin="round"><tspan fill="${ink}">Chaflán</tspan>${ok ? '' : `<tspan fill="${mag}"> ${xs < v.d ? '← ' : ''}${ta.mover > 0 ? 'afuera' : 'al eje'} ${fx(Math.abs(ta.mover), 2)} m${xs < v.d ? '' : ' →'}</tspan>`}</text>`;
+        if (!ok) {
+          const yh = Y(v.zm), xa = X(v.d), xb = X(xs), dir = xb > xa ? 1 : -1;
+          if (Math.abs(xb - xa) > 16) o += `<line x1="${xa + dir * 8}" y1="${yh}" x2="${xb - dir * 5}" y2="${yh}" stroke="${mag}" stroke-width="2" marker-end="url(#ahC${uid})"/>`;
+          const dv = v.zm - ta.zTal;
+          if (Math.abs(dv) >= 0.01) {
+            const ya = Y(ta.zTal), yb = Y(v.zm);
+            if (Math.abs(yb - ya) > 14) o += `<line x1="${xa}" y1="${ya}" x2="${xa}" y2="${yb + (yb > ya ? -8 : 8)}" stroke="${colT}" stroke-width="1.8" marker-end="url(#ahV${uid})"/><circle cx="${xa}" cy="${ya}" r="2.5" fill="${colT}"/>`;
+            labV = { txt: `${dv > 0 ? '↑' : '↓'} ${fx(Math.abs(dv), 2)} m ${dv > 0 ? 'sobre' : 'bajo'} el talud`, col: colT };
+          }
+        }
+      }
       else if (Number.isFinite(v.zm) && Math.abs(dif) > v.tol) o += `<line x1="${X(v.d)}" y1="${Y(zp)}" x2="${X(v.d)}" y2="${Y(zd)}" stroke="${col}" stroke-width="3" marker-end="url(#ah)"/><defs><marker id="ah" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker></defs>`;
-      o += `<circle cx="${X(v.d)}" cy="${Y(zp)}" r="7" fill="${mag}" stroke="${css('--panel')}" stroke-width="2"/>`;
+      o += `<circle cx="${X(v.d)}" cy="${Y(zp)}" r="${ta ? 5 : 7}" fill="${mag}" stroke="${css('--panel')}" stroke-width="2"/>`;
       const lx = X(v.d) + (v.d > (x0 + x1) / 2 ? -12 : 12), an = v.d > (x0 + x1) / 2 ? 'end' : 'start';
       o += t(lx, ta ? Y(zp) + 22 : Y(zp) + (Y(zp) < Y(zd) ? -12 : 22), Number.isFinite(v.zm) ? `Medido ${fx(v.zm)}` : `Diseño ${fx(zd)}`, an, ink, 700);
+      if (labV) o += `<text x="${lx}" y="${Y(zp) + 38}" text-anchor="${an}" fill="${labV.col}" font-size="11" font-weight="700" paint-order="stroke" stroke="${css('--panel')}" stroke-width="4" stroke-linejoin="round">${esc(labV.txt)}</text>`;
     }
     o += `<text x="${W - 12}" y="${T - 22}" text-anchor="end" fill="${mut}" font-size="12">Escala vertical exagerada</text>`;
     return o;
@@ -1337,7 +1353,7 @@ function medir() {
   if (ta && !ta.falta) {
     const ok = Math.abs(ta.mover) < 0.05;
     h = h.replace(/<div class="verd[\s\S]*$/, '');
-    h += `<div class="verd ${ta.tipo === 'corte' ? 'v-corte' : 'v-lleno'}">${ok ? '¡ESTÁS EN EL CHAFLÁN!' : `CHAFLÁN: muévete ${fx(Math.abs(ta.mover), 2)} m ${ta.mover > 0 ? 'hacia afuera' : 'hacia el eje'}`}<small>Talud de ${ta.tipo} a la ${ta.lado === 'izq' ? 'izquierda' : 'derecha'} (${esc(ta.pl.nombre)}). ${ok ? 'Clava la estaca de chaflán.' : 'Mide otra vez donde te indica: el terreno cambia y el chaflán se va ajustando.'}</small></div>`;
+    h += `<div class="verd ${ta.tipo === 'corte' ? 'v-corte' : 'v-lleno'}">${ok ? '¡ESTÁS EN EL CHAFLÁN!' : `${(ta.lado === 'izq') === (ta.mover > 0) ? '⬅ ' : ''}CHAFLÁN: muévete ${fx(Math.abs(ta.mover), 2)} m ${ta.mover > 0 ? 'hacia afuera' : 'hacia el eje'}${(ta.lado === 'izq') === (ta.mover > 0) ? '' : ' ➡'}`}<small>Talud de ${ta.tipo} a la ${ta.lado === 'izq' ? 'izquierda' : 'derecha'} (${esc(ta.pl.nombre)}). ${ok ? 'Clava la estaca de chaflán.' : 'Mide otra vez donde te indica: el terreno cambia y el chaflán se va ajustando.'}</small></div>`;
     const dv = zm - ta.zTal;
     h += `<div class="mov" style="margin-top:10px">${Math.abs(dv) < 0.01 ? 'El terreno está sobre el talud de diseño' : `El talud de diseño pasa ${fx(Math.abs(dv), 2)} m ${dv > 0 ? 'por debajo' : 'por encima'} del terreno aquí`}<small>${ta.tipo === 'lleno' ? (dv > 0 ? 'Aquí no hay que llenar: el chaflán está más hacia el eje.' : `Aquí habría que llenar ${fx(-dv, 2)} m: el chaflán está más hacia afuera.`) : (dv > 0 ? `Aquí habría que cortar ${fx(dv, 2)} m: el chaflán está más hacia afuera.` : 'Aquí no hay que cortar: el chaflán está más hacia el eje.')} A medida que te acercas al chaflán esta diferencia llega a cero.</small></div>`;
     h += `<div class="facts"><div><span class="lbl">Chaflán a</span><b>${Number.isFinite(ta.xc) ? fx(ta.w + ta.xc, 2) + ' m del eje' : '—'}</b></div><div><span class="lbl">Alto del ${ta.tipo} en el chaflán (para la estaca)</span><b>${fx(ta.altura, 2)} m</b></div><div><span class="lbl">Cota del borde de calzada</span><b>${fx(ta.z0)}</b></div></div>`;
@@ -2321,7 +2337,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.31 · 4-dic-2026';
+const VERSION_APP = '2.32 · 7-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
