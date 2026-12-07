@@ -2182,7 +2182,7 @@ $('pList').addEventListener('click', ev => {
 });
 function abrirProy(i) { const prev = lib.act; lib.act = i; if (!aplicar(lib.lista[i], `Proyecto "${lib.lista[i].nombre}" abierto.`)) { lib.act = prev; aplicar(lib.lista[prev]); } }
 function nuevoProy(d, msg) { lib.lista.push(d); const prev = lib.act; lib.act = lib.lista.length - 1; if (!aplicar(d, msg)) { lib.lista.pop(); lib.act = prev; aplicar(lib.lista[prev]); return false; } return true; }
-$('pNuevo').addEventListener('click', () => { const d = clon(VACIO); d.nombre = 'Proyecto nuevo ' + (lib.lista.length + 1); if (obraSel) d.obra = obraSel; if (nuevoProy(d)) irSub('eje', '<div class="msg ok">Proyecto nuevo creado. Llena sus datos aquí, o usa "Vía por coordenadas del eje" en el menú.</div>'); });
+$('pNuevo').addEventListener('click', () => { const nom = prompt('Nombre del proyecto nuevo (por ejemplo: Ramal VI – eje)', ''); if (nom === null) return; const d = clon(VACIO); d.nombre = nom.trim() || 'Proyecto nuevo ' + (lib.lista.length + 1); if (obraSel) d.obra = obraSel; else if (obraSel === undefined) { const o = obrasLista().map(x => x[0]).filter(Boolean); const r = prompt('¿En qué obra va? ' + (o.length ? '(' + o.join(', ') + ')' : '') + '\nDéjalo vacío para que quede en Sin obra.', ''); if (r && r.trim()) { const k = r.trim().toLowerCase(); d.obra = o.find(x => x.toLowerCase() === k) || r.trim(); } } if (nuevoProy(d)) irSub('eje', '<div class="msg ok">Proyecto nuevo creado. Llena sus datos aquí, o usa "Vía por coordenadas del eje" en el menú.</div>'); });
 $('pDup').addEventListener('click', () => { const d = clon(def); d.nombre = (d.nombre || 'Proyecto') + ' (copia)'; nuevoProy(d, 'Proyecto duplicado.'); });
 $('bSem').addEventListener('click', () => { let n = 0; for (const s of SEMILLAS) if (!lib.lista.some(p => p.nombre === s.nombre)) { lib.lista.push(clon(s)); n++; } guardarLib(); pintarLista(); $('pMsg').innerHTML = `<div class="msg ok">${n ? n + ' proyectos de ejemplo agregados a la lista.' : 'Los proyectos de ejemplo ya están en la lista.'}</div>`; });
 
@@ -2438,7 +2438,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.41 · 7-dic-2026';
+const VERSION_APP = '2.42 · 7-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
