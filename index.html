@@ -71,7 +71,7 @@ dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 14px;m
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font:600 15px var(--font,Overpass),sans-serif;cursor:pointer}.chips button[aria-pressed=true]{background:var(--mag);color:#fff;border-color:var(--mag)}
 .sub{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:4px}.sub button{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:10px 16px;min-height:44px;font:600 15px var(--font,Overpass),sans-serif;cursor:pointer;white-space:nowrap}.sub button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.plist{display:grid;gap:8px;margin-top:12px}.pileo{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;background:color-mix(in srgb,var(--sea) 55%,var(--panel));border-radius:10px;padding:8px 12px;margin-bottom:10px}.pileo span{font-size:13px;color:var(--mut)}.pileo b{font-size:16px;font-variant-numeric:tabular-nums}.pcarp{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.pcarp .pflecha{font-size:26px;color:var(--mut);line-height:1}.pobra{min-height:40px;max-width:170px;font-size:14px}.pitem{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.pitem.on{border-color:var(--mag);box-shadow:inset 4px 0 0 var(--mag)}.pitem .pn{flex:1 1 220px;min-width:0}.pitem .pn b{display:block;overflow-wrap:anywhere}.pitem .pn span{font-size:13px;color:var(--mut)}.pitem button{flex:none}
+.plist{display:grid;gap:8px;margin-top:12px}.pileo{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;background:color-mix(in srgb,var(--sea) 55%,var(--panel));border-radius:10px;padding:8px 12px;margin-bottom:10px}.pileo span{font-size:13px;color:var(--mut)}.pileo b{font-size:16px;font-variant-numeric:tabular-nums}.pcarp{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.pcarp .pflecha{font-size:26px;color:var(--mut);line-height:1}.pobra{min-height:40px;max-width:170px;font-size:14px}.pitem{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.pitem.on{border-color:var(--mag);box-shadow:inset 4px 0 0 var(--mag)}.pitem .pn{flex:1 1 220px;min-width:0}.pitem .pn b{display:block;overflow-wrap:anywhere}.pitem .pn span{font-size:13px;color:var(--mut)}.pitem button{flex:none}.pcomp{flex-wrap:wrap;gap:4px 8px;padding:8px 10px;cursor:pointer}.pcomp .pn b{font-size:15px;line-height:1.25}.pcomp .pn span{font-size:12px}.pab{font-style:normal;color:var(--mag);font-weight:700}.pmasb{min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--mut);font-size:20px;line-height:1;cursor:pointer}.pmas{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}.pmas label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)}.pmas .pobra{max-width:220px}
 .fig{cursor:zoom-in}.fig .zhint{position:absolute;right:10px;bottom:8px;font-size:12px;color:var(--mut);pointer-events:none}
 .pbtn{display:flex;align-items:center;gap:10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 14px 6px 10px;min-height:48px;cursor:pointer;font:inherit;text-align:left;max-width:min(520px,92vw)}.pbtn span{display:flex;flex-direction:column;min-width:0}.pbtn small{font-size:12px;color:var(--mut);line-height:1.1}.pbtn b{font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ventana{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column}.ventana.hide{display:none!important}.vbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(3vw,12px);background:var(--sea)}.vbar b{font-size:18px;text-align:center;flex:1}.vcont{flex:1;overflow:auto;padding:16px max(4vw,14px) 40px;max-width:1240px;width:100%;margin:0 auto}
@@ -589,7 +589,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  <div id="pMsg"></div>
  <div id="sp-lista" class="grid2">
   <div class="card"><h2>Mis proyectos</h2>
-   <p class="note" style="margin:0">Los proyectos van ordenados por obra. Toca una obra para ver sus proyectos, o búscalo por nombre. Con la cajita 📁 de cada proyecto lo cambias de obra.</p>
+   <p class="note" style="margin:0">Los proyectos van en carpetas por obra. Toca una carpeta para ver sus proyectos y toca un proyecto para abrirlo. Con ⋯ lo cambias de obra o lo borras.</p>
    <input id="pBus" type="search" placeholder="🔍 Buscar proyecto u obra" autocomplete="off" style="margin-top:10px">
    <div id="pList" class="plist"></div>
    <div class="btns"><button class="btn" id="pNuevo">+ Proyecto nuevo</button><button class="btn sec" id="pDup">Duplicar el abierto</button><button class="btn sec hide" id="bSem">Volver a cargar los proyectos de ejemplo</button></div>
@@ -2141,10 +2141,25 @@ let obraSel = undefined; // undefined = ver carpetas; '' = sin obra; 'X' = obra 
 const obraDe = d => (d.obra || '').trim();
 function obrasLista() { const m = new Map(); lib.lista.forEach(d => { const o = obraDe(d); m.set(o, (m.get(o) || 0) + 1); }); return [...m.entries()].sort((a, b) => (a[0] === '') - (b[0] === '') || a[0].localeCompare(b[0], 'es')); }
 function itemProy(d, i, conObra) {
-  const obras = obrasLista().map(o => o[0]).filter(Boolean);
-  return `<div class="pitem${i === lib.act ? ' on' : ''}" data-i="${i}" style="cursor:pointer"><div class="pn"><b>${esc(d.nombre || 'Sin nombre')}</b><span>${i === lib.act ? 'Abierto · ' : ''}${conObra ? '📁 ' + esc(obraDe(d) || 'Sin obra') + ' · ' : ''}${esc(infoProy(d))}</span></div>${i === lib.act ? '' : `<button class="btn" data-abrir="${i}">Abrir</button>`}<select class="pobra" data-obra="${i}" aria-label="Obra de ${esc(d.nombre)}"><option value="" ${!obraDe(d) ? 'selected' : ''}>📁 Sin obra</option>${obras.map(o => `<option value="${esc(o)}" ${obraDe(d) === o ? 'selected' : ''}>📁 ${esc(o)}</option>`).join('')}<option value="__nueva">+ Obra nueva…</option></select><button class="btn sec" data-borrar="${i}" aria-label="Borrar ${esc(d.nombre)}">Borrar</button></div>`;
+  const obras = obrasLista().map(o => o[0]).filter(Boolean), ab = i === lib.act, mas = pMas === i;
+  return `<div class="pitem pcomp${ab ? ' on' : ''}" data-i="${i}"><div class="pn"><b>${esc(d.nombre || 'Sin nombre')}</b><span>${ab ? '<em class="pab">Abierto</em> · ' : ''}${conObra ? '📁 ' + esc(obraDe(d) || 'Sin obra') + ' · ' : ''}${esc(infoProy(d))}</span></div><button type="button" class="pmasb" data-mas="${i}" aria-expanded="${mas}" aria-label="Opciones de ${esc(d.nombre)}">⋯</button>${mas ? `<div class="pmas"><label>Obra <select class="pobra" data-obra="${i}" aria-label="Obra de ${esc(d.nombre)}"><option value="" ${!obraDe(d) ? 'selected' : ''}>📁 Sin obra</option>${obras.map(o => `<option value="${esc(o)}" ${obraDe(d) === o ? 'selected' : ''}>📁 ${esc(o)}</option>`).join('')}<option value="__nueva">+ Obra nueva…</option></select></label><button class="btn sec" data-borrar="${i}" aria-label="Borrar ${esc(d.nombre)}">Borrar</button></div>` : ''}</div>`;
+}
+let pMas = -1;
+/* agrupa solo los proyectos sin obra según su nombre (ej. "Puente Bocaná — eje" → obra "Puente Bocaná") */
+function autoObras() {
+  const nz = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const cand = new Map(), add = (t, fuerte, deObra) => { t = String(t || '').trim().replace(/[\s(,.:;]+$/, ''); const k = nz(t); if (k.length < 4) return; const c = cand.get(k); if (!c) cand.set(k, { t, fuerte, deObra }); else { if (fuerte) c.fuerte = true; if (deObra && !c.deObra) { c.t = t; c.deObra = true; } else if (!c.deObra && /[^\x00-\x7f]/.test(t) && !/[^\x00-\x7f]/.test(c.t)) c.t = t; } };
+  lib.lista.forEach(d => { if (obraDe(d)) add(obraDe(d), true, true); });
+  const RX = /\b(puente|viaducto|tunel|túnel|via|vía|ramal|bypass|by-pass)\s+((el|la|los|las|de|del)\s+)*[A-ZÁÉÍÓÚÑ0-9][\wáéíóúñÁÉÍÓÚÑ]*/gi;
+  lib.lista.forEach(d => { const n = d.nombre || ''; const m = n.split(/\s[—–-]\s/); if (m.length > 1) add(m[0], false); for (const r of n.matchAll(RX)) if (/^puente|^viaducto|^t[uú]nel/i.test(r[0])) add(r[0], true); });
+  const nombres = lib.lista.map(d => nz(d.nombre));
+  const val = [...cand.entries()].filter(([k, c]) => c.fuerte || nombres.filter(n => n.includes(k)).length >= 2).sort((a, b) => b[0].length - a[0].length);
+  let n = 0;
+  lib.lista.forEach(d => { if (obraDe(d) || d.sinObra) return; const nn = nz(d.nombre); const h = val.find(([k]) => nn.includes(k)); if (h) { d.obra = h[1].t; n++; } });
+  return n;
 }
 function pintarLista() {
+  if (lib && !lib.obrasAuto) { lib.obrasAuto = 1; const n = autoObras(); guardarLib(); if (n) setTimeout(() => { $('pMsg').innerHTML = `<div class="msg ok">Organicé ${n} proyecto${n === 1 ? '' : 's'} en carpetas por obra según su nombre. Si alguno quedó mal, tócale ⋯ y cámbialo.</div>`; }, 0); }
   const q = ($('pBus').value || '').trim().toLowerCase(), obras = obrasLista(), soloSin = obras.length === 1 && obras[0][0] === '';
   let h = '';
   if (q) {
@@ -2165,19 +2180,20 @@ $('pBus').addEventListener('input', pintarLista);
 $('pList').addEventListener('change', ev => {
   const s = ev.target.closest('[data-obra]'); if (!s) return; const i = +s.dataset.obra; let o = s.value;
   if (o === '__nueva') { o = (prompt('Nombre de la obra (por ejemplo: Puente Bocaná)') || '').trim(); if (!o) { pintarLista(); return; } }
-  const d = lib.lista[i]; if (o) d.obra = o; else delete d.obra; guardarLib();
+  const d = lib.lista[i]; if (o) { d.obra = o; delete d.sinObra; } else { delete d.obra; d.sinObra = true; } pMas = -1; guardarLib();
   $('pMsg').innerHTML = `<div class="msg ok">"${esc(d.nombre)}" quedó en ${o ? 'la obra "' + esc(o) + '"' : '"Sin obra"'}.</div>`; pintarLista();
 });
 $('pList').addEventListener('click', ev => {
-  const c = ev.target.closest('[data-carp]'); if (c) { obraSel = c.dataset.carp; pintarLista(); return; }
+  const mb = ev.target.closest('[data-mas]'); if (mb) { ev.stopPropagation(); const k = +mb.dataset.mas; pMas = pMas === k ? -1 : k; pintarLista(); return; }
+  const c = ev.target.closest('[data-carp]'); if (c) { obraSel = c.dataset.carp; pMas = -1; pintarLista(); return; }
   if (ev.target.closest('[data-carp-atras]')) { obraSel = undefined; pintarLista(); }
 }, true);
 let borrarPend = null;
 $('pList').addEventListener('click', ev => {
   const ab = ev.target.closest('[data-abrir]'), bo = ev.target.closest('[data-borrar]');
-  if (ev.target.closest('select,[data-carp],[data-carp-atras]')) return;
+  if (ev.target.closest('select,label,.pmas select,[data-carp],[data-carp-atras],[data-mas]')) return;
   const it = ev.target.closest('[data-i]');
-  if (ab || (it && !bo && +it.dataset.i !== lib.act)) { abrirProy(ab ? +ab.dataset.abrir : +it.dataset.i); return; }
+  if (ab || (it && !bo && !ev.target.closest('.pmas') && +it.dataset.i !== lib.act)) { abrirProy(ab ? +ab.dataset.abrir : +it.dataset.i); return; }
   if (bo) {
     const i = +bo.dataset.borrar;
     if (borrarPend !== i) { borrarPend = i; bo.textContent = '¿Seguro? Toca otra vez'; return; }
@@ -2445,7 +2461,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.40 · 7-dic-2026';
+const VERSION_APP = '2.41 · 7-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
