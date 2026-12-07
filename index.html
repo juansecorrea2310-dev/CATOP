@@ -1382,9 +1382,9 @@ function medir() {
   if (Number.isFinite(zm)) {
     const dif = zm - zd;
     if (Math.abs(dif) <= tol && cfg.vib && !medir.nivel && navigator.vibrate) navigator.vibrate(180); medir.nivel = Math.abs(dif) <= tol;
-    if (Math.abs(dif) <= tol) h += `<div class="verd v-nivel">A NIVEL<small>Diferencia de ${fx(dif * 100, 1)} cm, dentro de la tolerancia.</small></div>`;
-    else if (dif > 0) h += `<div class="verd v-corte">CORTE ${fx(dif, 3)} m<small>El terreno está más alto que el diseño: hay que bajar ${fx(dif * 100, 1)} cm.</small></div>`;
-    else h += `<div class="verd v-lleno">LLENO ${fx(-dif, 3)} m<small>El terreno está más bajo que el diseño: hay que subir ${fx(-dif * 100, 1)} cm.</small></div>`;
+    if (Math.abs(dif) <= tol) h += `<div class="verd v-nivel">A NIVEL<small>Diferencia de ${fx(dif, 3)} m, dentro de la tolerancia.</small></div>`;
+    else if (dif > 0) h += `<div class="verd v-corte">CORTE ${fx(dif, 3)} m<small>El terreno está más alto que el diseño: hay que bajar ${fx(dif, 3)} m.</small></div>`;
+    else h += `<div class="verd v-lleno">LLENO ${fx(-dif, 3)} m<small>El terreno está más bajo que el diseño: hay que subir ${fx(-dif, 3)} m.</small></div>`;
   }
   if (ta && !ta.falta) {
     const ok = Math.abs(ta.mover) < 0.05;
@@ -1453,7 +1453,7 @@ function replantear() {
   const pE = num($('pE').value), pN = num($('pN').value), pZ = num($('pZ').value); let prisma = null;
   if (Number.isFinite(pE) && Number.isFinite(pN)) {
     const dE = p.E - pE, dN = p.N - pN, dist = Math.hypot(dE, dN), sE = num($('sE').value), sN = num($('sN').value);
-    if (dist < 0.01) h += `<div class="verd v-nivel">¡EN EL PUNTO!<small>El prisma está a ${fx(dist * 100, 1)} cm del punto. Clava la estaca.</small></div>`;
+    if (dist < 0.01) h += `<div class="verd v-nivel">¡EN EL PUNTO!<small>El prisma está a ${fx(dist, 3)} m del punto. Clava la estaca.</small></div>`;
     else {
       const partes = []; let nota;
       if (Number.isFinite(sE) && Number.isFinite(sN) && Math.hypot(pE - sE, pN - sN) > 0.5) {
@@ -1473,7 +1473,7 @@ function replantear() {
       }
       h += `<div class="mov">Mueve el prisma: ${partes.join(' y ')}<small>${nota} Distancia total al punto: ${fx(dist, 3)} m.</small></div>`;
     }
-    if (Number.isFinite(pZ) && Number.isFinite(zd)) { const dz = pZ - zd; h += Math.abs(dz) <= 0.01 ? `<div class="verd v-nivel">A NIVEL<small>Diferencia de ${fx(dz * 100, 1)} cm.</small></div>` : dz > 0 ? `<div class="verd v-corte">CORTE ${fx(dz, 3)} m<small>Hay que bajar ${fx(dz * 100, 1)} cm en ese punto.</small></div>` : `<div class="verd v-lleno">LLENO ${fx(-dz, 3)} m<small>Hay que subir ${fx(-dz * 100, 1)} cm en ese punto.</small></div>`; }
+    if (Number.isFinite(pZ) && Number.isFinite(zd)) { const dz = pZ - zd; h += Math.abs(dz) <= 0.01 ? `<div class="verd v-nivel">A NIVEL<small>Diferencia de ${fx(dz, 3)} m.</small></div>` : dz > 0 ? `<div class="verd v-corte">CORTE ${fx(dz, 3)} m<small>Hay que bajar ${fx(dz, 3)} m en ese punto.</small></div>` : `<div class="verd v-lleno">LLENO ${fx(-dz, 3)} m<small>Hay que subir ${fx(-dz, 3)} m en ese punto.</small></div>`; }
     if (P.eje && modo !== 'L') { const up = P.ubicar(pE, pN); prisma = { s: up.s, d: up.d, z: pZ }; }
     if (modo === 'L') { const l = lineas()[+$('lSel').value], Ll = Math.hypot(l.B.E - l.A.E, l.B.N - l.A.N), uE = (l.B.E - l.A.E) / Ll, uN = (l.B.N - l.A.N) / Ll, a1 = (pE - l.A.E) * uE + (pN - l.A.N) * uN, o1 = (pE - l.A.E) * uN - (pN - l.A.N) * uE; h += `<p class="note">El prisma está a ${fx(a1, 2)} m desde A y ${fx(Math.abs(o1), 2)} m a la ${o1 < 0 ? 'izquierda' : 'derecha'} de la línea.</p>`; }
     vista.prismaEN = { E: pE, N: pN };
@@ -2184,7 +2184,7 @@ function leerEmpalme() {
   if (!aj.dz && !aj.dpI && !aj.dpD) throw new Error('No hay nada que cambiar: escribe la cota medida, el peralte o las cotas de los bordes.');
   return { aj, zr, c };
 }
-const cm = v => (v >= 0 ? 'sube ' : 'baja ') + fx(Math.abs(v) * 100, 1) + ' cm';
+const cm = v => (v >= 0 ? 'sube ' : 'baja ') + fx(Math.abs(v), 3) + ' m';
 function textoEmpalme({ aj, zr, c }) {
   const gx = 1.5 * Math.abs(aj.dz) / aj.L * 100, i0 = aj.lado === 'despues' ? aj.s : aj.s - aj.L, i1 = aj.lado === 'antes' ? aj.s : aj.s + aj.L;
   let h = `<div class="msg ok"><b>${fK(aj.s)}</b> — empalme de ${fx(aj.L, 1)} m, ${LADO[aj.lado]} (${fK(Math.max(i0, P.eje.s0))} a ${fK(Math.min(i1, P.eje.s1))}).<br>`;
@@ -2297,7 +2297,7 @@ function pintarDovelas() {
   $('dInfo').innerHTML = `<div class="lbl">Dovela</div><div class="big">${esc(x.id)}</div><div style="font-weight:600">${esc(descDov(x))}</div>
    <div class="facts"><div><span class="lbl">Abscisa inicio</span><b>${fK(x.a, 3)}</b></div><div><span class="lbl">Abscisa fin</span><b>${fK(x.b, 3)}</b></div><div><span class="lbl">Largo</span><b>${fx(x.L, 3)} m</b></div>
    <div><span class="lbl">Volumen de concreto</span><b>${fx(x.vol, 2)} m³</b></div><div><span class="lbl">Ancho losa sup. / inf.</span><b>${x.caras[0] ? fx(x.caras[0].ancho, 2) + ' / ' + fx(x.caras[0].anchoInf, 2) + ' m' : '—'}</b></div><div style="grid-column:1/-1"><span class="lbl">Altura (canto) en cada cara</span><b>${vc.length ? vc.map(c => fx(c, 3)).join(' → ') + ' m' : '—'}</b></div></div>
-   <p class="note" style="margin-bottom:0">Secciones y cotas tomadas del plano de secciones de dovelas (PL-125 a 171)${x.caras.some(c => c.pag) ? ', página ' + [...new Set(x.caras.map(c => c.pag).filter(Boolean))].join(' y ') + ' del PDF' : ''}. Geometría final teórica, <b>sin contraflecha</b>: para nivelar el carro hay que sumarle la contraflecha del diseñador.${x.caras.some(c => c.aviso) ? ` Ojo: en esta dovela las cotas del plano quedan ${fx(Math.abs(Math.min(...x.caras.map(c => c.aviso || 0))) * 100, 1)} cm por debajo de la rasante de la vía menos la carpeta de 5 cm (pasa desde K4+895 hasta el Estribo 2); confírmalo con el diseñador.` : ''}${x.caras.some(c => c.q && c.q.length < 10) ? ' En alguna cara el plano no muestra la celda (sección maciza), por eso salen menos quiebres.' : ''}</p>`;
+   <p class="note" style="margin-bottom:0">Secciones y cotas tomadas del plano de secciones de dovelas (PL-125 a 171)${x.caras.some(c => c.pag) ? ', página ' + [...new Set(x.caras.map(c => c.pag).filter(Boolean))].join(' y ') + ' del PDF' : ''}. Geometría final teórica, <b>sin contraflecha</b>: para nivelar el carro hay que sumarle la contraflecha del diseñador.${x.caras.some(c => c.aviso) ? ` Ojo: en esta dovela las cotas del plano quedan ${fx(Math.abs(Math.min(...x.caras.map(c => c.aviso || 0))), 3)} m por debajo de la rasante de la vía menos la carpeta de 5 cm (pasa desde K4+895 hasta el Estribo 2); confírmalo con el diseñador.` : ''}${x.caras.some(c => c.q && c.q.length < 10) ? ' En alguna cara el plano no muestra la celda (sección maciza), por eso salen menos quiebres.' : ''}</p>`;
   const nomC = (c, i) => c.rol ? ({ ini: 'Cara inicio', fin: 'Cara fin', med: 'Cara intermedia' })[c.rol] : x.tipo === 'dsp' && i === 1 ? 'Eje de la pila' : c.pk <= x.a + 0.01 ? 'Cara inicio' : c.pk >= x.b - 0.01 ? 'Cara fin' : 'Cara';
   $('dCaras').innerHTML = x.caras.map((c, i) => `<button type="button" data-dc="${i}" aria-pressed="${i === selCara}">${nomC(c, i)} · ${fK(c.pk, 3)}</button>`).join('') || '<p class="note">Esta pieza no tiene sección en el modelo.</p>';
   const c = x.caras[selCara];
@@ -2382,7 +2382,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.33 · 7-dic-2026';
+const VERSION_APP = '2.34 · 7-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -2473,7 +2473,7 @@ function pintarLev() {
   $('lvLeg').innerHTML = cods.map(c => `<span style="display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600"><span style="width:18px;height:4px;background:${colCod(c)}"></span>${esc(c)}</span>`).join('') + '<span id="lvLegDis" class="hide" style="display:inline-flex;align-items:center;gap:6px;font-size:14px"><span style="width:18px;height:6px;background:var(--line)"></span>Diseño del proyecto</span>';
   const conS = L.pts.some(p => Number.isFinite(p.s));
   $('lvTab').innerHTML = `<thead><tr><th>Punto</th><th>Código</th><th>Este</th><th>Norte</th><th>Cota</th>${conS ? '<th>Abscisa</th><th>Desplaz.</th><th>Dif. vs diseño</th>' : ''}<th></th></tr></thead><tbody>` +
-    L.pts.map((p, i) => `<tr><td>${esc(p.n)}</td><td style="color:${colCod(p.c)};font-weight:700">${esc(p.c || '')}</td><td>${fx(p.E)}</td><td>${fx(p.N)}</td><td>${fx(p.Z)}</td>${conS ? `<td>${Number.isFinite(p.s) ? esc(fK(p.s)) : ''}</td><td>${fx(p.d, 2)}</td><td>${Number.isFinite(p.dz) ? fx(p.dz * 100, 1) + ' cm' : ''}</td>` : ''}<td><button class="btn sec" style="min-height:34px;padding:2px 10px" data-lved="${i}">Editar</button> <button class="btn sec" style="min-height:34px;padding:2px 10px" data-lvdel="${i}">Borrar</button></td></tr>`).reverse().join('') + '</tbody>';
+    L.pts.map((p, i) => `<tr><td>${esc(p.n)}</td><td style="color:${colCod(p.c)};font-weight:700">${esc(p.c || '')}</td><td>${fx(p.E)}</td><td>${fx(p.N)}</td><td>${fx(p.Z)}</td>${conS ? `<td>${Number.isFinite(p.s) ? esc(fK(p.s)) : ''}</td><td>${fx(p.d, 2)}</td><td>${Number.isFinite(p.dz) ? fx(p.dz, 3) + ' m' : ''}</td>` : ''}<td><button class="btn sec" style="min-height:34px;padding:2px 10px" data-lved="${i}">Editar</button> <button class="btn sec" style="min-height:34px;padding:2px 10px" data-lvdel="${i}">Borrar</button></td></tr>`).reverse().join('') + '</tbody>';
   dibLev($('fLev'));
 }
 function dibLev(el) {
@@ -2592,7 +2592,7 @@ $('mgGuardar').addEventListener('click', () => {
   const p = { n, c, E, N, Z: Number.isFinite(Z) ? Z : NaN, t: Date.now() };
   if (P && P.eje) { const u = P.ubicar(E, N), esp = num($('esp').value) || 0; p.s = u.s; p.d = u.d; p.zd = P.cotaDiseno(u.s, u.d) - esp; if (Number.isFinite(Z)) p.dz = Z - p.zd; }
   L.pts.push(p); guardarLev(); delete $('mgNum').dataset.manual; mgNumSig();
-  $('mgMsg').innerHTML = `<div class="msg ok">Guardado ${esc(n)} en "${esc(L.nombre)}"${Number.isFinite(p.dz) ? ` (${p.dz >= 0 ? '+' : ''}${fx(p.dz * 100, 1)} cm contra diseño)` : ''}.</div>`;
+  $('mgMsg').innerHTML = `<div class="msg ok">Guardado ${esc(n)} en "${esc(L.nombre)}"${Number.isFinite(p.dz) ? ` (${p.dz >= 0 ? '+' : ''}${fx(p.dz, 3)} m contra diseño)` : ''}.</div>`;
 });
 
 /* archivos */
