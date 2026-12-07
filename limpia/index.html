@@ -2121,7 +2121,8 @@ function dibLinea(el0) {
 function infoProy(d) { if (!d.eje) return `Sin eje · ${(d.grupos || []).length} grupos de puntos`; try { const p = Motor.proyecto(d); return `${fK(p.eje.s0)} a ${fK(p.eje.s1)} · ${(d.grupos || []).length} grupos · ${((d.taludes || {}).plantillas || []).length} taludes`; } catch (e) { return 'Con datos incompletos'; } }
 let obraSel = undefined; // undefined = ver carpetas; '' = sin obra; 'X' = obra X
 const obraDe = d => (d.obra || '').trim();
-function obrasLista() { const m = new Map(); lib.lista.forEach(d => { const o = obraDe(d); m.set(o, (m.get(o) || 0) + 1); }); return [...m.entries()].sort((a, b) => (a[0] === '') - (b[0] === '') || a[0].localeCompare(b[0], 'es')); }
+function regObra(o) { o = String(o || '').trim(); if (!o || !lib) return false; if (!Array.isArray(lib.obras)) lib.obras = []; if (lib.obras.includes(o)) return false; lib.obras.push(o); return true; }
+function obrasLista() { const m = new Map(); (lib.obras || []).forEach(o => { if (o) m.set(o, 0); }); lib.lista.forEach(d => { const o = obraDe(d); m.set(o, (m.get(o) || 0) + 1); }); return [...m.entries()].sort((a, b) => (a[0] === '') - (b[0] === '') || a[0].localeCompare(b[0], 'es')); }
 function itemProy(d, i, conObra) {
   const obras = obrasLista().map(o => o[0]).filter(Boolean), ab = i === lib.act, mas = pMas === i;
   return `<div class="pitem pcomp${ab ? ' on' : ''}" data-i="${i}"><div class="pn"><b>${esc(d.nombre || 'Sin nombre')}</b><span>${ab ? '<em class="pab">Abierto</em> · ' : ''}${conObra ? '📁 ' + esc(obraDe(d) || 'Sin obra') + ' · ' : ''}${esc(infoProy(d))}</span></div><button type="button" class="pmasb" data-mas="${i}" aria-expanded="${mas}" aria-label="Opciones de ${esc(d.nombre)}">⋯</button>${mas ? `<div class="pmas"><label>Obra <select class="pobra" data-obra="${i}" aria-label="Obra de ${esc(d.nombre)}"><option value="" ${!obraDe(d) ? 'selected' : ''}>📁 Sin obra</option>${obras.map(o => `<option value="${esc(o)}" ${obraDe(d) === o ? 'selected' : ''}>📁 ${esc(o)}</option>`).join('')}<option value="__nueva">+ Obra nueva…</option></select></label><button class="btn sec" data-borrar="${i}" aria-label="Borrar ${esc(d.nombre)}">Borrar</button></div>` : ''}</div>`;
@@ -2142,6 +2143,7 @@ function autoObras() {
 }
 function pintarLista() {
   if (lib && !lib.obrasAuto) { lib.obrasAuto = 1; const n = autoObras(); guardarLib(); if (n) setTimeout(() => { $('pMsg').innerHTML = `<div class="msg ok">Organicé ${n} proyecto${n === 1 ? '' : 's'} en carpetas por obra según su nombre. Si alguno quedó mal, tócale ⋯ y cámbialo.</div>`; }, 0); }
+  { let c = false; lib.lista.forEach(d => { if (regObra(obraDe(d))) c = true; }); if (c) guardarLib(); }
   const q = ($('pBus').value || '').trim().toLowerCase(), obras = obrasLista(), soloSin = obras.length === 1 && obras[0][0] === '';
   let h = '';
   if (q) {
@@ -2149,10 +2151,10 @@ function pintarLista() {
     h = f.length ? f.map(([d, i]) => itemProy(d, i, true)).join('') : '<p class="note">Ningún proyecto con ese nombre.</p>';
   } else if (obraSel === undefined && !soloSin) {
     const oa = obraDe(lib.lista[lib.act] || {});
-    h = obras.map(([o, n]) => `<button type="button" class="pitem pcarp${o === oa ? ' on' : ''}" data-carp="${esc(o)}"><span class="pn"><b>📁 ${esc(o || 'Sin obra')}</b><span>${n} proyecto${n === 1 ? '' : 's'}${o === oa ? ' · aquí está el abierto' : ''}</span></span><span class="pflecha">›</span></button>`).join('');
+    h = '<button type="button" class="btn sec" data-nueva-obra="1" style="justify-self:start">+ Nueva obra (carpeta)</button>' + obras.map(([o, n]) => `<button type="button" class="pitem pcarp${o === oa ? ' on' : ''}" data-carp="${esc(o)}"><span class="pn"><b>📁 ${esc(o || 'Sin obra')}</b><span>${n} proyecto${n === 1 ? '' : 's'}${o === oa ? ' · aquí está el abierto' : ''}</span></span><span class="pflecha">›</span></button>`).join('');
   } else {
     const o = soloSin ? '' : obraSel, f = lib.lista.map((d, i) => [d, i]).filter(([d]) => obraDe(d) === o);
-    if (!soloSin) h = `<div class="pcab"><button type="button" class="btn sec" data-carp-atras="1">← Todas las obras</button>${o ? '<button type="button" class="btn sec" data-ren-obra="1">✏️ Cambiar nombre de la obra</button>' : ''}</div><div class="lbl" style="margin-top:2px">📁 ${esc(o || 'Sin obra')}</div>`;
+    if (!soloSin) h = `<div class="pcab"><button type="button" class="btn sec" data-carp-atras="1">← Todas las obras</button>${o ? '<button type="button" class="btn sec" data-ren-obra="1">✏️ Cambiar nombre de la obra</button><button type="button" class="btn sec" data-bor-obra="1">🗑 Borrar obra</button>' : ''}</div><div class="lbl" style="margin-top:2px">📁 ${esc(o || 'Sin obra')}</div>`;
     h += f.length ? f.map(([d, i]) => itemProy(d, i, false)).join('') : '<p class="note">Esta obra no tiene proyectos.</p>';
   }
   $('pList').innerHTML = h;
@@ -2169,11 +2171,22 @@ $('pList').addEventListener('click', ev => {
   const mb = ev.target.closest('[data-mas]'); if (mb) { ev.stopPropagation(); const k = +mb.dataset.mas; pMas = pMas === k ? -1 : k; pintarLista(); return; }
   const c = ev.target.closest('[data-carp]'); if (c) { obraSel = c.dataset.carp; pMas = -1; pintarLista(); return; }
   if (ev.target.closest('[data-carp-atras]')) { obraSel = undefined; pintarLista(); return; }
+  if (ev.target.closest('[data-nueva-obra]')) {
+    const r = prompt('Nombre de la obra nueva (por ejemplo: Puente Bocaná)', ''); if (r === null || !r.trim()) return; const nv = r.trim();
+    const ex = obrasLista().map(x => x[0]).find(x => x && x.toLowerCase() === nv.toLowerCase()); if (ex) { obraSel = ex; pintarLista(); $('pMsg').innerHTML = `<div class="msg ok">La obra "${esc(ex)}" ya existe; aquí está.</div>`; return; }
+    regObra(nv); guardarLib(); obraSel = nv; pintarLista(); $('pMsg').innerHTML = `<div class="msg ok">Obra "${esc(nv)}" creada. Crea aquí un proyecto nuevo o pasa proyectos a esta obra con su botón ⋯.</div>`; return;
+  }
+  if (ev.target.closest('[data-bor-obra]')) {
+    const ant = obraSel; if (!ant) return; const n = lib.lista.filter(d => obraDe(d) === ant).length;
+    if (!confirm('¿Borrar la carpeta de la obra "' + ant + '"?' + (n ? '\n\nSus ' + n + ' proyecto' + (n === 1 ? '' : 's') + ' NO se borran: pasan a "Sin obra". Si quieres borrar un proyecto, hazlo con su botón ⋯.' : '\n\nEstá vacía.'))) return;
+    lib.lista.forEach(d => { if (obraDe(d) === ant) { delete d.obra; d.sinObra = true; } }); lib.obras = (lib.obras || []).filter(x => x !== ant); if (def && obraDe(def) === ant) { delete def.obra; def.sinObra = true; }
+    guardarLib(); obraSel = undefined; pMas = -1; pintarLista(); $('pMsg').innerHTML = `<div class="msg ok">Obra "${esc(ant)}" borrada.${n ? ` Sus ${n} proyecto${n === 1 ? '' : 's'} quedaron en "Sin obra".` : ''}</div>`; return;
+  }
   if (ev.target.closest('[data-ren-obra]')) {
     const ant = obraSel; if (!ant) return; const r = prompt('Nuevo nombre para la obra "' + ant + '"', ant); if (r === null) return; let nv = r.trim();
     if (!nv || nv === ant) return; const ex = obrasLista().map(x => x[0]).find(x => x && x !== ant && x.toLowerCase() === nv.toLowerCase());
     if (ex && !confirm('Ya existe la obra "' + ex + '". ¿Juntar los proyectos de "' + ant + '" en esa carpeta?')) return; if (ex) nv = ex;
-    let n = 0; lib.lista.forEach(d => { if (obraDe(d) === ant) { d.obra = nv; n++; } }); if (def && obraDe(def) === ant) def.obra = nv;
+    let n = 0; lib.lista.forEach(d => { if (obraDe(d) === ant) { d.obra = nv; n++; } }); lib.obras = (lib.obras || []).filter(x => x !== ant); regObra(nv); if (def && obraDe(def) === ant) def.obra = nv;
     guardarLib(); obraSel = nv; pintarLista(); $('pMsg').innerHTML = `<div class="msg ok">La obra "${esc(ant)}" ahora se llama "${esc(nv)}" (${n} proyecto${n === 1 ? '' : 's'}).</div>`;
   }
 }, true);
@@ -2450,7 +2463,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.44 · 7-dic-2026';
+const VERSION_APP = '2.46 · 7-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
