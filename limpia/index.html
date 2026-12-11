@@ -173,6 +173,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  <button class="dcard" data-go="t:plano"><span class="dic" style="background:#37474f"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 4h18v16H3z M3 9h7v11 M14 4v6h7 M10 14h4" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Planos DXF</b><small>Ver planos de AutoCAD, medir y replantear</small></span></button>
  <button class="dcard" data-go="t:tunel"><span class="dic" style="background:#6d4c41"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 21V11a9 9 0 0 1 18 0v10M7 21v-9a5 5 0 0 1 10 0v9M3 21h18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Túneles</b><small>Secciones, viga base y excavación</small></span></button>
  <button class="dcard" data-go="t:pilote"><span class="dic" style="background:#5e35b1"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 12L18 6" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 1.6"/><path d="M10.5 12h3M12 10.5v3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="18" cy="6" r="2" fill="#fff"/><circle cx="3.5" cy="12" r="1.4" fill="#fff"/><circle cx="14.5" cy="20.1" r="1.4" fill="#fff"/></svg></span><span><b>Centro de pilote</b><small>Mide en cualquier parte del borde y te dice a cuánto estás del centro</small></span></button>
+ <button class="dcard" data-go="t:terreno"><span class="dic" style="background:#8d6e63"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M2 18l5-7 4 4 4-6 7 9z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M2 21h20" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Terreno y volúmenes</b><small>Corte, lleno, chaflanes y masas sobre tu proyecto</small></span></button>
  <button class="dcard" data-go="t:herr"><span class="dic" style="background:#00897b"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 4h6zM21 12l-4-3v6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.5" fill="#fff"/></svg></span><span><b>Coordenadas</b><small>Convertir, distancia y azimut, punto por ángulo y distancia</small></span></button>
  </div>
 </section>
@@ -188,6 +189,8 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  <button class="ditem" data-go="t:replantear"><span><b>Replantear</b><small>Abscisa y desplazamiento, coordenadas o línea</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <button class="ditem" data-go="t:cartera"><span><b>Cartera</b><small>Eje, bordes y puntos para la estación</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <button class="ditem" data-go="v:lin"><span><b>Líneas base</b><small>Replantear respecto a una línea entre dos puntos</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+ <div class="dsec"><div class="lbl dlbl">Cálculos</div>
+ <button class="ditem" data-go="t:terreno"><span><b>Terreno y volúmenes</b><small>Corte y lleno, secciones, chaflanes, masas y comparar terrenos</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
  <div class="dsec"><div class="lbl dlbl">Ajustes de obra</div>
  <button class="ditem" data-go="v:ens"><span><b>Ensanches / anchos</b><small>Cambiar anchos entre dos abscisas</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <button class="ditem" data-go="v:emp"><span><b>Empalmes forzados</b><small>Llegar a algo ya construido</small></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
@@ -340,6 +343,10 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <div class="row"><div><label for="sE">Este estación</label><input id="sE" inputmode="decimal" autocomplete="off"></div><div><label for="sN">Norte estación</label><input id="sN" inputmode="decimal" autocomplete="off"></div></div>
    </details>
    <div class="btns"><button class="btn" id="bRep">Calcular</button></div>
+   <div id="rGiroBox" class="hide" style="margin-top:12px"><div class="lbl">Estación motorizada</div>
+    <div class="btns" style="margin-top:6px"><button class="btn sec" id="rGirar">Girar al punto</button><button class="btn sec" id="rAtr">Girar y buscar prisma (ATR)</button></div>
+    <p class="note" style="margin:6px 0 0">La estación gira sola hacia el punto calculado, usando la estación y orientación que tiene armadas. Revisa que nadie esté pegado al equipo.</p>
+    <div id="rGiroMsg" style="margin-top:6px"></div></div>
   </div>
   <div><div class="card" id="rRep"></div>
    <div class="figs"><div class="fig wide hide" id="fLin"><span class="ft">Línea base</span></div><div class="fig wide hide" id="fGrp"><span class="ft" id="fGrpT">Grupo</span></div><div class="fig wide" id="fSecR"><span class="ft">Sección transversal</span></div><div class="fig" id="fPlaR"><span class="ft">Planta</span></div><div class="fig" id="fPerR"><span class="ft">Perfil de la rasante</span></div></div></div>
@@ -465,6 +472,64 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <div class="card" id="piRes"><p class="note">Escribe el centro y un punto medido en el borde.</p></div>
    <div class="fig wide" id="fPil" style="margin-top:12px;min-height:300px"><span class="ft">Vista en planta del pilote</span></div>
   </div>
+ </div>
+</section>
+<section id="t-terreno" class="hide">
+ <button class="btn sec dback" data-go="t:vias">‹ Vías</button><h2 style="margin:10px 0">Terreno y volúmenes</h2>
+ <p class="note" style="margin:0 0 12px">Carga el terreno (de Civil 3D, del dron, de una nube de puntos o de tu levantamiento) y calcula sobre el proyecto abierto: volúmenes de corte y lleno, secciones, chaflanes, ancho de afectación, perfil y diagrama de masas.</p>
+ <div class="grid2">
+  <div class="card"><h3 style="margin-top:0">1. Terrenos</h3>
+   <div class="btns" style="margin-top:0"><label class="btn" style="display:inline-flex;align-items:center;margin:0">Cargar terreno<input type="file" id="trFile" accept=".xml,.landxml,.tif,.tiff,.csv,.txt,.xyz,.pts,.pnezd,.penzd,.asc,.las,.xlsx,.xls" class="hide"></label></div>
+   <p class="note" style="margin:6px 0 0">Sirve: <b>LandXML</b> de Civil 3D (superficie), <b>GeoTIFF</b> del dron (DTM/DSM), puntos <b>CSV/TXT/XYZ/Excel</b> y nubes <b>LAS</b>.</p>
+   <details style="margin-top:8px"><summary>Opciones al cargar</summary>
+    <label for="trSis">Coordenadas del archivo</label><select id="trSis"></select>
+    <label for="trSisP">Coordenadas de tu obra (las del proyecto)</label><select id="trSisP"></select>
+    <label for="trOrden">Orden de columnas (archivos de puntos)</label><select id="trOrden"><option value="auto">Automático (lee los títulos)</option><option value="PNEZ">Punto, Norte, Este, Cota (PNEZ)</option><option value="PENZ">Punto, Este, Norte, Cota (PENZ)</option><option value="ENZ">Este, Norte, Cota</option><option value="NEZ">Norte, Este, Cota</option></select>
+    <div class="row"><div><label for="trRes">Resolución para GeoTIFF (m)</label><input id="trRes" inputmode="decimal" value="0,5"></div><div><label for="trCelda">Adelgazar nubes cada (m)</label><input id="trCelda" inputmode="decimal" value="0,5"></div></div>
+    <label for="trLado">Lado máximo de triángulo (m, vacío = automático)</label><input id="trLado" inputmode="decimal" placeholder="automático">
+    <label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:8px"><input type="checkbox" id="trSuelo" style="width:24px;min-height:24px" checked> Nubes LAS: usar solo los puntos de suelo (clase 2) si vienen clasificados</label>
+   </details>
+   <details style="margin-top:8px"><summary>Crear el terreno con un levantamiento de CaTop</summary>
+    <label for="trLev">Levantamiento</label><select id="trLev"></select>
+    <label for="trCod">Solo estos códigos (vacío = todos los puntos con cota)</label><input id="trCod" placeholder="Ej. TN, BD, BI" autocomplete="off">
+    <div class="btns"><button class="btn sec" id="trLevOk">Crear terreno</button></div>
+   </details>
+   <div id="trMsg"></div><div class="plist" id="trLista" style="margin-top:10px"></div>
+  </div>
+  <div class="card"><h3 style="margin-top:0">2. Calcular sobre el proyecto abierto</h3>
+   <p class="note" style="margin:0" id="vProy"></p>
+   <label for="vTer">Terreno</label><select id="vTer"></select>
+   <div class="row"><div><label for="vDe">Desde abscisa</label><input id="vDe" inputmode="text"></div><div><label for="vA">Hasta abscisa</label><input id="vA" inputmode="text"></div><div><label for="vCada">Cada (m)</label><input id="vCada" inputmode="decimal" value="10"></div></div>
+   <div class="row"><div><label for="vEsp">Espesor bajo la rasante (m)</label><input id="vEsp" inputmode="decimal" value="0"></div><div><label for="vFac">Factor del corte para el lleno</label><input id="vFac" inputmode="decimal" value="1"></div></div>
+   <p class="note" style="margin:4px 0 0">Espesor 0 = volúmenes hasta la <b>rasante</b>. Pon el espesor del pavimento para calcular hasta la <b>subrasante</b>. El factor (por ejemplo 0,85) dice cuánto del material cortado sirve como lleno compactado; solo afecta el diagrama de masas.</p>
+   <div class="btns"><button class="btn" id="vCalc">Calcular</button></div><div id="vMsg"></div>
+  </div>
+ </div>
+ <div id="vOut" class="hide">
+  <div class="card" style="margin-top:16px" id="vRes"></div>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><h3 style="margin-top:0">Sección</h3>
+    <div class="btns" style="margin-top:0;align-items:center"><button class="btn sec" id="vSecAnt" aria-label="Sección anterior">‹</button><select id="vSecSel" style="flex:1;min-width:140px"></select><button class="btn sec" id="vSecSig" aria-label="Sección siguiente">›</button></div>
+    <div class="fig wide" id="fVSec" style="margin-top:10px;min-height:300px"></div><div id="vSecTxt" class="note"></div>
+   </div>
+   <div class="card"><h3 style="margin-top:0">Gráficas</h3>
+    <select id="vGraf"><option value="perfil">Perfil: rasante y terreno en el eje</option><option value="masas">Diagrama de masas</option><option value="areas">Áreas de corte y lleno</option><option value="ancho">Ancho de afectación</option></select>
+    <div class="fig wide" id="fVGraf" style="margin-top:10px;min-height:300px"></div>
+   </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3 style="margin-top:0">Tabla por abscisa</h3>
+   <div class="btns" style="margin-top:0"><button class="btn" id="vXls">Exportar a Excel</button><button class="btn sec" id="vChaf">Exportar chaflanes para la estación</button></div>
+   <div class="scroll" style="margin-top:12px"><table id="vTab"></table></div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3 style="margin-top:0">3. Comparar dos terrenos (antes y después)</h3>
+  <p class="note" style="margin:0">Volumen movido entre dos terrenos: dos vuelos del dron, terreno natural contra lo construido, o un acopio de material.</p>
+  <div class="row"><div><label for="cmpA">Antes</label><select id="cmpA"></select></div><div><label for="cmpB">Después</label><select id="cmpB"></select></div></div>
+  <label for="cmpZona">Zona</label><select id="cmpZona"><option value="todo">Todo lo que tengan en común</option><option value="corr">Corredor del proyecto abierto</option><option value="grp">Dentro de un grupo de puntos (polígono)</option></select>
+  <div id="cmpCorr" class="hide"><div class="row"><div><label for="cmpDe">Desde abscisa</label><input id="cmpDe" inputmode="text"></div><div><label for="cmpHa">Hasta abscisa</label><input id="cmpHa" inputmode="text"></div><div><label for="cmpAn">Ancho a cada lado (m)</label><input id="cmpAn" inputmode="decimal" value="20"></div></div></div>
+  <div id="cmpGrpBox" class="hide"><label for="cmpGrp">Grupo de puntos (sus puntos en orden forman el borde)</label><select id="cmpGrp"></select></div>
+  <label for="cmpPaso">Malla de cálculo (m)</label><input id="cmpPaso" inputmode="decimal" value="0,5">
+  <div class="btns"><button class="btn" id="cmpOk">Comparar</button></div><div id="cmpRes"></div>
  </div>
 </section>
 <section id="t-plano" class="hide">
@@ -1208,6 +1273,270 @@ const Tunel = (() => {
   return { CAPAS, encadenar, muestrear, espejo, agrandar, mezclaSec, seccionEn, desplEn, distancia, dentro, vigasPol, piezaPts, plantilla, polsDXF, marco, aGlobal, aLocal, leerDXF, mismaForma };
 })();
 
+// Terreno: superficies (TIN y grilla), lectores (LandXML, puntos, LAS, GeoTIFF), secciones y volúmenes
+/*! Delaunator v5 — ISC License, Copyright (c) Mapbox. Incluye robust-predicates (dominio público). */
+const Delaunator = (function () { var module = { exports: {} }, exports = module.exports, define;
+!function(t,s){"object"==typeof exports&&"undefined"!=typeof module?module.exports=s():"function"==typeof define&&define.amd?define(s):(t="undefined"!=typeof globalThis?globalThis:t||self).Delaunator=s()}(this,function(){"use strict";const t=11102230246251565e-32,s=134217729,i=(3+8*t)*t;function e(t,s,i,e,n){let h,r,l,o,a=s[0],f=e[0],c=0,u=0;f>a==f>-a?(h=a,a=s[++c]):(h=f,f=e[++u]);let _=0;if(c<t&&u<i)for(f>a==f>-a?(r=a+h,l=h-(r-a),a=s[++c]):(r=f+h,l=h-(r-f),f=e[++u]),h=r,0!==l&&(n[_++]=l);c<t&&u<i;)f>a==f>-a?(r=h+a,o=r-h,l=h-(r-o)+(a-o),a=s[++c]):(r=h+f,o=r-h,l=h-(r-o)+(f-o),f=e[++u]),h=r,0!==l&&(n[_++]=l);for(;c<t;)r=h+a,o=r-h,l=h-(r-o)+(a-o),a=s[++c],h=r,0!==l&&(n[_++]=l);for(;u<i;)r=h+f,o=r-h,l=h-(r-o)+(f-o),f=e[++u],h=r,0!==l&&(n[_++]=l);return 0===h&&0!==_||(n[_++]=h),_}function n(t){return new Float64Array(t)}const h=n(4),r=n(8),l=n(12),o=n(16),a=n(4);function f(t,n,f,c,u,_){const d=(n-_)*(f-u),g=(t-u)*(c-_),y=d-g,w=Math.abs(d+g);return Math.abs(y)>=33306690738754716e-32*w?y:-function(t,n,f,c,u,_,d){let g,y,w,b,A,k,x,M,S,p,T,z,U,m,K,L,v,F;const I=t-u,P=f-u,E=n-_,H=c-_;m=I*H,k=s*I,x=k-(k-I),M=I-x,k=s*H,S=k-(k-H),p=H-S,K=M*p-(m-x*S-M*S-x*p),L=E*P,k=s*E,x=k-(k-E),M=E-x,k=s*P,S=k-(k-P),p=P-S,v=M*p-(L-x*S-M*S-x*p),T=K-v,A=K-T,h[0]=K-(T+A)+(A-v),z=m+T,A=z-m,U=m-(z-A)+(T-A),T=U-L,A=U-T,h[1]=U-(T+A)+(A-L),F=z+T,A=F-z,h[2]=z-(F-A)+(T-A),h[3]=F;let N=function(t,s){let i=s[0];for(let e=1;e<t;e++)i+=s[e];return i}(4,h),j=22204460492503146e-32*d;if(N>=j||-N>=j)return N;if(A=t-I,g=t-(I+A)+(A-u),A=f-P,w=f-(P+A)+(A-u),A=n-E,y=n-(E+A)+(A-_),A=c-H,b=c-(H+A)+(A-_),0===g&&0===y&&0===w&&0===b)return N;if(j=11093356479670487e-47*d+i*Math.abs(N),N+=I*b+H*g-(E*w+P*y),N>=j||-N>=j)return N;m=g*H,k=s*g,x=k-(k-g),M=g-x,k=s*H,S=k-(k-H),p=H-S,K=M*p-(m-x*S-M*S-x*p),L=y*P,k=s*y,x=k-(k-y),M=y-x,k=s*P,S=k-(k-P),p=P-S,v=M*p-(L-x*S-M*S-x*p),T=K-v,A=K-T,a[0]=K-(T+A)+(A-v),z=m+T,A=z-m,U=m-(z-A)+(T-A),T=U-L,A=U-T,a[1]=U-(T+A)+(A-L),F=z+T,A=F-z,a[2]=z-(F-A)+(T-A),a[3]=F;const q=e(4,h,4,a,r);m=I*b,k=s*I,x=k-(k-I),M=I-x,k=s*b,S=k-(k-b),p=b-S,K=M*p-(m-x*S-M*S-x*p),L=E*w,k=s*E,x=k-(k-E),M=E-x,k=s*w,S=k-(k-w),p=w-S,v=M*p-(L-x*S-M*S-x*p),T=K-v,A=K-T,a[0]=K-(T+A)+(A-v),z=m+T,A=z-m,U=m-(z-A)+(T-A),T=U-L,A=U-T,a[1]=U-(T+A)+(A-L),F=z+T,A=F-z,a[2]=z-(F-A)+(T-A),a[3]=F;const D=e(q,r,4,a,l);m=g*b,k=s*g,x=k-(k-g),M=g-x,k=s*b,S=k-(k-b),p=b-S,K=M*p-(m-x*S-M*S-x*p),L=y*w,k=s*y,x=k-(k-y),M=y-x,k=s*w,S=k-(k-w),p=w-S,v=M*p-(L-x*S-M*S-x*p),T=K-v,A=K-T,a[0]=K-(T+A)+(A-v),z=m+T,A=z-m,U=m-(z-A)+(T-A),T=U-L,A=U-T,a[1]=U-(T+A)+(A-L),F=z+T,A=F-z,a[2]=z-(F-A)+(T-A),a[3]=F;const B=e(D,l,4,a,o);return o[B-1]}(t,n,f,c,u,_,w)}const c=Math.pow(2,-52),u=new Uint32Array(512);class _{static from(t,s=A,i=k){const e=t.length,n=new Float64Array(2*e);for(let h=0;h<e;h++){const e=t[h];n[2*h]=s(e),n[2*h+1]=i(e)}return new _(n)}constructor(t){const s=t.length>>1;if(s>0&&"number"!=typeof t[0])throw new Error("Expected coords to contain numbers.");this.coords=t;const i=Math.max(2*s-5,0);this._triangles=new Uint32Array(3*i),this._halfedges=new Int32Array(3*i),this._hashSize=Math.ceil(Math.sqrt(s)),this._hullPrev=new Uint32Array(s),this._hullNext=new Uint32Array(s),this._hullTri=new Uint32Array(s),this._hullHash=new Int32Array(this._hashSize),this._ids=new Uint32Array(s),this._dists=new Float64Array(s),this.trianglesLen=0,this._cx=0,this._cy=0,this._hullStart=0,this.hull=this._triangles,this.triangles=this._triangles,this.halfedges=this._halfedges,this.update()}update(){const{coords:t,_hullPrev:s,_hullNext:i,_hullTri:e,_hullHash:n}=this,h=t.length>>1;let r=1/0,l=1/0,o=-1/0,a=-1/0;for(let s=0;s<h;s++){const i=t[2*s],e=t[2*s+1];i<r&&(r=i),e<l&&(l=e),i>o&&(o=i),e>a&&(a=e),this._ids[s]=s}const u=(r+o)/2,_=(l+a)/2;let g=0,b=0,A=0;for(let s=0,i=1/0;s<h;s++){const e=d(u,_,t[2*s],t[2*s+1]);e<i&&(g=s,i=e)}const k=t[2*g],x=t[2*g+1];for(let s=0,i=1/0;s<h;s++){if(s===g)continue;const e=d(k,x,t[2*s],t[2*s+1]);e<i&&e>0&&(b=s,i=e)}let M=t[2*b],S=t[2*b+1],p=1/0;for(let s=0;s<h;s++){if(s===g||s===b)continue;const i=y(k,x,M,S,t[2*s],t[2*s+1]);i<p&&(A=s,p=i)}let T=t[2*A],z=t[2*A+1];if(p===1/0){for(let s=0;s<h;s++)this._dists[s]=t[2*s]-t[0]||t[2*s+1]-t[1];w(this._ids,this._dists,0,h-1);const s=new Uint32Array(h);let i=0;for(let t=0,e=-1/0;t<h;t++){const n=this._ids[t],h=this._dists[n];h>e&&(s[i++]=n,e=h)}return this.hull=s.subarray(0,i),this.triangles=new Uint32Array(0),void(this.halfedges=new Int32Array(0))}if(f(k,x,M,S,T,z)<0){const t=b,s=M,i=S;b=A,M=T,S=z,A=t,T=s,z=i}const U=function(t,s,i,e,n,h){const r=i-t,l=e-s,o=n-t,a=h-s,f=r*r+l*l,c=o*o+a*a,u=.5/(r*a-l*o);return{x:t+(a*f-l*c)*u,y:s+(r*c-o*f)*u}}(k,x,M,S,T,z);this._cx=U.x,this._cy=U.y;for(let s=0;s<h;s++)this._dists[s]=d(t[2*s],t[2*s+1],U.x,U.y);w(this._ids,this._dists,0,h-1),this._hullStart=g;let m=3;i[g]=s[A]=b,i[b]=s[g]=A,i[A]=s[b]=g,e[g]=0,e[b]=1,e[A]=2,n.fill(-1),n[this._hashKey(k,x)]=g,n[this._hashKey(M,S)]=b,n[this._hashKey(T,z)]=A,this.trianglesLen=0,this._addTriangle(g,b,A,-1,-1,-1);for(let h=0,r=0,l=0;h<this._ids.length;h++){const o=this._ids[h],a=t[2*o],u=t[2*o+1];if(h>0&&Math.abs(a-r)<=c&&Math.abs(u-l)<=c)continue;if(r=a,l=u,o===g||o===b||o===A)continue;let _=0;for(let t=0,s=this._hashKey(a,u);t<this._hashSize&&(_=n[(s+t)%this._hashSize],-1===_||_===i[_]);t++);_=s[_];let d,y=_;for(;d=i[y],f(a,u,t[2*y],t[2*y+1],t[2*d],t[2*d+1])>=0;)if(y=d,y===_){y=-1;break}if(-1===y)continue;let w=this._addTriangle(y,o,i[y],-1,-1,e[y]);e[o]=this._legalize(w+2),e[y]=w,m++;let k=i[y];for(;d=i[k],f(a,u,t[2*k],t[2*k+1],t[2*d],t[2*d+1])<0;)w=this._addTriangle(k,o,d,e[o],-1,e[k]),e[o]=this._legalize(w+2),i[k]=k,m--,k=d;if(y===_)for(;d=s[y],f(a,u,t[2*d],t[2*d+1],t[2*y],t[2*y+1])<0;)w=this._addTriangle(d,o,y,-1,e[y],e[d]),this._legalize(w+2),e[d]=w,i[y]=y,m--,y=d;this._hullStart=s[o]=y,i[y]=s[k]=o,i[o]=k,n[this._hashKey(a,u)]=o,n[this._hashKey(t[2*y],t[2*y+1])]=y}this.hull=new Uint32Array(m);for(let t=0,s=this._hullStart;t<m;t++)this.hull[t]=s,s=i[s];this.triangles=this._triangles.subarray(0,this.trianglesLen),this.halfedges=this._halfedges.subarray(0,this.trianglesLen)}_hashKey(t,s){return Math.floor(function(t,s){const i=t/(Math.abs(t)+Math.abs(s));return(s>0?3-i:1+i)/4}(t-this._cx,s-this._cy)*this._hashSize)%this._hashSize}_legalize(t){const{_triangles:s,_halfedges:i,coords:e}=this;let n=0,h=0;for(;;){const r=i[t],l=t-t%3;if(h=l+(t+2)%3,-1===r){if(0===n)break;t=u[--n];continue}const o=r-r%3,a=l+(t+1)%3,f=o+(r+2)%3,c=s[h],_=s[t],d=s[a],y=s[f];if(g(e[2*c],e[2*c+1],e[2*_],e[2*_+1],e[2*d],e[2*d+1],e[2*y],e[2*y+1])){s[t]=y,s[r]=c;const e=i[f];if(-1===e){let s=this._hullStart;do{if(this._hullTri[s]===f){this._hullTri[s]=t;break}s=this._hullPrev[s]}while(s!==this._hullStart)}this._link(t,e),this._link(r,i[h]),this._link(h,f);const l=o+(r+1)%3;n<u.length&&(u[n++]=l)}else{if(0===n)break;t=u[--n]}}return h}_link(t,s){this._halfedges[t]=s,-1!==s&&(this._halfedges[s]=t)}_addTriangle(t,s,i,e,n,h){const r=this.trianglesLen;return this._triangles[r]=t,this._triangles[r+1]=s,this._triangles[r+2]=i,this._link(r,e),this._link(r+1,n),this._link(r+2,h),this.trianglesLen+=3,r}}function d(t,s,i,e){const n=t-i,h=s-e;return n*n+h*h}function g(t,s,i,e,n,h,r,l){const o=t-r,a=s-l,f=i-r,c=e-l,u=n-r,_=h-l,d=f*f+c*c,g=u*u+_*_;return o*(c*g-d*_)-a*(f*g-d*u)+(o*o+a*a)*(f*_-c*u)<0}function y(t,s,i,e,n,h){const r=i-t,l=e-s,o=n-t,a=h-s,f=r*r+l*l,c=o*o+a*a,u=.5/(r*a-l*o),_=(a*f-l*c)*u,d=(r*c-o*f)*u;return _*_+d*d}function w(t,s,i,e){if(e-i<=20)for(let n=i+1;n<=e;n++){const e=t[n],h=s[e];let r=n-1;for(;r>=i&&s[t[r]]>h;)t[r+1]=t[r--];t[r+1]=e}else{let n=i+1,h=e;b(t,i+e>>1,n),s[t[i]]>s[t[e]]&&b(t,i,e),s[t[n]]>s[t[e]]&&b(t,n,e),s[t[i]]>s[t[n]]&&b(t,i,n);const r=t[n],l=s[r];for(;;){do{n++}while(s[t[n]]<l);do{h--}while(s[t[h]]>l);if(h<n)break;b(t,n,h)}t[i+1]=t[h],t[h]=r,e-n+1>=h-i?(w(t,s,n,e),w(t,s,i,h-1)):(w(t,s,i,h-1),w(t,s,n,e))}}function b(t,s,i){const e=t[s];t[s]=t[i],t[i]=e}function A(t){return t[0]}function k(t){return t[1]}return _});
+
+return module.exports; })();
+const Terreno = (() => {
+  // ================= superficies =================
+  // TIN: { tipo:'tin', x:Float64Array, y:Float64Array, z:Float64Array, t:Uint32Array (3 por triángulo), ext:[x0,y0,x1,y1] }
+  // Grilla: { tipo:'grilla', x0, y0 (esquina superior izquierda), dx, dy (>0), nc, nr, z:Float32Array (fila 0 = norte), nd }
+  // Las coordenadas guardadas están en el sistema del ARCHIVO; sup.tr convierte (E,N) del proyecto al del archivo.
+  function extDe(x, y) { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (let i = 0; i < x.length; i++) { if (x[i] < x0) x0 = x[i]; if (x[i] > x1) x1 = x[i]; if (y[i] < y0) y0 = y[i]; if (y[i] > y1) y1 = y[i]; } return [x0, y0, x1, y1]; }
+  function indexar(s) { // malla de cubetas con los triángulos que tocan cada celda
+    if (s.tipo !== 'tin' || s._idx) return s;
+    const { x, y, t } = s, nt = t.length / 3, [x0, y0, x1, y1] = s.ext, W = Math.max(x1 - x0, 1e-6), H = Math.max(y1 - y0, 1e-6);
+    const nb = Math.max(1, Math.min(2048, Math.round(Math.sqrt(nt / 2)))), cw = Math.max(W, H) / nb, nx = Math.max(1, Math.ceil(W / cw)), ny = Math.max(1, Math.ceil(H / cw));
+    const cnt = new Uint32Array(nx * ny + 1), rango = (i) => { const a = t[3 * i], b = t[3 * i + 1], c = t[3 * i + 2];
+      const ix0 = Math.max(0, Math.floor((Math.min(x[a], x[b], x[c]) - x0) / cw)), ix1 = Math.min(nx - 1, Math.floor((Math.max(x[a], x[b], x[c]) - x0) / cw));
+      const iy0 = Math.max(0, Math.floor((Math.min(y[a], y[b], y[c]) - y0) / cw)), iy1 = Math.min(ny - 1, Math.floor((Math.max(y[a], y[b], y[c]) - y0) / cw)); return [ix0, ix1, iy0, iy1]; };
+    for (let i = 0; i < nt; i++) { const [a, b, c, d] = rango(i); for (let iy = c; iy <= d; iy++) for (let ix = a; ix <= b; ix++) cnt[iy * nx + ix + 1]++; }
+    for (let k = 1; k < cnt.length; k++) cnt[k] += cnt[k - 1];
+    const lst = new Uint32Array(cnt[cnt.length - 1]), pos = cnt.slice(0, nx * ny);
+    for (let i = 0; i < nt; i++) { const [a, b, c, d] = rango(i); for (let iy = c; iy <= d; iy++) for (let ix = a; ix <= b; ix++) lst[pos[iy * nx + ix]++] = i; }
+    s._idx = { cw, nx, ny, cnt, lst }; return s;
+  }
+  function zTin(s, X, Y) {
+    const { x, y, z, t } = s, I = indexar(s)._idx, ix = Math.floor((X - s.ext[0]) / I.cw), iy = Math.floor((Y - s.ext[1]) / I.cw);
+    if (ix < 0 || iy < 0 || ix >= I.nx || iy >= I.ny) return NaN;
+    const k = iy * I.nx + ix;
+    for (let j = I.cnt[k]; j < I.cnt[k + 1]; j++) {
+      const i = I.lst[j], a = t[3 * i], b = t[3 * i + 1], c = t[3 * i + 2];
+      const d = (y[b] - y[c]) * (x[a] - x[c]) + (x[c] - x[b]) * (y[a] - y[c]); if (!d) continue;
+      const l1 = ((y[b] - y[c]) * (X - x[c]) + (x[c] - x[b]) * (Y - y[c])) / d, l2 = ((y[c] - y[a]) * (X - x[c]) + (x[a] - x[c]) * (Y - y[c])) / d, l3 = 1 - l1 - l2, e = -1e-9;
+      if (l1 >= e && l2 >= e && l3 >= e) return l1 * z[a] + l2 * z[b] + l3 * z[c];
+    }
+    return NaN;
+  }
+  function zGrilla(s, X, Y) { // bilineal entre centros de celda
+    const fx = (X - s.x0) / s.dx - 0.5, fy = (s.y0 - Y) / s.dy - 0.5, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
+    const g = (c, r) => { if (c < 0 || r < 0 || c >= s.nc || r >= s.nr) return NaN; const q = s.z[r * s.nc + c]; return (q === s.nd || !Number.isFinite(q) || q < -1e30) ? NaN : q; };
+    const a = g(i, j), b = g(i + 1, j), c = g(i, j + 1), d = g(i + 1, j + 1);
+    if ([a, b, c, d].every(Number.isFinite)) return a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v;
+    // borde o hueco: la celda más cercana con dato
+    const ci = Math.round(fx), rj = Math.round(fy); return g(ci, rj);
+  }
+  function z(s, E, N) { let X = E, Y = N; if (s.tr) { const p = s.tr(E, N); X = p[0]; Y = p[1]; } X -= s.dE || 0; Y -= s.dN || 0; const r = s.tipo === 'grilla' ? zGrilla(s, X, Y) : zTin(s, X, Y); return r + (s.dZ || 0); }
+  // ---- construir ----
+  function tinDePuntos(x, y, zz, opc = {}) { // Delaunay, quitando triángulos con lados muy largos (bordes cóncavos)
+    const n = x.length; if (n < 3) throw new Error('Hacen falta al menos 3 puntos con cota para armar el terreno.');
+    const co = new Float64Array(2 * n), ox = x[0], oy = y[0]; for (let i = 0; i < n; i++) { co[2 * i] = x[i] - ox; co[2 * i + 1] = y[i] - oy; }
+    const t = new Delaunator(co).triangles; let lmax = opc.ladoMax;
+    if (!(lmax > 0)) { // automático: 6 veces la mediana de los lados
+      const ls = []; const paso = Math.max(1, Math.floor(t.length / 3 / 20000)); for (let i = 0; i < t.length; i += 3 * paso) { const a = t[i], b = t[i + 1]; ls.push(Math.hypot(x[a] - x[b], y[a] - y[b])); }
+      ls.sort((p, q) => p - q); lmax = (ls[ls.length >> 1] || 1) * 6;
+    }
+    const keep = []; for (let i = 0; i < t.length; i += 3) { const a = t[i], b = t[i + 1], c = t[i + 2]; if (Math.hypot(x[a] - x[b], y[a] - y[b]) <= lmax && Math.hypot(x[b] - x[c], y[b] - y[c]) <= lmax && Math.hypot(x[c] - x[a], y[c] - y[a]) <= lmax) keep.push(a, b, c); }
+    const X = Float64Array.from(x), Y = Float64Array.from(y);
+    return { tipo: 'tin', x: X, y: Y, z: Float64Array.from(zz), t: Uint32Array.from(keep), ext: extDe(X, Y), ladoMax: lmax };
+  }
+  function adelgazar(x, y, zz, celda) { // un punto (promedio) por celda: para nubes muy densas
+    if (!(celda > 0)) return { x, y, z: zz };
+    const m = new Map(); for (let i = 0; i < x.length; i++) { const k = Math.floor(x[i] / celda) * 1e7 + Math.floor(y[i] / celda); let a = m.get(k); if (!a) m.set(k, a = [0, 0, 0, 0]); a[0] += x[i]; a[1] += y[i]; a[2] += zz[i]; a[3]++; }
+    const X = new Float64Array(m.size), Y = new Float64Array(m.size), Z = new Float64Array(m.size); let j = 0; for (const a of m.values()) { X[j] = a[0] / a[3]; Y[j] = a[1] / a[3]; Z[j] = a[2] / a[3]; j++; }
+    return { x: X, y: Y, z: Z };
+  }
+  // ================= lectores =================
+  function landXML(txt) { // superficies TIN (Pnts + Faces). LandXML guarda "N E Z".
+    const out = [], reS = /<Surface\b([^>]*)>([\s\S]*?)<\/Surface>/g; let m;
+    while ((m = reS.exec(txt))) {
+      const nom = (m[1].match(/name="([^"]*)"/) || [])[1] || 'Superficie', body = m[2], ids = new Map(), X = [], Y = [], Z = [], T = [];
+      const reP = /<P\b[^>]*\bid="([^"]+)"[^>]*>([^<]+)<\/P>/g; let p;
+      while ((p = reP.exec(body))) { const v = p[2].trim().split(/[\s,]+/).map(Number); if (v.length < 3 || !v.slice(0, 3).every(Number.isFinite)) continue; ids.set(p[1], X.length); Y.push(v[0]); X.push(v[1]); Z.push(v[2]); }
+      const reF = /<F\b([^>]*)>([^<]+)<\/F>/g; let f;
+      while ((f = reF.exec(body))) { if (/\bi="1"/.test(f[1])) continue; const v = f[2].trim().split(/\s+/); const a = ids.get(v[0]), b = ids.get(v[1]), c = ids.get(v[2]); if (a === undefined || b === undefined || c === undefined) continue; T.push(a, b, c); }
+      if (!X.length) continue;
+      const x = Float64Array.from(X), y = Float64Array.from(Y);
+      out.push(T.length ? { nombre: nom, sup: { tipo: 'tin', x, y, z: Float64Array.from(Z), t: Uint32Array.from(T), ext: extDe(x, y) } } : { nombre: nom, pts: { x: X, y: Y, z: Z } });
+    }
+    if (!out.length) { // sin superficies: CgPoints sueltos
+      const X = [], Y = [], Z = [], re = /<CgPoint\b[^>]*>([^<]+)<\/CgPoint>/g; let c; while ((c = re.exec(txt))) { const v = c[1].trim().split(/\s+/).map(Number); if (v.length >= 3 && v.every(Number.isFinite)) { Y.push(v[0]); X.push(v[1]); Z.push(v[2]); } }
+      if (X.length >= 3) out.push({ nombre: 'Puntos del LandXML', pts: { x: X, y: Y, z: Z } });
+    }
+    return out;
+  }
+  // texto de puntos: orden 'auto' | 'ENZ' | 'NEZ' | 'PNEZ' | 'PENZ'
+  function puntosTexto(txt, orden = 'auto') {
+    const lin = txt.split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^[#;\/]/.test(l)); if (!lin.length) throw new Error('El archivo está vacío.');
+    const sep = l => { if (l.includes(';')) return l.split(';'); if (l.includes('\t')) return l.split('\t'); if ((l.match(/,/g) || []).length >= 2) return l.split(','); return l.split(/\s+/); };
+    const numv = c => { const t = String(c).trim().replace(/\s/g, ''); if (/^-?\d+,\d+$/.test(t)) return +t.replace(',', '.'); return t === '' ? NaN : +t; };
+    let col = null, ini = 0; const h = sep(lin[0]).map(c => c.trim().toLowerCase());
+    if (h.some(c => c && !Number.isFinite(numv(c))) && h.filter(c => Number.isFinite(numv(c))).length < 2) { // encabezado
+      const busca = re => h.findIndex(c => re.test(c)); const e = busca(/^(e|x|este|east|easting)$/), n = busca(/^(n|y|norte|north|northing)$/), zc = busca(/^(z|cota|elev|elevaci[oó]n|elevation|h|altura)$/);
+      if (e >= 0 && n >= 0 && zc >= 0) col = { e, n, z: zc }; ini = 1;
+    }
+    const filas = lin.slice(ini).map(sep);
+    if (!col) {
+      let o = orden;
+      if (o === 'auto') { const f = filas[0].map(numv), nn = f.filter(Number.isFinite).length; o = (!Number.isFinite(f[0]) || (filas[0].length >= 4 && Number.isInteger(f[0]) && Math.abs(f[0]) < 1e5 && nn >= 4)) ? 'PNEZ' : 'ENZ'; }
+      col = { ENZ: { e: 0, n: 1, z: 2 }, NEZ: { e: 1, n: 0, z: 2 }, PNEZ: { e: 2, n: 1, z: 3 }, PENZ: { e: 1, n: 2, z: 3 } }[o]; if (!col) throw new Error('Orden de columnas no reconocido.'); col.orden = o;
+    }
+    const X = [], Y = [], Z = []; let malas = 0;
+    filas.forEach(f => { const e = numv(f[col.e]), n = numv(f[col.n]), zz = numv(f[col.z]); if ([e, n, zz].every(Number.isFinite)) { X.push(e); Y.push(n); Z.push(zz); } else malas++; });
+    return { x: X, y: Y, z: Z, malas, orden: col.orden || 'encabezado' };
+  }
+  function las(buf, soloSuelo) { // LAS 1.0–1.4 sin comprimir
+    const v = new DataView(buf); if (String.fromCharCode(v.getUint8(0), v.getUint8(1), v.getUint8(2), v.getUint8(3)) !== 'LASF') throw new Error('No es un archivo LAS. Si es LAZ (comprimido), conviértelo a LAS o expórtalo como puntos XYZ.');
+    const off = v.getUint32(96, true), fmt = v.getUint8(104) & 0x3f, len = v.getUint16(105, true); let n = v.getUint32(107, true);
+    const vmin = v.getUint8(25); if (!n && vmin >= 4) n = Number(v.getBigUint64(247, true));
+    const sx = v.getFloat64(131, true), sy = v.getFloat64(139, true), sz = v.getFloat64(147, true), ox = v.getFloat64(155, true), oy = v.getFloat64(163, true), oz = v.getFloat64(171, true);
+    const cls = i => fmt >= 6 ? v.getUint8(off + i * len + 16) : (v.getUint8(off + i * len + 15) & 31);
+    let suelo = 0; if (soloSuelo) for (let i = 0; i < n; i += Math.max(1, Math.floor(n / 5000))) if (cls(i) === 2) suelo++;
+    const filtra = soloSuelo && suelo > 0, X = [], Y = [], Z = [];
+    for (let i = 0; i < n; i++) { const p = off + i * len; if (p + 12 > buf.byteLength) break; if (filtra && cls(i) !== 2) continue; X.push(v.getInt32(p, true) * sx + ox); Y.push(v.getInt32(p + 4, true) * sy + oy); Z.push(v.getInt32(p + 8, true) * sz + oz); }
+    return { x: X, y: Y, z: Z, filtrado: filtra };
+  }
+  // ---- GeoTIFF (DTM). leer(off,len) -> Promise<ArrayBuffer>. Lee por bloques y promedia a la resolución pedida ----
+  async function geotiff(leer, tam, opc = {}) {
+    const h0 = new DataView(await leer(0, 16)), le = h0.getUint16(0) === 0x4949; if (!le && h0.getUint16(0) !== 0x4d4d) throw new Error('No es un archivo TIFF.');
+    const big = h0.getUint16(2, le) === 43; if (!big && h0.getUint16(2, le) !== 42) throw new Error('No es un archivo TIFF.');
+    let ifdOff = big ? Number(h0.getBigUint64(8, le)) : h0.getUint32(4, le); const ifds = [];
+    const TS = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 16: 8, 17: 8, 18: 8 };
+    while (ifdOff && ifds.length < 30) {
+      const nb = big ? 8 : 2, hd = new DataView(await leer(ifdOff, nb)), n = big ? Number(hd.getBigUint64(0, le)) : hd.getUint16(0, le), es = big ? 20 : 12;
+      const d = new DataView(await leer(ifdOff + nb, n * es + (big ? 8 : 4))), tags = {};
+      for (let i = 0; i < n; i++) {
+        const o = i * es, tag = d.getUint16(o, le), typ = d.getUint16(o + 2, le), cnt = big ? Number(d.getBigUint64(o + 4, le)) : d.getUint32(o + 4, le), sz = (TS[typ] || 1) * cnt, inl = sz <= (big ? 8 : 4);
+        let dv, base; if (inl) { dv = d; base = o + (big ? 12 : 8); } else { const vo = big ? Number(d.getBigUint64(o + 12, le)) : d.getUint32(o + 8, le); if (sz > 64e6) continue; dv = new DataView(await leer(vo, sz)); base = 0; }
+        const val = []; const lim = typ === 2 ? cnt : Math.min(cnt, 5e6);
+        if (typ === 2) { let s = ''; for (let k = 0; k < cnt; k++) { const c = dv.getUint8(base + k); if (c) s += String.fromCharCode(c); } tags[tag] = s; continue; }
+        for (let k = 0; k < lim; k++) { const p = base + k * (TS[typ] || 1); val.push(typ === 3 ? dv.getUint16(p, le) : typ === 4 || typ === 13 ? dv.getUint32(p, le) : typ === 16 ? Number(dv.getBigUint64(p, le)) : typ === 12 ? dv.getFloat64(p, le) : typ === 11 ? dv.getFloat32(p, le) : typ === 1 || typ === 7 ? dv.getUint8(p) : typ === 8 ? dv.getInt16(p, le) : typ === 9 ? dv.getInt32(p, le) : typ === 5 ? dv.getUint32(p, le) / (dv.getUint32(p + 4, le) || 1) : dv.getUint8(p)); }
+        tags[tag] = val;
+      }
+      ifds.push(tags); const nx = ifdOff + nb + n * es; const dn = new DataView(await leer(nx, big ? 8 : 4)); ifdOff = big ? Number(dn.getBigUint64(0, le)) : dn.getUint32(0, le);
+    }
+    const t0 = ifds[0], g = k => t0[k] && t0[k][0];
+    const W = g(256), H = g(257), esc = t0[33550], tie = t0[33922], mtx = t0[34264];
+    let ox, oy, px, py; if (esc && tie) { px = esc[0]; py = esc[1]; ox = tie[3] - tie[0] * px; oy = tie[4] + tie[1] * py; } else if (mtx) { px = mtx[0]; py = -mtx[5]; ox = mtx[3]; oy = mtx[7]; if (Math.abs(mtx[1]) > 1e-9 || Math.abs(mtx[4]) > 1e-9) throw new Error('El GeoTIFF está rotado; expórtalo sin rotación (norte arriba).'); } else throw new Error('El TIFF no trae georreferencia (no es un GeoTIFF).');
+    // GeoKeys: sistema y si el píxel es "punto" (RasterPixelIsPoint)
+    let epsg = null, pixPunto = false, geografico = false; const gk = t0[34735]; if (gk) for (let i = 4; i + 3 < gk.length; i += 4) { const id = gk[i], loc = gk[i + 1], val = gk[i + 3]; if (loc !== 0) continue; if (id === 3072) epsg = val; if (id === 2048 && !epsg) epsg = val; if (id === 1024 && val === 2) geografico = true; if (id === 1025 && val === 2) pixPunto = true; }
+    if (Math.abs(px) < 0.01 && Math.abs(ox) <= 180 && Math.abs(oy) <= 90) geografico = true;
+    if (pixPunto) { ox -= px / 2; oy += py / 2; }
+    const nodata = t0[42113] !== undefined ? parseFloat(t0[42113]) : NaN;
+    // elegir resolución: la vista reducida más gruesa cuyo píxel no pase de la resolución pedida
+    const res = (opc.res > 0 ? opc.res : 0.5) / (geografico ? 111320 : 1); let use = t0, f = 1;
+    ifds.forEach(t => { const w = t[256] && t[256][0]; if (!w || (t[254] && !(t[254][0] & 1)) || (t[254] && (t[254][0] & 4))) return; const ff = W / w; if (px * ff <= res * 1.0001 && ff > f) { use = t; f = ff; } });
+    const U = k => use[k] && use[k][0], uw = U(256), uh = U(257), bps = (use[258] || [32])[0], cmp = U(259) || 1, pred = U(317) || 1, sf = (use[339] || [bps === 32 || bps === 64 ? 3 : 1])[0], spp = U(277) || 1, plan = U(284) || 1;
+    if (![1, 5, 8, 32946, 32773].includes(cmp)) throw new Error(cmp === 50000 || cmp === 34887 ? 'Este GeoTIFF está comprimido con ZSTD o LERC. Expórtalo con compresión DEFLATE, LZW o sin comprimir (en Global Mapper o QGIS).' : 'Compresión del TIFF no soportada (' + cmp + '). Expórtalo con DEFLATE, LZW o sin comprimir.');
+    const upx = px * (W / uw), upy = py * (H / uh), agr = Math.max(1, Math.round(res / upx));
+    const onc = Math.ceil(uw / agr), onr = Math.ceil(uh / agr); if (onc * onr > 40e6) throw new Error(`El terreno quedaría de ${onc}×${onr} celdas: demasiado grande. Sube la resolución de trabajo (por ejemplo a ${(res * 2).toFixed(2)} m).`);
+    const suma = new Float64Array(onc * onr), cuenta = new Uint32Array(onc * onr);
+    const tile = !!use[322], bw = tile ? U(322) : uw, bh = tile ? U(323) : (U(278) || uh), offs = use[tile ? 324 : 273], cnts = use[tile ? 325 : 279], nbx = Math.ceil(uw / bw);
+    const bpsB = bps / 8, leerV = (dv, i) => sf === 3 ? (bps === 64 ? dv.getFloat64(i * 8, true) : dv.getFloat32(i * 4, true)) : sf === 2 ? (bps === 16 ? dv.getInt16(i * 2, true) : bps === 32 ? dv.getInt32(i * 4, true) : dv.getInt8(i)) : (bps === 16 ? dv.getUint16(i * 2, true) : bps === 32 ? dv.getUint32(i * 4, true) : dv.getUint8(i));
+    for (let b = 0; b < offs.length; b++) {
+      if (plan === 2 && b >= offs.length / spp) break; // solo la primera banda
+      if (!cnts[b]) continue;
+      let raw = new Uint8Array(await leer(offs[b], cnts[b]));
+      if (cmp === 8 || cmp === 32946) raw = await inflar(raw); else if (cmp === 5) raw = lzw(raw); else if (cmp === 32773) raw = packbits(raw);
+      const filas = tile ? bh : Math.min(bh, uh - b * bh), ncol = bw, stride = ncol * (plan === 1 ? spp : 1);
+      // a little-endian para leer con DataView(true) (el predictor 3 ya deja los bytes en orden little-endian)
+      if (pred !== 3 && !le && bpsB > 1) for (let i = 0; i + bpsB <= raw.length; i += bpsB) raw.subarray(i, i + bpsB).reverse();
+      if (pred === 2) { const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); for (let r = 0; r < filas; r++) for (let c = spp; c < stride; c++) { const i = r * stride + c, j = i - spp; if (bps === 8) raw[i] = (raw[i] + raw[j]) & 255; else if (bps === 16) dv.setUint16(i * 2, (dv.getUint16(i * 2, true) + dv.getUint16(j * 2, true)) & 65535, true); else if (bps === 32) dv.setUint32(i * 4, (dv.getUint32(i * 4, true) + dv.getUint32(j * 4, true)) >>> 0, true); } }
+      if (pred === 3) { const out = new Uint8Array(raw.length), rb = stride * bpsB; for (let r = 0; r < filas; r++) { const row = raw.subarray(r * rb, (r + 1) * rb); for (let i = spp; i < rb; i++) row[i] = (row[i] + row[i - spp]) & 255; for (let c = 0; c < stride; c++) for (let k = 0; k < bpsB; k++) out[r * rb + c * bpsB + bpsB - 1 - k] = row[k * stride + c]; } raw = out; }
+      const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), cx0 = tile ? (b % nbx) * bw : 0, ry0 = tile ? Math.floor(b / nbx) * bh : b * bh;
+      for (let r = 0; r < filas; r++) { const R = ry0 + r; if (R >= uh) break; const orow = Math.floor(R / agr) * onc;
+        for (let c = 0; c < ncol; c++) { const C = cx0 + c; if (C >= uw) break; const idx = r * stride + c * (plan === 1 ? spp : 1); if ((idx + 1) * bpsB > raw.length) continue; const q = leerV(dv, idx);
+          if (!Number.isFinite(q) || q === nodata || q < -1e30 || (Number.isFinite(nodata) && Math.abs(q - nodata) < 1e-6)) continue; const o = orow + Math.floor(C / agr); suma[o] += q; cuenta[o]++; } }
+      if (opc.progreso && b % 16 === 0) opc.progreso(b / offs.length);
+    }
+    const zz = new Float32Array(onc * onr); let validas = 0; for (let i = 0; i < zz.length; i++) { if (cuenta[i]) { zz[i] = suma[i] / cuenta[i]; validas++; } else zz[i] = -3.4e38; }
+    if (!validas) throw new Error('El GeoTIFF no tiene celdas con cota (todo es "sin dato").');
+    const dx = upx * agr, dy = upy * agr;
+    return { sup: { tipo: 'grilla', x0: ox, y0: oy, dx, dy, nc: onc, nr: onr, z: zz, nd: -3.4e38 }, epsg, geografico, pxOrig: px, validas };
+  }
+  async function inflar(u8) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('Este navegador no puede descomprimir el TIFF (DEFLATE). Actualiza Chrome.');
+    for (const fmt of ['deflate', 'deflate-raw']) { try { const st = new Blob([u8]).stream().pipeThrough(new DecompressionStream(fmt)); return new Uint8Array(await new Response(st).arrayBuffer()); } catch (e) {} }
+    throw new Error('No se pudo descomprimir un bloque del TIFF.');
+  }
+  function lzw(inp) {
+    const out = []; let dict = [], bits = 9, pos = 0, prev = null; const reset = () => { dict = []; for (let i = 0; i < 256; i++) dict.push([i]); dict.push(null, null); bits = 9; };
+    const leerC = () => { let c = 0; for (let i = 0; i < bits; i++) { const by = inp[(pos + i) >> 3]; if (by === undefined) return 257; c = (c << 1) | ((by >> (7 - ((pos + i) & 7))) & 1); } pos += bits; return c; };
+    reset();
+    for (;;) { const c = leerC(); if (c === 257) break; if (c === 256) { reset(); prev = null; continue; }
+      let w; if (c < dict.length && dict[c]) w = dict[c]; else if (prev) w = prev.concat(prev[0]); else break;
+      for (let i = 0; i < w.length; i++) out.push(w[i]); if (prev) dict.push(prev.concat(w[0])); prev = w;
+      if (dict.length + 1 >= (1 << bits) && bits < 12) bits++; }
+    return Uint8Array.from(out);
+  }
+  function packbits(inp) { const out = []; for (let i = 0; i < inp.length;) { const n = (inp[i] << 24) >> 24; i++; if (n >= 0) { for (let k = 0; k <= n; k++) out.push(inp[i++]); } else if (n !== -128) { const b = inp[i++]; for (let k = 0; k < 1 - n; k++) out.push(b); } } return Uint8Array.from(out); }
+  // ================= secciones y volúmenes =================
+  // perfil del terreno a lo largo de la normal del eje en la abscisa s: devuelve función d -> z
+  function perfilT(P, sup, s) { return d => { const p = P.punto(s, d); return z(sup, p.E, p.N); }; }
+  // corte de la línea de talud (pts [x,z] desde el borde) con el terreno zt(x). tipo corte: talud sube hasta alcanzar el terreno
+  function cruceTalud(pts, zt, tipo, xmax = 150, h = 0.1) {
+    const zT = x => { for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [a, za] = pts[i - 1], [b, zb] = pts[i]; return b === a ? zb : za + (zb - za) * (x - a) / (b - a); } return pts[pts.length - 1][1]; };
+    const sg = tipo === 'corte' ? 1 : -1; let xa = 0, fa = sg * (zT(0) - zt(0));
+    if (!Number.isFinite(fa)) return { x: NaN, sinTerreno: true };
+    if (fa >= 0) return { x: 0, z: zT(0) };
+    for (let x = h; x <= xmax + 1e-9; x += h) { const t = zt(x); if (!Number.isFinite(t)) return { x: NaN, sinTerreno: true, hasta: xa }; const fb = sg * (zT(x) - t); if (fb >= 0) { const xx = xa + (x - xa) * (-fa) / (fb - fa); return { x: xx, z: zT(xx) }; } xa = x; fa = fb; }
+    return { x: NaN, noCorta: true };
+  }
+  // integra (arriba - abajo)+ y (abajo - arriba)+ entre dos polilíneas muestreadas en las mismas x
+  function areas(xs, zd, zt) { let c = 0, l = 0; for (let i = 1; i < xs.length; i++) { const h = xs[i] - xs[i - 1]; if (!(h > 0)) continue; const a = zt[i - 1] - zd[i - 1], b = zt[i] - zd[i]; if (!Number.isFinite(a) || !Number.isFinite(b)) continue;
+      if (a >= 0 && b >= 0) c += (a + b) / 2 * h; else if (a <= 0 && b <= 0) l += -(a + b) / 2 * h; else { const xc = h * a / (a - b); if (a > 0) { c += a * xc / 2; l += -b * (h - xc) / 2; } else { l += -a * xc / 2; c += b * (h - xc) / 2; } } }
+    return { corte: c, lleno: l }; }
+  // sección completa. tpara(s, lado) -> {corte, lleno} plantillas. opc: { esp (espesor bajo rasante), h (paso), xmax }
+  function seccion(P, sup, s, tpara, opc = {}) {
+    const c = P.sec(s), esp = opc.esp || 0, h = opc.h || 0.1, zt = perfilT(P, sup, s), r = { s, wI: c.wI, wD: c.wD, avisos: [] };
+    const zr = d => P.cotaDiseno(s, d); r.zEje = zr(0); r.zTEje = zt(0);
+    const lado = (sg, w, lab) => {
+      const z0 = zr(sg * w), zt0 = zt(sg * w), o = { w, z0, zt0 };
+      if (!Number.isFinite(zt0)) { o.sinTerreno = true; r.avisos.push(`sin terreno en el borde ${lab}`); return o; }
+      o.tipo = zt0 >= z0 ? 'corte' : 'lleno'; const pl = tpara ? tpara(s, sg < 0 ? 'izq' : 'der')[o.tipo] : null;
+      if (!pl) { o.sinTalud = true; o.pts = [[0, z0]]; o.x = 0; o.dist = w; o.zc = z0; r.avisos.push(`falta talud de ${o.tipo} ${lab}`); return o; }
+      o.pl = pl; o.pts = Motor.polTalud(pl, z0); const k = cruceTalud(o.pts, x => zt(sg * (w + x)), o.tipo, opc.xmax || 150, h);
+      if (!Number.isFinite(k.x)) { o.noCorta = !k.sinTerreno; o.sinTerreno = !!k.sinTerreno; r.avisos.push(k.sinTerreno ? `el terreno no alcanza el chaflán ${lab}` : `el talud no corta el terreno ${lab}`); o.x = NaN; return o; }
+      o.x = k.x; o.zc = k.z; o.dist = w + k.x; return o;
+    };
+    r.I = lado(-1, c.wI, 'izquierdo'); r.D = lado(1, c.wD, 'derecho');
+    // polilínea de diseño (d, z) de chaflán a chaflán; bajo la calzada, a la subrasante si hay espesor
+    const dis = [], talPts = (o, sg) => { const out = []; if (!o.pts) return out; const xs = Number.isFinite(o.x) ? o.x : 0; for (const [x, zz] of o.pts) { if (x >= xs) break; out.push([sg * (o.w + x), zz]); } if (Number.isFinite(o.x)) out.push([sg * (o.w + o.x), o.zc]); return out; };
+    const tI = talPts(r.I, -1).reverse(), tD = talPts(r.D, 1);
+    dis.push(...tI); const quiebres = [-c.wI, 0, c.wD]; if (esp > 0) dis.push([-c.wI, zr(-c.wI)]); quiebres.forEach(d => dis.push([d, zr(d) - esp])); if (esp > 0) dis.push([c.wD, zr(c.wD)]); dis.push(...tD);
+    r.dis = dis.filter((p, i) => !i || Math.abs(p[0] - dis[i - 1][0]) > 1e-9 || Math.abs(p[1] - dis[i - 1][1]) > 1e-9);
+    const dI = Number.isFinite(r.I.x) ? -(c.wI + r.I.x) : -c.wI, dD = Number.isFinite(r.D.x) ? c.wD + r.D.x : c.wD; r.dI = dI; r.dD = dD;
+    // área entre diseño y terreno, tramo por tramo (los escalones verticales de la subrasante no aportan área)
+    const xs = new Set([dI, dD]); for (let d = Math.ceil(dI / h) * h; d < dD; d += h) xs.add(+d.toFixed(6)); r.dis.forEach(p => { if (p[0] > dI && p[0] < dD) xs.add(p[0]); });
+    const X = [...xs].sort((a, b) => a - b), ZT = X.map(zt); let ac = 0, al = 0;
+    for (let i = 1; i < X.length; i++) { const xa = X[i - 1], xb = X[i], hh = xb - xa; if (!(hh > 1e-12)) continue; const [da, db] = pieza(r.dis, xa, xb), a = ZT[i - 1] - da, b = ZT[i] - db; if (!Number.isFinite(a) || !Number.isFinite(b)) continue;
+      if (a >= 0 && b >= 0) ac += (a + b) / 2 * hh; else if (a <= 0 && b <= 0) al += -(a + b) / 2 * hh; else { const xc = hh * a / (a - b); if (a > 0) { ac += a * xc / 2; al += -b * (hh - xc) / 2; } else { al += -a * xc / 2; ac += b * (hh - xc) / 2; } } }
+    r.aCorte = ac; r.aLleno = al; r.ancho = dD - dI; r.tSec = X.map((d, i) => [d, ZT[i]]);
+    return r;
+  }
+  function pieza(pl, xa, xb) { // valores en xa y xb del tramo de la polilínea que contiene (xa,xb)
+    const xm = (xa + xb) / 2; let i = 1; while (i < pl.length - 1 && !(xm <= pl[i][0] && pl[i][0] - pl[i - 1][0] > 1e-12)) i++;
+    if (xm < pl[0][0]) return [pl[0][1], pl[0][1]]; if (xm > pl[pl.length - 1][0]) { const zz = pl[pl.length - 1][1]; return [zz, zz]; }
+    const [a, za] = pl[i - 1], [b, zb] = pl[i], f = x => b - a > 1e-12 ? za + (zb - za) * (x - a) / (b - a) : zb; return [f(xa), f(xb)];
+  }
+  function volumenes(P, sup, tpara, opc = {}) {
+    const s0 = opc.s0, s1 = opc.s1, paso = opc.paso || 10, ss = []; let s = s0; ss.push(s0); s = Math.ceil((s0 + 1e-9) / paso) * paso; while (s < s1 - 1e-6) { ss.push(s); s += paso; } if (s1 > s0) ss.push(s1);
+    const filas = []; let vc = 0, vl = 0, desc = 0, masa = 0; const fe = opc.factor > 0 ? opc.factor : 1;
+    ss.forEach((s, i) => {
+      const r = seccion(P, sup, s, tpara, opc); r.vC = 0; r.vL = 0; r.vDesc = 0;
+      if (i) { const p = filas[i - 1], L = s - p.s, ok = x => Number.isFinite(x) ? x : 0; r.vC = (ok(p.aCorte) + ok(r.aCorte)) / 2 * L; r.vL = (ok(p.aLleno) + ok(r.aLleno)) / 2 * L; r.vDesc = (ok(p.ancho) + ok(r.ancho)) / 2 * L; }
+      vc += r.vC; vl += r.vL; desc += r.vDesc; masa += r.vC * fe - r.vL; r.accC = vc; r.accL = vl; r.masa = masa; r.descAcc = desc; filas.push(r);
+      if (opc.progreso) opc.progreso(i / ss.length);
+    });
+    return { filas, vCorte: vc, vLleno: vl, descapote: desc, masa, factor: fe };
+  }
+  // diferencia entre dos superficies (antes A, después B) en una malla; dentro(E,N) limita la zona
+  function diferencia(A, B, opc) {
+    const [x0, y0, x1, y1] = opc.ext, p = opc.paso || 0.5, a = p * p; let corte = 0, lleno = 0, area = 0, n = 0;
+    for (let y = y0 + p / 2; y < y1; y += p) for (let x = x0 + p / 2; x < x1; x += p) { if (opc.dentro && !opc.dentro(x, y)) continue; const za = z(A, x, y), zb = z(B, x, y); if (!Number.isFinite(za) || !Number.isFinite(zb)) continue; const d = zb - za; if (d < 0) corte += -d * a; else lleno += d * a; area += a; n++; }
+    return { corte, lleno, area, celdas: n };
+  }
+  function extProy(sup) { // extensión aproximada en coordenadas del archivo
+    if (sup.tipo === 'grilla') return [sup.x0, sup.y0 - sup.nr * sup.dy, sup.x0 + sup.nc * sup.dx, sup.y0]; return sup.ext;
+  }
+  // para guardar en IndexedDB (sin funciones ni índice)
+  function empacar(sup) { const o = { ...sup }; delete o._idx; delete o.tr; return o; }
+  return { z, tinDePuntos, adelgazar, landXML, puntosTexto, las, geotiff, lzw, packbits, seccion, volumenes, diferencia, cruceTalud, areas, extProy, empacar, indexar };
+})();
+if (typeof module !== 'undefined') module.exports = Terreno;
+
 </script>
 <script>
 const LIBKEY = 'catop.limpia.lib';
@@ -1477,7 +1806,7 @@ function replantear() {
     if (modo === 'L') { const l = lineas()[+$('lSel').value], Ll = Math.hypot(l.B.E - l.A.E, l.B.N - l.A.N), uE = (l.B.E - l.A.E) / Ll, uN = (l.B.N - l.A.N) / Ll, a1 = (pE - l.A.E) * uE + (pN - l.A.N) * uN, o1 = (pE - l.A.E) * uN - (pN - l.A.N) * uE; h += `<p class="note">El prisma está a ${fx(a1, 2)} m desde A y ${fx(Math.abs(o1), 2)} m a la ${o1 < 0 ? 'izquierda' : 'derecha'} de la línea.</p>`; }
     vista.prismaEN = { E: pE, N: pN };
   } else vista.prismaEN = null;
-  r.innerHTML = h; vista.objetivo = { E: p.E, N: p.N }; vista.replantear = P.eje && modo !== 'L' ? { s, d, marca: true, tol: 0.01, prisma } : null; redibujar();
+  r.innerHTML = h; vista.objetivo = { E: p.E, N: p.N, Z: zd }; vista.replantear = P.eje && modo !== 'L' ? { s, d, marca: true, tol: 0.01, prisma } : null; redibujar();
 }
 ['rS', 'rD', 'pE', 'pN', 'pZ', 'sE', 'sN'].forEach(i => $(i).addEventListener('input', replantear));
 ['cE', 'cN'].forEach(i => $(i).addEventListener('input', () => { selP = null; pintarChips(); replantear(); }));
@@ -2463,7 +2792,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.46 · 7-dic-2026';
+const VERSION_APP = '2.48 · 10-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -2499,9 +2828,9 @@ $('ajVib').addEventListener('change', () => { cfg.vib = $('ajVib').checked; guar
 $('ajGuardarCods').addEventListener('click', () => { cfg.cods = $('ajCods').value.trim(); guardarCfg(); pintarLev(); $('ajGuardarCods').textContent = 'Guardado ✓'; setTimeout(() => { $('ajGuardarCods').textContent = 'Guardar códigos'; }, 1500); });
 
 /* navegación */
-const SECS = ['inicio', 'vias', 'puentes', 'medir', 'replantear', 'cartera', 'dovelas', 'tunel', 'mapa', 'plano', 'herr', 'pilote', 'levantar', 'archivos', 'ajustes'];
+const SECS = ['inicio', 'vias', 'puentes', 'medir', 'replantear', 'cartera', 'dovelas', 'tunel', 'mapa', 'plano', 'herr', 'pilote', 'terreno', 'levantar', 'archivos', 'ajustes'];
 const BNAV = { medir: 'medir', levantar: 'levantar', archivos: 'archivos', ajustes: 'ajustes' };
-const NOMT = { pilote: 'Centro de pilote', medir: '¿Dónde estoy?', replantear: 'Replantear', cartera: 'Cartera', dovelas: 'Dovelas', tunel: 'Túnel', levantar: 'Levantamiento' };
+const NOMT = { terreno: 'Terreno y volúmenes', pilote: 'Centro de pilote', medir: '¿Dónde estoy?', replantear: 'Replantear', cartera: 'Cartera', dovelas: 'Dovelas', tunel: 'Túnel', levantar: 'Levantamiento' };
 ir = t => {
   if (navListo && !navBloq) { const a = SECS.find(x => !$('t-' + x).classList.contains('hide')); if (a && a !== t) { NAVP.push(a); if (NAVP.length > 30) NAVP.shift(); } if (t === 'inicio') NAVP.length = 0; navGuardia(); }
   SECS.forEach(x => $('t-' + x).classList.toggle('hide', x !== t));
@@ -2515,6 +2844,7 @@ ir = t => {
   if (t === 'mapa') abrirMapa();
   if (t === 'plano') abrirPlano();
   if (t === 'pilote') piAbrir();
+  if (t === 'terreno') trAbrir();
   if (t === 'herr') abrirHerr();
   if (typeof estFab === 'function') estFab();
   if (t === 'medir') mgNumSig();
@@ -2999,7 +3329,7 @@ function esperar(f, ms) { return new Promise(res => { const t = setTimeout(() =>
 function leerGeoCOMCoord(l) { const m = l.match(/^%R1P,\d+,\d+(?:,\d+)?:(-?\d+),([-\d.eE+]+),([-\d.eE+]+),([-\d.eE+]+)/); if (!m) return null; return { rc: +m[1], E: +m[2], N: +m[3], Z: +m[4] }; }
 
 const ESTSEC = ['medir', 'levantar', 'replantear', 'tunel', 'plano', 'pilote'];
-function estFab() { const b = $('estFab'); if (b) b.classList.toggle('hide', !(estPort && ESTSEC.includes(secActual()))); }
+function estFab() { const b = $('estFab'); if (b) b.classList.toggle('hide', !(estPort && ESTSEC.includes(secActual()))); const g = $('rGiroBox'); if (g) g.classList.toggle('hide', !estPort); }
 let estMidiendo = false;
 async function estMedir(prueba) { // pide una medida a la estación; devuelve {E,N,Z,sd?} o lanza error
   if (!estPort) throw new Error('La estación no está conectada.');
@@ -4268,6 +4598,271 @@ $('piOk').addEventListener('click', piCalc);
 $('piAdd').addEventListener('click', () => { const E = num($('piE').value), N = num($('piN').value); if (!Number.isFinite(E) || !Number.isFinite(N)) { $('piRes').insertAdjacentHTML('afterbegin', '<div class="msg err">Primero escribe o mide el punto del borde.</div>'); return; } PIL.pts.push({ E, N }); piGuardar(); $('piE').value = ''; $('piN').value = ''; piZ = NaN; piCalc(); });
 $('piLimpiar').addEventListener('click', () => { PIL.pts = []; piGuardar(); piCalc(); });
 $('piRes').addEventListener('click', ev => { const b = ev.target.closest('[data-pib]'); if (!b) return; PIL.pts.splice(+b.dataset.pib, 1); piGuardar(); piCalc(); });
+
+/* ---------- terreno y volúmenes ---------- */
+const IDB3 = { db: null, abrir() { return this.db ? Promise.resolve(this.db) : new Promise((res, rej) => { const r = indexedDB.open('catop-terrenos', 1); r.onupgradeneeded = () => r.result.createObjectStore('ter', { keyPath: 'id' }); r.onsuccess = () => { this.db = r.result; res(this.db); }; r.onerror = () => rej(r.error); }); },
+  async op(modo, f) { const db = await this.abrir(); return new Promise((res, rej) => { const tx = db.transaction('ter', modo), r = f(tx.objectStore('ter')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); }); },
+  todas() { return this.op('readonly', s => s.getAll()); }, uno(id) { return this.op('readonly', s => s.get(id)); }, poner(c) { return this.op('readwrite', s => s.put(c)); }, quitar(id) { return this.op('readwrite', s => s.delete(id)); } };
+const EPSG_SIS = { 9377: 'ctm12', 3116: 'bog', 3115: 'oes', 3114: 'ooe', 3117: 'ece', 3118: 'ees', 32617: 'utm17', 32618: 'utm18', 32619: 'utm19', 32718: 'utm18s', 4326: 'geo', 4686: 'geo' };
+let TRS = [], trCache = new Map(), VR = null, vSecI = 0;
+const trMsg = (h, ok) => { $('trMsg').innerHTML = h ? `<div class="msg ${ok ? 'ok' : 'err'}">${h}</div>` : ''; };
+const sisN = k => k === 'geo' ? 'Geográficas (latitud y longitud)' : (SISTEMAS[k] || {}).n || k;
+function trSisSel() {
+  const ops = Object.keys(SISTEMAS).map(k => `<option value="${k}">${esc(SISTEMAS[k].n)}</option>`).join('');
+  const sp = cfg.tr_sisP || sisAct() || 'ctm12';
+  $('trSis').innerHTML = '<option value="igual">Las mismas de la obra (no convertir)</option><option value="auto">Automático (lo que diga el GeoTIFF)</option>' + ops + '<option value="geo">Geográficas (latitud y longitud)</option>';
+  $('trSis').value = cfg.tr_sis || 'auto'; $('trSisP').innerHTML = ops; $('trSisP').value = sp;
+}
+function trTransf(fs, ps) { // función (E,N) de la obra -> coordenadas del archivo
+  if (!fs || fs === 'igual' || fs === ps) return null;
+  return (E, N) => { const g = enSis(ps, () => ctmAGeo(E, N)); if (fs === 'geo') return [g.lon, g.lat]; const p = enSis(fs, () => geoACTM(g.lat, g.lon)); return [p.E, p.N]; };
+}
+function aObra(x, y, fs, ps) { // convierte arreglos de puntos del archivo a la obra
+  if (!fs || fs === 'igual' || fs === 'auto' || fs === ps) return;
+  for (let i = 0; i < x.length; i++) { const g = fs === 'geo' ? { lon: x[i], lat: y[i] } : enSis(fs, () => ctmAGeo(x[i], y[i])), p = enSis(ps, () => geoACTM(g.lat, g.lon)); x[i] = p.E; y[i] = p.N; }
+}
+async function trCargarLista() { try { TRS = ((await IDB3.todas()) || []).sort((a, b) => (b.creado || 0) - (a.creado || 0)); } catch (e) { TRS = []; trMsg('No se pudo abrir el almacenamiento de terrenos de este navegador.'); } trPintar(); }
+function trInfo(t) { const s = t.sup; return (s.tipo === 'grilla' ? `Malla ${s.nc}×${s.nr} celdas de ${fx(s.dx, 2)} m` : `${(s.x.length).toLocaleString('es-CO')} puntos · ${(s.t.length / 3).toLocaleString('es-CO')} triángulos`) + (t.fs && t.fs !== 'igual' && t.fs !== t.ps ? ` · convertido de ${sisN(t.fs)}` : '') + (t.dZ ? ` · ajuste de cota ${t.dZ > 0 ? '+' : ''}${fx(t.dZ, 3)} m` : ''); }
+function trPintar() {
+  $('trLista').innerHTML = TRS.length ? TRS.map(t => `<div class="pitem" style="flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${esc(t.nombre)}</b><br><span class="note">${esc(trInfo(t))}</span></div><button class="btn sec" data-trk="${esc(t.id)}">Comprobar</button><button class="btn sec" data-trz="${esc(t.id)}">Ajustar cota</button><button class="btn sec" data-trb="${esc(t.id)}">Borrar</button></div>`).join('') : '<p class="note" style="margin:0">Todavía no has cargado ningún terreno.</p>';
+  const ops = TRS.map(t => `<option value="${esc(t.id)}">${esc(t.nombre)}</option>`).join('') || '<option value="">— carga un terreno —</option>';
+  for (const k of ['vTer', 'cmpA', 'cmpB']) { const v = $(k).value; $(k).innerHTML = ops; if (TRS.some(t => t.id === v)) $(k).value = v; }
+  if (TRS.length > 1 && $('cmpA').value === $('cmpB').value) $('cmpB').value = TRS[TRS.length > 1 ? 1 : 0].id;
+}
+async function trSup(id) { // superficie lista para consultar (con conversión y ajustes)
+  if (trCache.has(id)) return trCache.get(id);
+  const t = TRS.find(x => x.id === id) || await IDB3.uno(id); if (!t) throw new Error('No encontré ese terreno.');
+  const s = t.sup; s.tr = t.sup.tipo === 'grilla' ? trTransf(t.fs, t.ps) : null; s._fs = t.fs; s._ps = t.ps; s.dZ = t.dZ || 0; if (s.tipo === 'tin') Terreno.indexar(s);
+  trCache.set(id, s); return s;
+}
+async function trGuardar(nombre, sup, fs, ps, extra = {}) {
+  const t = { id: 'ter' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nombre, sup: Terreno.empacar(sup), fs, ps, dZ: 0, creado: Date.now(), ...extra };
+  await IDB3.poner(t); TRS.unshift(t); trPintar(); $('vTer').value = t.id; return t;
+}
+function trTinDe(pts, nombre, fs, ps, nota) {
+  let { x, y, z } = pts; x = Float64Array.from(x); y = Float64Array.from(y); z = Float64Array.from(z); aObra(x, y, fs, ps);
+  const n0 = x.length, cel = num($('trCelda').value); if (n0 > 150000 || cel > 0 && n0 > 20000) ({ x, y, z } = Terreno.adelgazar(x, y, z, cel > 0 ? cel : 0.5));
+  if (x.length > 400000) throw new Error(`Quedan ${x.length.toLocaleString('es-CO')} puntos: demasiados para el celular. Sube "Adelgazar nubes cada" (por ejemplo a 1 m).`);
+  const sup = Terreno.tinDePuntos(x, y, z, { ladoMax: num($('trLado').value) });
+  return { sup, msg: `${esc(nombre)}: ${n0.toLocaleString('es-CO')} puntos${x.length < n0 ? ` (adelgazados a ${x.length.toLocaleString('es-CO')})` : ''}, ${(sup.t.length / 3).toLocaleString('es-CO')} triángulos${nota ? ' · ' + nota : ''}.` };
+}
+$('trFile').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; const ext = (f.name.split('.').pop() || '').toLowerCase(), base = f.name.replace(/\.[^.]+$/, '');
+  let fs = $('trSis').value; const ps = $('trSisP').value; cfg.tr_sis = fs; cfg.tr_sisP = ps; guardarCfg();
+  trMsg(`Leyendo ${esc(f.name)}…`, true); await new Promise(r => setTimeout(r, 30));
+  try {
+    if (ext === 'tif' || ext === 'tiff') {
+      const leer = (o, l) => f.slice(o, o + l).arrayBuffer();
+      const r = await Terreno.geotiff(leer, f.size, { res: num($('trRes').value), progreso: p => { $('trMsg').innerHTML = `<div class="msg ok">Leyendo el GeoTIFF… ${Math.round(p * 100)} %</div>`; } });
+      if (fs === 'auto') { fs = r.geografico ? 'geo' : EPSG_SIS[r.epsg]; if (!fs) { if (r.epsg) throw new Error(`El GeoTIFF está en EPSG:${r.epsg}, que no reconozco. Escoge a mano en "Coordenadas del archivo".`); fs = 'igual'; } }
+      const t = await trGuardar(base, r.sup, fs, ps); trCache.delete(t.id);
+      trMsg(`Terreno "${esc(base)}" cargado: malla de ${r.sup.nc}×${r.sup.nr} celdas de ${fx(r.sup.dx, 2)} m${r.epsg ? ` · EPSG:${r.epsg}` : ''}${fs !== 'igual' && fs !== ps ? ` · convertido de ${esc(sisN(fs))} a ${esc(sisN(ps))}` : ''}. Revisa con "Comprobar" contra puntos medidos.`, true);
+    } else if (ext === 'las') {
+      if (fs === 'auto') fs = 'igual';
+      const p = Terreno.las(await f.arrayBuffer(), $('trSuelo').checked), r = trTinDe(p, base, fs, ps, p.filtrado ? 'solo puntos de suelo' : '');
+      await trGuardar(base, r.sup, fs, ps); trMsg(r.msg, true);
+    } else if (ext === 'xml' || ext === 'landxml') {
+      if (fs === 'auto') fs = 'igual'; const L = Terreno.landXML(await f.text()); if (!L.length) throw new Error('El LandXML no trae superficies (Surfaces) ni puntos. En Civil 3D exporta la superficie del terreno.');
+      const msgs = [];
+      for (const s of L) { let sup = s.sup; if (sup) { aObra(sup.x, sup.y, fs, ps); sup.ext = [Math.min(...sup.x), Math.min(...sup.y), Math.max(...sup.x), Math.max(...sup.y)]; msgs.push(`${esc(s.nombre)}: ${sup.x.length.toLocaleString('es-CO')} puntos, ${(sup.t.length / 3).toLocaleString('es-CO')} triángulos`); } else { const r = trTinDe(s.pts, s.nombre, fs, ps); sup = r.sup; msgs.push(r.msg); }
+        await trGuardar(L.length > 1 ? `${base} · ${s.nombre}` : (s.nombre && s.nombre !== 'Superficie' ? s.nombre : base), sup, fs, ps); }
+      trMsg('Cargado: ' + msgs.join(' · '), true);
+    } else if (ext === 'xlsx' || ext === 'xls') {
+      if (typeof XLSX === 'undefined') throw new Error('No se pudo cargar el lector de Excel. Guarda la hoja como CSV.');
+      if (fs === 'auto') fs = 'igual'; const H = leerHoja(await f.arrayBuffer()), txt = H[0].filas.filter(r => r && r.some(v => v !== null && v !== '')).map(r => r.map(v => v == null ? '' : String(v)).join(';')).join('\n');
+      const p = Terreno.puntosTexto(txt, $('trOrden').value), r = trTinDe(p, base, fs, ps, `columnas ${p.orden}`); await trGuardar(base, r.sup, fs, ps); trMsg(r.msg + (p.malas ? ` Se saltaron ${p.malas} filas sin números.` : ''), true);
+    } else if (ext === 'asc') {
+      if (fs === 'auto') fs = 'igual'; const sup = ascGrid(await f.text()); await trGuardar(base, sup, fs, ps); trMsg(`Terreno "${esc(base)}" cargado: malla ${sup.nc}×${sup.nr} de ${fx(sup.dx, 2)} m.`, true);
+    } else {
+      if (fs === 'auto') fs = 'igual'; const p = Terreno.puntosTexto(await f.text(), $('trOrden').value), r = trTinDe(p, base, fs, ps, `columnas ${p.orden}`);
+      await trGuardar(base, r.sup, fs, ps); trMsg(r.msg + (p.malas ? ` Se saltaron ${p.malas} filas sin números.` : ''), true);
+    }
+  } catch (e) { trMsg(esc(e.message || String(e))); }
+});
+function ascGrid(txt) { // ESRI ASCII grid
+  const L = txt.split(/\r?\n/), h = {}; let i = 0; for (; i < L.length; i++) { const m = L[i].trim().match(/^([a-z_]+)\s+(\S+)$/i); if (!m) break; h[m[1].toLowerCase()] = +m[2]; }
+  const nc = h.ncols, nr = h.nrows, c = h.cellsize, nd = h.nodata_value ?? -9999; if (!(nc > 0 && nr > 0 && c > 0)) throw new Error('El archivo ASC no tiene el encabezado de malla (ncols, nrows, cellsize).');
+  const x0 = h.xllcorner ?? (h.xllcenter - c / 2), y0 = (h.yllcorner ?? (h.yllcenter - c / 2)) + nr * c, z = new Float32Array(nc * nr); let k = 0;
+  for (; i < L.length && k < z.length; i++) for (const v of L[i].trim().split(/\s+/)) { if (v === '') continue; const q = +v; z[k++] = q === nd ? -3.4e38 : q; }
+  return { tipo: 'grilla', x0, y0, dx: c, dy: c, nc, nr, z, nd: -3.4e38 };
+}
+$('trLevOk').addEventListener('click', async () => {
+  const L = lev.lista[+$('trLev').value]; if (!L) { trMsg('No hay levantamientos.'); return; }
+  const cods = $('trCod').value.split(/[,;\s]+/).map(c => c.trim().toUpperCase()).filter(Boolean), pts = L.pts.filter(p => Number.isFinite(p.Z) && Number.isFinite(p.E) && Number.isFinite(p.N) && (!cods.length || cods.includes(String(p.c || '').toUpperCase())));
+  if (pts.length < 3) { trMsg(`Ese levantamiento tiene ${pts.length} puntos con cota${cods.length ? ' con esos códigos' : ''}. Hacen falta al menos 3.`); return; }
+  try { const ps = $('trSisP').value, sup = Terreno.tinDePuntos(pts.map(p => p.E), pts.map(p => p.N), pts.map(p => p.Z), { ladoMax: num($('trLado').value) }); await trGuardar(L.nombre + (cods.length ? ' (' + cods.join(', ') + ')' : ''), sup, 'igual', ps); trMsg(`Terreno creado con ${pts.length} puntos del levantamiento "${esc(L.nombre)}" (${(sup.t.length / 3)} triángulos).`, true); } catch (e) { trMsg(esc(e.message)); }
+});
+$('trLista').addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-trb],[data-trz],[data-trk]'); if (!b) return;
+  if (b.dataset.trb) { const t = TRS.find(x => x.id === b.dataset.trb); if (!t || !confirm(`¿Borrar el terreno "${t.nombre}"?`)) return; await IDB3.quitar(t.id); trCache.delete(t.id); TRS = TRS.filter(x => x !== t); trPintar(); trMsg(`Terreno "${esc(t.nombre)}" borrado.`, true); return; }
+  if (b.dataset.trz) { const t = TRS.find(x => x.id === b.dataset.trz); if (!t) return; const r = prompt(`Ajuste de cota para "${t.nombre}" en metros (se suma a todas las cotas del terreno; 0 = sin ajuste).`, String(t.dZ || 0).replace('.', ',')); if (r === null) return; const v = num(r); if (!Number.isFinite(v)) return; t.dZ = v; await IDB3.poner(t); trCache.delete(t.id); trPintar(); trMsg(`Ajuste de cota de "${esc(t.nombre)}": ${fx(v, 3)} m.`, true); return; }
+  if (b.dataset.trk) trComprobar(b.dataset.trk);
+});
+async function trComprobar(id) { // compara el terreno con los puntos con cota de los levantamientos
+  const t = TRS.find(x => x.id === id); const s = await trSup(id), ds = [];
+  lev.lista.forEach(L => L.pts.forEach(p => { if (!Number.isFinite(p.Z)) return; const zt = Terreno.z(s, p.E, p.N); if (Number.isFinite(zt)) ds.push({ p, L: L.nombre, d: p.Z - zt }); }));
+  if (!ds.length) { trMsg(`Ningún punto con cota de tus levantamientos cae dentro de "${esc(t.nombre)}". Mide unos puntos de terreno natural en la zona (o revisa las coordenadas del archivo en "Opciones al cargar").`); return; }
+  const m = ds.reduce((a, b) => a + b.d, 0) / ds.length, sd = Math.sqrt(ds.reduce((a, b) => a + (b.d - m) ** 2, 0) / ds.length), mx = ds.reduce((a, b) => Math.abs(b.d) > Math.abs(a.d) ? b : a);
+  $('trMsg').innerHTML = `<div class="msg ok"><b>${esc(t.nombre)}</b> contra ${ds.length} puntos medidos: diferencia media <b>${fx(m, 3)} m</b> (medido − terreno), dispersión ±${fx(sd, 3)} m, mayor ${fx(mx.d, 3)} m en ${esc(mx.p.n)}.${Math.abs(m) > 0.05 && sd < Math.abs(m) ? `<br>El terreno parece corrido en altura. <button class="btn sec" id="trAplica" style="margin-top:6px">Sumarle ${fx(m + (t.dZ || 0), 3)} m de ajuste</button>` : ''}${sd > 0.3 ? '<br>La dispersión es alta: revisa que las coordenadas del archivo sean las correctas, o que los puntos sean de terreno natural (no de obra construida).' : ''}</div>`;
+  const ap = $('trAplica'); if (ap) ap.onclick = async () => { t.dZ = (t.dZ || 0) + m; await IDB3.poner(t); trCache.delete(t.id); trPintar(); trMsg(`Ajuste de cota de "${esc(t.nombre)}": ${fx(t.dZ, 3)} m.`, true); };
+}
+function trAbrir() {
+  trSisSel(); $('trLev').innerHTML = lev.lista.map((L, i) => `<option value="${i}">${esc(L.nombre)} (${L.pts.filter(p => Number.isFinite(p.Z)).length} con cota)</option>`).join('') || '<option value="">— no hay levantamientos —</option>';
+  $('vProy').innerHTML = P && P.eje ? `Proyecto abierto: <b>${esc(def.nombre)}</b> (${fK(P.eje.s0)} a ${fK(P.eje.s1)}).` : '<span class="msg err">El proyecto abierto no tiene eje. Abre un proyecto de vía para calcular volúmenes.</span>';
+  if (P && P.eje && (!$('vDe').value || $('vDe').dataset.p !== def.nombre)) { $('vDe').value = fK(P.eje.s0, 3).replace('K', ''); $('vA').value = fK(P.eje.s1, 3).replace('K', ''); $('vDe').dataset.p = def.nombre; $('cmpDe').value = $('vDe').value; $('cmpHa').value = $('vA').value; }
+  $('cmpGrp').innerHTML = grupos().map((g, i) => `<option value="${i}">${esc(g.nombre)} (${g.pts.length} puntos)</option>`).join('') || '<option value="">— el proyecto no tiene grupos —</option>';
+  trCargarLista();
+}
+$('vCalc').addEventListener('click', async () => {
+  const m = $('vMsg'); if (!P || !P.eje) { m.innerHTML = '<div class="msg err">Abre un proyecto de vía con eje.</div>'; return; }
+  const id = $('vTer').value; if (!id) { m.innerHTML = '<div class="msg err">Primero carga un terreno.</div>'; return; }
+  let s0 = abs($('vDe').value), s1 = abs($('vA').value), paso = num($('vCada').value); if (!Number.isFinite(s0)) s0 = P.eje.s0; if (!Number.isFinite(s1)) s1 = P.eje.s1; if (s1 < s0) [s0, s1] = [s1, s0]; s0 = Math.max(s0, P.eje.s0); s1 = Math.min(s1, P.eje.s1);
+  if (!(paso > 0)) { m.innerHTML = '<div class="msg err">Escribe cada cuántos metros van las secciones.</div>'; return; }
+  if ((s1 - s0) / paso > 3000) { m.innerHTML = '<div class="msg err">Son demasiadas secciones. Aumenta el "Cada".</div>'; return; }
+  m.innerHTML = '<div class="msg ok">Calculando…</div>'; await new Promise(r => setTimeout(r, 30));
+  try {
+    const sup = await trSup(id), esp = Math.max(0, num($('vEsp').value) || 0), fac = num($('vFac').value) || 1, h = sup.tipo === 'grilla' ? Math.max(0.05, Math.min(0.25, sup.dx / 2)) : 0.1;
+    const t0 = performance.now(), R = Terreno.volumenes(P, sup, taludPara, { s0, s1, paso, esp, factor: fac, h });
+    VR = { ...R, sup, ter: TRS.find(t => t.id === id), esp, s0, s1, paso, proy: def.nombre }; vSecI = 0;
+    const sinT = R.filas.filter(r => !Number.isFinite(r.zTEje)).length; m.innerHTML = sinT === R.filas.length ? '<div class="msg err">El terreno no cubre ninguna sección del proyecto. Revisa que estén en las mismas coordenadas ("Opciones al cargar") o usa "Comprobar".</div>' : `<div class="msg ok">Listo: ${R.filas.length} secciones en ${Math.round(performance.now() - t0)} ms.</div>`;
+    vPintar();
+  } catch (e) { m.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+});
+const m3 = v => Math.round(v).toLocaleString('es-CO');
+function vPintar() {
+  const R = VR; if (!R) return; $('vOut').classList.remove('hide'); const F = R.filas, avs = F.filter(r => r.avisos.length);
+  $('vRes').innerHTML = `<h3 style="margin-top:0">Resultados · ${esc(R.proy)} · ${fK(R.s0)} a ${fK(R.s1)}</h3><p class="note" style="margin:0">Terreno: ${esc(R.ter ? R.ter.nombre : '')} · secciones cada ${fx(R.paso, 1)} m · volúmenes hasta la ${R.esp > 0 ? `subrasante (${fx(R.esp, 2)} m bajo la rasante)` : 'rasante'} · áreas medias.</p>
+  <div class="grid2" style="margin-top:10px;gap:10px"><div class="verd v-corte">CORTE ${m3(R.vCorte)} m³<small>Volumen a excavar</small></div><div class="verd v-lleno">LLENO ${m3(R.vLleno)} m³<small>Volumen a rellenar</small></div></div>
+  <div class="mov" style="margin-top:10px">${R.vCorte * R.factor >= R.vLleno ? `Sobra material: ${m3(R.vCorte * R.factor - R.vLleno)} m³` : `Falta material (préstamo): ${m3(R.vLleno - R.vCorte * R.factor)} m³`}<small>Con factor ${fx(R.factor, 2)} sobre el corte. Área de descapote / desmonte (de chaflán a chaflán): <b>${m3(R.descapote)} m²</b>.</small></div>
+  ${avs.length ? `<p class="note" style="margin:8px 0 0">⚠ ${avs.length} secciones con avisos (por ejemplo ${esc(fK(avs[0].s))}: ${esc(avs[0].avisos.join(', '))}). En esas el área puede estar incompleta: revisa los taludes o que el terreno cubra todo el ancho.</p>` : ''}`;
+  $('vSecSel').innerHTML = F.map((r, i) => `<option value="${i}">${fK(r.s)}${r.avisos.length ? ' ⚠' : ''}</option>`).join(''); $('vSecSel').value = String(vSecI);
+  const c = (v, d = 2) => fx(v, d);
+  $('vTab').innerHTML = '<thead><tr><th>Abscisa</th><th>Cota terreno eje</th><th>Cota rasante</th><th>Corte(+)/lleno(−) eje</th><th>Área corte m²</th><th>Área lleno m²</th><th>Vol. corte m³</th><th>Vol. lleno m³</th><th>Acum. corte</th><th>Acum. lleno</th><th>Masa m³</th><th>Ancho afect. m</th><th>Chaflán izq. (dist · cota)</th><th>Chaflán der. (dist · cota)</th><th>Avisos</th></tr></thead><tbody>'
+    + F.map((r, i) => `<tr data-vs="${i}" style="cursor:pointer"><td>${fK(r.s)}</td><td>${c(r.zTEje, 3)}</td><td>${c(r.zEje, 3)}</td><td>${c(r.zTEje - r.zEje, 3)}</td><td>${c(r.aCorte)}</td><td>${c(r.aLleno)}</td><td>${c(r.vC, 1)}</td><td>${c(r.vL, 1)}</td><td>${c(r.accC, 1)}</td><td>${c(r.accL, 1)}</td><td>${c(r.masa, 1)}</td><td>${c(r.ancho)}</td><td>${chT(r.I)}</td><td>${chT(r.D)}</td><td>${esc(r.avisos.join(', '))}</td></tr>`).join('') + '</tbody>';
+  vSec(); vGraf();
+}
+const chT = o => o.sinTalud ? 'borde (sin talud)' : Number.isFinite(o.x) ? `${fx(o.dist, 2)} · ${fx(o.zc, 3)}` : '—';
+const kCorto = s => fK(s, 2).replace(/,\d+$/, '');
+$('vTab').addEventListener('click', ev => { const tr = ev.target.closest('[data-vs]'); if (!tr) return; vSecI = +tr.dataset.vs; $('vSecSel').value = String(vSecI); vSec(); $('fVSec').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+$('vSecSel').addEventListener('change', () => { vSecI = +$('vSecSel').value; vSec(); });
+$('vSecAnt').addEventListener('click', () => { if (!VR) return; vSecI = Math.max(0, vSecI - 1); $('vSecSel').value = String(vSecI); vSec(); });
+$('vSecSig').addEventListener('click', () => { if (!VR) return; vSecI = Math.min(VR.filas.length - 1, vSecI + 1); $('vSecSel').value = String(vSecI); vSec(); });
+$('vGraf').addEventListener('change', vGraf);
+function vSec() {
+  const r = VR && VR.filas[vSecI], el = $('fVSec'); if (!r) return;
+  const T = r.tSec.filter(p => Number.isFinite(p[1])), D = r.dis; if (!T.length && !D.length) { SVG(el, (W, H) => `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="${css('--mut')}">Sin terreno en esta sección</text>`); return; }
+  // terreno algo más ancho para el dibujo
+  const zt = d => { const p = P.punto(r.s, d); return Terreno.z(VR.sup, p.E, p.N); }, ext = Math.max(2, (r.dD - r.dI) * 0.12), TT = [];
+  for (let d = r.dI - ext; d <= r.dD + ext + 1e-9; d += Math.max(0.1, (r.dD - r.dI + 2 * ext) / 300)) { const q = zt(d); if (Number.isFinite(q)) TT.push([d, q]); }
+  const all = [...TT, ...D], x0 = Math.min(...all.map(p => p[0])), x1 = Math.max(...all.map(p => p[0])), z0 = Math.min(...all.map(p => p[1])), z1 = Math.max(...all.map(p => p[1]));
+  SVG(el, (W, H) => {
+    const pad = 34, sx = (W - 2 * pad) / Math.max(1e-6, x1 - x0), sz = (H - 2 * pad - 30) / Math.max(1e-6, z1 - z0), k = Math.min(sx, sz * 1) , kx = sx, kz = Math.min(sz, sx * 3);
+    const X = d => pad + (d - x0) * kx, Y = z => H - pad - (z - z0) * kz, pl = a => a.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
+    const tr = T.length ? T : TT, poly = pl([...D, ...[...tr].reverse()]), dEnc = pl([[D[0][0], z1 + 1e4], ...D, [D[D.length - 1][0], z1 + 1e4]]), dBaj = pl([[D[0][0], z0 - 1e4], ...D, [D[D.length - 1][0], z0 - 1e4]]);
+    const u = 'vs' + vSecI, mag = css('--mag') || '#d6127e', ink = css('--ink') || '#222', mut = css('--mut') || '#777';
+    const lab = (o, sg) => Number.isFinite(o.x) ? `<circle cx="${X(sg * o.dist)}" cy="${Y(o.zc)}" r="4" fill="${mag}"/><text x="${X(sg * o.dist)}" y="${Y(o.zc) - 10}" text-anchor="${sg < 0 ? 'start' : 'end'}" font-size="11" fill="${ink}" paint-order="stroke" stroke="${css('--bg') || '#fff'}" stroke-width="3">Chaflán ${fx(o.dist, 2)} m · ${fx(o.zc, 3)}</text>` : '';
+    return `<defs><clipPath id="${u}a"><polygon points="${dEnc}"/></clipPath><clipPath id="${u}b"><polygon points="${dBaj}"/></clipPath></defs>
+      <polygon points="${poly}" fill="#e53935" fill-opacity=".28" clip-path="url(#${u}a)"/><polygon points="${poly}" fill="#43a047" fill-opacity=".3" clip-path="url(#${u}b)"/>
+      <polyline points="${pl(TT)}" fill="none" stroke="#8d6e63" stroke-width="2"/>
+      <polyline points="${pl(D)}" fill="none" stroke="${ink}" stroke-width="2.2"/>
+      <line x1="${X(0)}" y1="${pad - 6}" x2="${X(0)}" y2="${H - pad + 4}" stroke="${mut}" stroke-dasharray="4 4"/>
+      ${lab(r.I, -1)}${lab(r.D, 1)}
+      <text x="${pad}" y="18" font-size="13" font-weight="700" fill="${ink}">${fK(r.s)}</text>
+      <text x="${W - pad}" y="18" text-anchor="end" font-size="12" fill="${ink}"><tspan fill="#e53935">Corte ${fx(r.aCorte, 2)} m²</tspan> · <tspan fill="#2e7d32">Lleno ${fx(r.aLleno, 2)} m²</tspan></text>
+      <text x="${pad}" y="${H - 8}" font-size="11" fill="${mut}">Terreno (café) · diseño${VR.esp > 0 ? ' a subrasante' : ''} (línea oscura) · vertical ×${(kz / kx).toFixed(1)}</text>`;
+  });
+  $('vSecTxt').innerHTML = `Eje: terreno ${fx(r.zTEje, 3)} · rasante ${fx(r.zEje, 3)} · ${Number.isFinite(r.zTEje) ? (r.zTEje >= r.zEje ? `corte ${fx(r.zTEje - r.zEje, 3)} m` : `lleno ${fx(r.zEje - r.zTEje, 3)} m`) : ''} · ancho de afectación ${fx(r.ancho, 2)} m${r.avisos.length ? `<br>⚠ ${esc(r.avisos.join(', '))}` : ''}`;
+}
+function vGraf() {
+  const R = VR, el = $('fVGraf'); if (!R) return; const F = R.filas, k = $('vGraf').value;
+  const ser = k === 'perfil' ? [{ n: 'Rasante', c: css('--ink') || '#222', v: F.map(r => r.zEje) }, { n: 'Terreno', c: '#8d6e63', v: F.map(r => r.zTEje) }] : k === 'masas' ? [{ n: 'Masa acumulada (m³)', c: css('--mag') || '#d6127e', v: F.map(r => r.masa) }] : k === 'areas' ? [{ n: 'Corte m²', c: '#e53935', v: F.map(r => r.aCorte) }, { n: 'Lleno m²', c: '#2e7d32', v: F.map(r => r.aLleno) }] : [{ n: 'Ancho de afectación (m)', c: '#1e88e5', v: F.map(r => r.ancho) }];
+  const xs = F.map(r => r.s), vs = ser.flatMap(s => s.v).filter(Number.isFinite); if (!vs.length) { SVG(el, (W, H) => `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">Sin datos</text>`); return; }
+  let y0 = Math.min(...vs), y1 = Math.max(...vs); if (k === 'masas' || k === 'areas') { y0 = Math.min(0, y0); y1 = Math.max(0, y1); } if (y1 - y0 < 1e-6) { y0 -= 1; y1 += 1; }
+  SVG(el, (W, H) => { const pl = 52, pr = 12, pt = 26, pb = 30, X = s => pl + (s - xs[0]) / Math.max(1e-6, xs[xs.length - 1] - xs[0]) * (W - pl - pr), Y = v => H - pb - (v - y0) / (y1 - y0) * (H - pt - pb), mut = css('--mut') || '#777';
+    let g = ''; for (let i = 0; i <= 4; i++) { const v = y0 + (y1 - y0) * i / 4; g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${mut}" stroke-opacity=".25"/><text x="${pl - 4}" y="${Y(v) + 4}" text-anchor="end" font-size="10" fill="${mut}">${fx(v, Math.abs(y1 - y0) > 50 ? 0 : 1)}</text>`; }
+    g += `<text x="${pl}" y="${H - 8}" font-size="10" fill="${mut}">${kCorto(xs[0])}</text><text x="${W - pr}" y="${H - 8}" text-anchor="end" font-size="10" fill="${mut}">${kCorto(xs[xs.length - 1])}</text>`;
+    if (y0 < 0 && y1 > 0) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="${mut}"/>`;
+    ser.forEach((s, j) => { let d = '', up = false; s.v.forEach((v, i) => { if (!Number.isFinite(v)) { up = false; return; } d += `${up ? 'L' : 'M'}${X(xs[i]).toFixed(1)},${Y(v).toFixed(1)}`; up = true; }); g += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2"/><text x="${pl + 4 + j * 150}" y="16" font-size="12" fill="${s.c}" font-weight="700">${esc(s.n)}</text>`; });
+    return g; });
+}
+$('vXls').addEventListener('click', () => {
+  const R = VR; if (!R) return; const m = $('vMsg');
+  const cab = ['Abscisa', 'Abscisa (m)', 'Cota terreno eje', 'Cota rasante', 'Corte(+)/lleno(-) eje', 'Área corte (m2)', 'Área lleno (m2)', 'Vol. corte (m3)', 'Vol. lleno (m3)', 'Acum. corte (m3)', 'Acum. lleno (m3)', 'Masa (m3)', 'Ancho afectación (m)', 'Chaflán izq. dist. (m)', 'Chaflán izq. cota', 'Chaflán izq. tipo', 'Chaflán der. dist. (m)', 'Chaflán der. cota', 'Chaflán der. tipo', 'Avisos'];
+  const n = (v, d) => Number.isFinite(v) ? +v.toFixed(d) : null;
+  const filas = R.filas.map(r => [fK(r.s, 3), n(r.s, 3), n(r.zTEje, 3), n(r.zEje, 3), n(r.zTEje - r.zEje, 3), n(r.aCorte, 3), n(r.aLleno, 3), n(r.vC, 2), n(r.vL, 2), n(r.accC, 2), n(r.accL, 2), n(r.masa, 2), n(r.ancho, 3), n(r.I.dist, 3), n(r.I.zc, 3), r.I.tipo || '', n(r.D.dist, 3), n(r.D.zc, 3), r.D.tipo || '', r.avisos.join(', ')]);
+  const res = [['Proyecto', R.proy], ['Terreno', R.ter ? R.ter.nombre : ''], ['Desde', fK(R.s0, 3)], ['Hasta', fK(R.s1, 3)], ['Secciones cada (m)', R.paso], ['Calculado hasta', R.esp > 0 ? `subrasante (${R.esp} m bajo la rasante)` : 'rasante'], ['Método', 'Áreas medias'], [], ['Volumen de corte (m3)', n(R.vCorte, 1)], ['Volumen de lleno (m3)', n(R.vLleno, 1)], ['Factor del corte para lleno', R.factor], ['Balance (m3, + sobra / − falta)', n(R.vCorte * R.factor - R.vLleno, 1)], ['Área de descapote (m2)', n(R.descapote, 1)]];
+  const nom = (`Volúmenes ${R.proy}`).replace(/[\\/:*?"<>|]+/g, '-').slice(0, 70);
+  if (typeof XLSX !== 'undefined') { const wb = XLSX.utils.book_new(), a = XLSX.utils.aoa_to_sheet(res), b = XLSX.utils.aoa_to_sheet([cab, ...filas]); a['!cols'] = [{ wch: 34 }, { wch: 30 }]; b['!cols'] = cab.map(h => ({ wch: Math.max(11, h.length + 2) })); XLSX.utils.book_append_sheet(wb, a, 'Resumen'); XLSX.utils.book_append_sheet(wb, b, 'Por abscisa'); entregar(nom + '.xlsx', new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), m); }
+  else entregar(nom + '.csv', new Blob(['﻿' + [...res, [], cab, ...filas].map(r => r.map(v => v == null ? '' : String(v).replace('.', ',')).join(';')).join('\r\n')], { type: 'text/csv' }), m);
+});
+$('vChaf').addEventListener('click', () => { // puntos de chaflán con coordenadas, como un levantamiento para replantear o pasar a la estación
+  const R = VR; if (!R) return; const out = [['Punto', 'Abscisa', 'Lado', 'Distancia al eje', 'Este', 'Norte', 'Cota', 'Tipo']];
+  R.filas.forEach(r => [[r.I, -1, 'Izq'], [r.D, 1, 'Der']].forEach(([o, sg, l]) => { if (!Number.isFinite(o.x) || o.sinTalud) return; const p = P.punto(r.s, sg * o.dist); out.push([`CH${l[0]}${kCorto(r.s).replace(/[K+]/g, '')}`, fK(r.s, 3), l, +o.dist.toFixed(3), +p.E.toFixed(3), +p.N.toFixed(3), +o.zc.toFixed(3), o.tipo]); }));
+  entregar(`Chaflanes ${R.proy}.csv`.replace(/[\\/:*?"<>|]+/g, '-'), new Blob(['﻿' + out.map(r => r.map(v => String(v).replace('.', ',')).join(';')).join('\r\n')], { type: 'text/csv' }), $('vMsg'));
+});
+// ---- comparar dos terrenos ----
+$('cmpZona').addEventListener('change', () => { $('cmpCorr').classList.toggle('hide', $('cmpZona').value !== 'corr'); $('cmpGrpBox').classList.toggle('hide', $('cmpZona').value !== 'grp'); });
+$('cmpOk').addEventListener('click', async () => {
+  const r = $('cmpRes'), ia = $('cmpA').value, ib = $('cmpB').value; if (!ia || !ib) { r.innerHTML = '<div class="msg err">Carga primero los dos terrenos.</div>'; return; } if (ia === ib) { r.innerHTML = '<div class="msg err">Escoge dos terrenos distintos.</div>'; return; }
+  r.innerHTML = '<div class="msg ok">Calculando…</div>'; await new Promise(q => setTimeout(q, 30));
+  try {
+    const A = await trSup(ia), B = await trSup(ib), paso = num($('cmpPaso').value) || 0.5, zona = $('cmpZona').value;
+    const extObra = s => { const e = Terreno.extProy(s); if (!s.tr) return e; // esquinas del archivo pasadas a la obra
+      const inv = (x, y) => { const g = s._fs === 'geo' ? { lon: x, lat: y } : enSis(s._fs, () => ctmAGeo(x, y)); return enSis(s._ps, () => geoACTM(g.lat, g.lon)); };
+      const c = [[e[0], e[1]], [e[2], e[1]], [e[0], e[3]], [e[2], e[3]]].map(([x, y]) => inv(x, y)); return [Math.min(...c.map(p => p.E)), Math.min(...c.map(p => p.N)), Math.max(...c.map(p => p.E)), Math.max(...c.map(p => p.N))]; };
+    let ea = extObra(A), eb = extObra(B), ext = [Math.max(ea[0], eb[0]), Math.max(ea[1], eb[1]), Math.min(ea[2], eb[2]), Math.min(ea[3], eb[3])], dentro = null, desc = 'todo lo que tienen en común';
+    if (zona === 'corr') { if (!P || !P.eje) throw new Error('Abre un proyecto de vía para usar el corredor.'); let s0 = abs($('cmpDe').value), s1 = abs($('cmpHa').value), an = num($('cmpAn').value) || 20; if (!Number.isFinite(s0)) s0 = P.eje.s0; if (!Number.isFinite(s1)) s1 = P.eje.s1; if (s1 < s0) [s0, s1] = [s1, s0];
+      dentro = (x, y) => { const u = P.ubicar(x, y); return u && u.s >= s0 && u.s <= s1 && Math.abs(u.d) <= an && !u.fuera; }; const bb = []; for (let s = s0; s <= s1; s += Math.max(1, (s1 - s0) / 200)) for (const d of [-an, an]) bb.push(P.punto(s, d));
+      ext = [Math.max(ext[0], Math.min(...bb.map(p => p.E))), Math.max(ext[1], Math.min(...bb.map(p => p.N))), Math.min(ext[2], Math.max(...bb.map(p => p.E))), Math.min(ext[3], Math.max(...bb.map(p => p.N)))]; desc = `corredor ${fK(s0)} a ${fK(s1)}, ${fx(an, 1)} m a cada lado`; }
+    if (zona === 'grp') { const g = grupos()[+$('cmpGrp').value]; if (!g || g.pts.length < 3) throw new Error('Escoge un grupo de puntos con al menos 3 puntos (su borde).'); const pg = g.pts.map(p => [num(p.E), num(p.N)]);
+      dentro = (x, y) => { let c = false; for (let i = 0, j = pg.length - 1; i < pg.length; j = i++) { const [xi, yi] = pg[i], [xj, yj] = pg[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+      ext = [Math.max(ext[0], Math.min(...pg.map(p => p[0]))), Math.max(ext[1], Math.min(...pg.map(p => p[1]))), Math.min(ext[2], Math.max(...pg.map(p => p[0]))), Math.min(ext[3], Math.max(...pg.map(p => p[1])))]; desc = `dentro del grupo "${g.nombre}"`; }
+    if (!(ext[2] > ext[0] && ext[3] > ext[1])) throw new Error('Los dos terrenos no se cruzan en la zona escogida. Revisa sus coordenadas.');
+    const nce = (ext[2] - ext[0]) * (ext[3] - ext[1]) / (paso * paso); if (nce > 12e6) throw new Error(`Con malla de ${fx(paso, 2)} m serían ${Math.round(nce / 1e6)} millones de celdas. Sube la malla (por ejemplo a ${fx(paso * Math.ceil(Math.sqrt(nce / 4e6)), 1)} m).`);
+    const t0 = performance.now(), D = Terreno.diferencia(A, B, { ext, paso, dentro });
+    if (!D.celdas) throw new Error('No hay zona donde estén los dos terrenos a la vez.');
+    r.innerHTML = `<div class="grid2" style="margin-top:10px;gap:10px"><div class="verd v-corte">SE QUITÓ ${m3(D.corte)} m³<small>Donde el "después" quedó más bajo (corte, excavación, material sacado)</small></div><div class="verd v-lleno">SE PUSO ${m3(D.lleno)} m³<small>Donde el "después" quedó más alto (lleno, acopio, material puesto)</small></div></div><div class="mov" style="margin-top:10px">Neto: ${D.lleno >= D.corte ? '+' : '−'}${m3(Math.abs(D.lleno - D.corte))} m³<small>Zona: ${esc(desc)} · área comparada ${m3(D.area)} m² · malla ${fx(paso, 2)} m · ${Math.round(performance.now() - t0)} ms.</small></div>`;
+  } catch (e) { r.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+});
+
+
+/* ---------- estación motorizada: girar al punto (GeoCOM) ---------- */
+const AUTERR = { 8704: 'se acabó el tiempo moviéndose', 8705: 'no se pudo posicionar', 8706: 'la estación no está lista para moverse', 8707: 'no tiene motor o está apagado', 8708: 'el ATR no encontró el prisma en la posición', 8710: 'el ATR no encontró el prisma', 8711: 'hay varios prismas en el campo de visión', 8712: 'el prisma está muy cerca o hay reflejos', 8713: 'el ATR no está disponible', 8714: 'se cancelaron los motores', 8715: 'la estación está fuera de los límites de giro', 8716: 'el ATR está bloqueado por otra función', 1: 'comando no reconocido por esta estación', 5: 'comando no disponible en esta estación' };
+async function gcPedir(cmd, ms = 4000) { // envía un comando GeoCOM y devuelve [rc, ...valores]
+  await estEnviar(`\r\n%R1Q,${cmd}\r\n`); const l = await esperar(x => /^%R1P/.test(x), ms);
+  if (!l) throw new Error('La estación no respondió. Revisa la conexión Bluetooth y que esté en modo GeoCOM.');
+  const m = l.match(/^%R1P,(\d+),\d+(?:,\d+)?:(.*)$/); if (!m) throw new Error('Respuesta rara de la estación: ' + l);
+  if (+m[1] !== 0) throw new Error(`Error de comunicación con la estación (${m[1]}).`);
+  return m[2].split(',').map(v => v.trim().replace(/^"|"$/g, '')).map(v => /^[-+\d.eE]+$/.test(v) ? +v : v);
+}
+let estGirando = false;
+async function estGirar(atr) {
+  const out = $('rGiroMsg'), ok = (h, bien) => { out.innerHTML = `<div class="msg ${bien ? 'ok' : 'err'}">${h}</div>`; };
+  if (estGirando) return; if (!estPort) { ok('Primero conecta la estación en Ajustes.'); return; }
+  replantear(); const o = vista.objetivo; if (!o || !Number.isFinite(o.E) || !Number.isFinite(o.N)) { ok('Primero define el punto a replantear y dale Calcular.'); return; }
+  estGirando = true; ['rGirar', 'rAtr'].forEach(i => $(i).disabled = true); ok(atr ? 'Girando y buscando el prisma…' : 'Girando hacia el punto…', true);
+  try {
+    if (estProto === 'gsi') throw new Error('Esta estación está respondiendo en GSI. Para girarla, en la estación pon la interfaz en GeoCOM (Config → Interfaces → GeoCOM Mode).');
+    const st = await gcPedir('2009:'); const [rc0, E0, N0, H0, Hi] = st; if (rc0) throw new Error(`La estación no entregó su punto de estación (código ${rc0}).`);
+    if (Math.abs(E0) < 1e-6 && Math.abs(N0) < 1e-6) throw new Error('La estación tiene estación en 0,0. Primero estaciona y orienta en la estación (Setup) con las coordenadas de la obra.');
+    let hr = 0; try { const h = await gcPedir('2011:'); if (!h[0] && Number.isFinite(h[1])) hr = h[1]; } catch (e) {}
+    const an = await gcPedir('2107:1'); if (an[0] && an[0] !== 1283 && an[0] !== 1284) throw new Error(`La estación no entregó sus ángulos (código ${an[0]}).`);
+    const vAct = an[2]; const dE = o.E - E0, dN = o.N - N0, HD = Math.hypot(dE, dN); if (HD < 0.3) throw new Error('El punto está prácticamente debajo de la estación.');
+    let hz = Math.atan2(dE, dN); if (hz < 0) hz += 2 * Math.PI;
+    let v = Number.isFinite(o.Z) && Number.isFinite(H0) ? Math.atan2(HD, (o.Z + hr) - (H0 + (Hi || 0))) : (Number.isFinite(vAct) ? (vAct > Math.PI ? 2 * Math.PI - vAct : vAct) : Math.PI / 2);
+    if (Number.isFinite(vAct) && vAct > Math.PI) { hz = (hz + Math.PI) % (2 * Math.PI); v = 2 * Math.PI - v; } // seguir en la misma cara
+    if (atr) { try { await gcPedir('18005:1'); } catch (e) {} }
+    const r = await gcPedir(`9027:${hz.toFixed(7)},${v.toFixed(7)},0,${atr ? 1 : 0},0`, 25000);
+    if (r[0] && !(atr && (r[0] === 8708 || r[0] === 8710))) throw new Error(`La estación no pudo girar: ${AUTERR[r[0]] || 'código ' + r[0]}.`);
+    let extra = '';
+    if (atr) { const f = await gcPedir('9037:0.0873,0.0873,0', 25000); extra = f[0] ? `<br>⚠ Apuntó al punto pero el ATR no centró el prisma (${AUTERR[f[0]] || 'código ' + f[0]}). Acerca el prisma a donde apunta el anteojo y vuelve a intentar.` : '<br>✅ El ATR centró el prisma. Ya puedes medir.'; }
+    const g = x => (x * 200 / Math.PI).toFixed(4) + ' g', gd = x => { const d = x * 180 / Math.PI, a = Math.floor(d), m = Math.floor((d - a) * 60), sg = ((d - a) * 60 - m) * 60; return `${a}° ${String(m).padStart(2, '0')}' ${sg.toFixed(0).padStart(2, '0')}"`; };
+    ok(`Listo: la estación apunta al punto. Hz ${gd(hz)} · V ${gd(v)} · distancia horizontal ${fx(HD, 3)} m${Number.isFinite(o.Z) ? '' : ' (sin cota: dejé la inclinación que tenía)'}.${extra}`, true);
+  } catch (e) { ok(esc(e.message)); }
+  finally { estGirando = false; ['rGirar', 'rAtr'].forEach(i => $(i).disabled = false); }
+}
+$('rGirar').addEventListener('click', () => estGirar(false));
+$('rAtr').addEventListener('click', () => estGirar(true));
 
 /* ---------- arranque ---------- */
 if (!aplicar(def)) aplicar(clon(VACIO));
