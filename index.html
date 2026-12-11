@@ -19,7 +19,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font,Overpass),system-ui,sans-serif;overflow-x:clip}
-header{background:var(--sea);padding:14px max(4vw,14px) 0}
+header{background:var(--head,var(--sea));padding:14px max(4vw,14px) 0}
 .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;justify-content:space-between}
 h1{font-size:clamp(24px,4vw,34px);line-height:1.05;margin:0;font-weight:800}
 .proj{color:var(--mut);font-size:14px}
@@ -74,7 +74,7 @@ dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 14px;m
 .plist{display:grid;gap:8px;margin-top:12px}.pileo{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;background:color-mix(in srgb,var(--sea) 55%,var(--panel));border-radius:10px;padding:8px 12px;margin-bottom:10px}.pileo span{font-size:13px;color:var(--mut)}.pileo b{font-size:16px;font-variant-numeric:tabular-nums}.pcarp{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.pcarp .pflecha{font-size:26px;color:var(--mut);line-height:1}.pobra{min-height:40px;max-width:170px;font-size:14px}.pitem{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.pitem.on{border-color:var(--mag);box-shadow:inset 4px 0 0 var(--mag)}.pitem .pn{flex:1 1 220px;min-width:0}.pitem .pn b{display:block;overflow-wrap:anywhere}.pitem .pn span{font-size:13px;color:var(--mut)}.pitem button{flex:none}.pcab{display:flex;flex-wrap:wrap;gap:8px}.pcomp{flex-wrap:wrap;gap:4px 8px;padding:8px 10px;cursor:pointer}.pcomp .pn b{font-size:15px;line-height:1.25}.pcomp .pn span{font-size:12px}.pab{font-style:normal;color:var(--mag);font-weight:700}.pmasb{min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--mut);font-size:20px;line-height:1;cursor:pointer}.pmas{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}.pmas label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)}.pmas .pobra{max-width:220px}
 .fig{cursor:zoom-in}.fig .zhint{position:absolute;right:10px;bottom:8px;font-size:12px;color:var(--mut);pointer-events:none}
 .pbtn{display:flex;align-items:center;gap:10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 14px 6px 10px;min-height:48px;cursor:pointer;font:inherit;text-align:left;max-width:min(520px,92vw)}.pbtn span{display:flex;flex-direction:column;min-width:0}.pbtn small{font-size:12px;color:var(--mut);line-height:1.1}.pbtn b{font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ventana{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column}.ventana.hide{display:none!important}.vbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(3vw,12px);background:var(--sea)}.vbar b{font-size:18px;text-align:center;flex:1}.vbar .vatras{border:1.5px solid currentColor;min-width:96px}.vcont{flex:1;overflow:auto;padding:16px max(4vw,14px) 40px;max-width:1240px;width:100%;margin:0 auto}
+.ventana{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column}.ventana.hide{display:none!important}.vbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(3vw,12px);background:var(--head,var(--sea));color:var(--headtx,inherit)}.vbar b{font-size:18px;text-align:center;flex:1}.vbar .vatras{border:1.5px solid currentColor;min-width:96px}.vcont{flex:1;overflow:auto;padding:16px max(4vw,14px) 40px;max-width:1240px;width:100%;margin:0 auto}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.tiles button{text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:16px;min-height:96px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:4px}.tiles button b{font-size:19px}.tiles button span{font-size:14px;color:var(--mut)}.tiles button:hover{border-color:var(--ink)}
 body.grande .tiles button b{font-size:23px}body.grande .tiles button span{font-size:17px}
 .zoom{position:fixed;inset:0;z-index:50;background:var(--panel);display:flex;flex-direction:column}.zbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}.zbtns{display:flex;gap:6px}.zbtns .btn{min-width:48px}
@@ -145,7 +145,7 @@ main{padding-bottom:110px}
 .ditem{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:60px;cursor:pointer;font:inherit}.ditem>span{flex:1}
 .seguir{display:flex;width:100%;text-align:left;border:0;border-radius:14px;background:var(--ink);color:var(--bg);padding:12px 16px;margin-bottom:12px;font:inherit;cursor:pointer;flex-direction:column}.seguir small{opacity:.8;font-size:13px}.seguir b{font-size:17px}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.swatches button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.swatches button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.palchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.palchips button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px 4px 6px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.palchips .sw{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}.colorrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.colorrow input[type=color]{width:56px;height:40px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--panel);flex:none}.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.swatches button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.swatches button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 :root[data-theme=sol]{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--ink:#000000;--mut:#1f2a30;--sea:#ffe14d;--line:#000000}
 :root[data-theme=sol] .card,:root[data-theme=sol] .fig{border-width:2px}
@@ -281,6 +281,10 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <div class="lbl">Modo</div><div class="seg" id="ajTema"><button class="btn sec" data-v="auto">Auto</button><button class="btn sec" data-v="light">Claro</button><button class="btn sec" data-v="dark">Oscuro</button><button class="btn sec" data-v="sol">Pleno sol</button></div>
    <div class="lbl" style="margin-top:14px">Color de botones y selección</div><div class="swatches" id="ajColor"></div>
    <div class="lbl" style="margin-top:14px">Color del encabezado y avisos</div><div class="swatches" id="ajHead"></div>
+   <div class="lbl" style="margin-top:14px">Paletas listas</div><div class="palchips" id="ajPal"></div>
+   <div class="colorrow"><span>Botones: cualquier color</span><input type="color" id="ajColorL" aria-label="Escoger color de botones"></div>
+   <div class="colorrow"><span>Encabezado: cualquier color</span><input type="color" id="ajHeadL" aria-label="Escoger color de encabezado"></div>
+   <div class="btns" style="margin-top:10px"><button class="btn sec" id="ajRest">Volver a los colores de fábrica</button></div>
    <label for="ajLetra" style="margin-top:14px">Tamaño de letra: <b id="ajLetraV"></b></label><input type="range" id="ajLetra" min="85" max="150" step="5" style="padding:0;accent-color:var(--mag)">
    <div class="lbl" style="margin-top:14px">Tipo de letra</div><div class="seg" id="ajFuente"><button class="btn sec" data-v="Overpass">Overpass</button><button class="btn sec" data-v="Atkinson Hyperlegible">Muy legible</button><button class="btn sec" data-v="system-ui">Del celular</button><button class="btn sec" data-v="ui-monospace">Máquina</button></div>
   </div>
@@ -1647,18 +1651,25 @@ function dibSeccion(el, v) {
     const c = P.sec(v.s), zr = P.ras.z(v.s).z, esp = v.esp || 0;
     const zI = P.cotaDiseno(v.s, -c.wI), zD = P.cotaDiseno(v.s, c.wD);
     const ta = v.ta && !v.ta.falta ? v.ta : null, ext = ta && Number.isFinite(ta.xc) ? ta.w + ta.xc : 0;
-    const x0 = -Math.max(c.wI, -v.d, ta && ta.lado === 'izq' ? ext : 0) - 1.5, x1 = Math.max(c.wD, v.d, ta && ta.lado === 'der' ? ext : 0) + 1.5;
+    const enZoom = !!(el.closest && el.closest('#zoom'));
+    const tpDe = lado => ta && ta.lado === lado ? [ta.pl] : (() => { const t = taludPara(v.s, lado); return [t.corte, t.lleno].filter(Boolean); })();
+    const largoTal = pl => { // ancho horizontal de la plantilla completa (último talud: su altura o 3 m)
+      let x = 0; pl.tramos.forEach((t, i) => { if (t.t === 'talud') x += (i < pl.tramos.length - 1 && t.alt > 0 ? t.alt : (t.alt > 0 ? t.alt : 3)) * t.H; else x += t.ancho || 0; });
+      const u = pl.tramos[pl.tramos.length - 1]; if (!u || u.t !== 'talud') x += 3; return x; };
+    const extZ = lado => enZoom ? Math.max(0, ...tpDe(lado).map(largoTal)) : 0;
+    let x0 = -Math.max(c.wI, -v.d, ta && ta.lado === 'izq' ? ext : 0, c.wI + extZ('izq')), x1 = Math.max(c.wD, v.d, ta && ta.lado === 'der' ? ext : 0, c.wD + extZ('der'));
+    { const pad = enZoom ? Math.max(2.5, (x1 - x0) * 0.25) : 1.5; x0 -= pad; x1 += pad; }
     const tl = []; // polilíneas de talud visibles [{lado,pts,col}]
     for (const lado of ['izq', 'der']) {
       const w = lado === 'izq' ? c.wI : c.wD, zb = lado === 'izq' ? zI : zD, lim = (lado === 'izq' ? -x0 : x1) - w, sg = lado === 'izq' ? -1 : 1;
-      const tp = ta && ta.lado === lado ? [ta.pl] : (() => { const t = taludPara(v.s, lado); return [t.corte, t.lleno].filter(Boolean); })();
-      for (const pl of tp) { const pts = Motor.polTalud(pl, zb), q = []; for (let i = 0; i <= 40; i++) { const x = lim * i / 40; q.push([sg * (w + x), Motor.zEn(pts, x)]); } tl.push({ q, tipo: pl.tipo, fuerte: !!(ta && ta.lado === lado) }); }
+      const tp = tpDe(lado);
+      for (const pl of tp) { const pts = Motor.polTalud(pl, zb), q = [], lm = enZoom ? Math.min(lim, Math.max(largoTal(pl), ta && ta.lado === lado ? ext - w : 0)) : lim; pts.forEach(p => { if (p[0] < lm) q.push([sg * (w + p[0]), p[1]]); }); q.push([sg * (w + lm), Motor.zEn(pts, lm)]); tl.push({ q, tipo: pl.tipo, fuerte: !!(ta && ta.lado === lado) }); }
     }
     const zs = [zr, zI, zD, zr - esp, zI - esp, zD - esp]; if (Number.isFinite(v.zm)) zs.push(v.zm);
-    tl.forEach(t => { if (t.fuerte) t.q.forEach(p => zs.push(p[1])); });
-    let zmin = Math.min(...zs), zmax = Math.max(...zs); const mid = (zmin + zmax) / 2, span = Math.max(zmax - zmin, 0.6) * 1.5; zmin = mid - span / 2; zmax = mid + span / 2;
-    const enZoom = !!(el.closest && el.closest('#zoom')), uid = (el.id || 'z') + (enZoom ? 'Z' : ''), Hd = enZoom ? Math.min(H, Math.max(320, W * 0.85)) : H, oy = (H - Hd) / 2;
-    const L = 16, R = W - 16, T = oy + 40, B = oy + Hd - 50;
+    tl.forEach(t => { if (t.fuerte || enZoom) t.q.forEach(p => zs.push(p[1])); });
+    let zmin = Math.min(...zs), zmax = Math.max(...zs); const mid = (zmin + zmax) / 2, span = Math.max(zmax - zmin, 0.6) * (enZoom ? 1.25 : 1.5); zmin = mid - span / 2; zmax = mid + span / 2;
+    const uid = (el.id || 'z') + (enZoom ? 'Z' : ''), Hd = enZoom ? Math.min(H, Math.max(320, W * 1.35)) : H, oy = (H - Hd) / 2;
+    const L = 16, R = W - 16, T = oy + 40, B = oy + Hd - (enZoom ? 130 : 50);
     const X = x => L + (x - x0) / (x1 - x0) * (R - L), Y = z => B - (z - zmin) / (zmax - zmin) * (B - T);
     const ink = css('--ink'), mut = css('--mut'), mag = css('--mag'), br = css('--brown'), bl = css('--blue'), sea = css('--sea');
     let o = `<rect x="${X(-c.wI)}" y="${Y(zmax)}" width="${X(c.wD) - X(-c.wI)}" height="${B - Y(zmax)}" fill="${sea}" opacity=".35"/>`;
@@ -1685,7 +1696,7 @@ function dibSeccion(el, v) {
       if (ta && Number.isFinite(ta.xc) && Number.isFinite(v.zm)) {
         const xs = (ta.lado === 'izq' ? -1 : 1) * (ta.w + ta.xc), zc = Motor.zEn(ta.pts, ta.xc), ok = Math.abs(ta.mover) < 0.05, colT = ta.tipo === 'corte' ? br : bl;
         o += `<defs><marker id="ahC${uid}" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${mag}"/></marker><marker id="ahV${uid}" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${colT}"/></marker></defs>`;
-        o += `<line x1="${X(xs)}" y1="${Y(zc) - 38}" x2="${X(xs)}" y2="${Y(zc) + 4}" stroke="${ink}" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="${X(xs)}" cy="${Y(zc)}" r="3" fill="${ink}"/><text x="${X(xs) + (xs > v.d ? 6 : -6)}" y="${Y(zc) - 40}" text-anchor="${xs > v.d ? 'start' : 'end'}" font-size="11" font-weight="700" paint-order="stroke" stroke="${css('--panel')}" stroke-width="4" stroke-linejoin="round"><tspan fill="${ink}">Chaflán</tspan>${ok ? '' : `<tspan fill="${mag}"> ${xs < v.d ? '← ' : ''}${ta.mover > 0 ? 'afuera' : 'al eje'} ${fx(Math.abs(ta.mover), 2)} m${xs < v.d ? '' : ' →'}</tspan>`}</text>`;
+        o += `<line x1="${X(xs)}" y1="${Y(zc) - 38}" x2="${X(xs)}" y2="${Y(zc) + 4}" stroke="${ink}" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="${X(xs)}" cy="${Y(zc)}" r="3" fill="${ink}"/><text x="${X(xs) + (((xs > v.d) ? X(xs) + 130 < W : X(xs) - 130 < 0) ? 6 : -6)}" y="${Y(zc) - 40}" text-anchor="${((xs > v.d) ? X(xs) + 130 < W : X(xs) - 130 < 0) ? 'start' : 'end'}" font-size="11" font-weight="700" paint-order="stroke" stroke="${css('--panel')}" stroke-width="4" stroke-linejoin="round"><tspan fill="${ink}">Chaflán</tspan>${ok ? '' : `<tspan fill="${mag}"> ${xs < v.d ? '← ' : ''}${ta.mover > 0 ? 'afuera' : 'al eje'} ${fx(Math.abs(ta.mover), 2)} m${xs < v.d ? '' : ' →'}</tspan>`}</text>`;
         if (!ok) {
           const yh = Y(v.zm), xa = X(v.d), xb = X(xs), dir = xb > xa ? 1 : -1;
           if (Math.abs(xb - xa) > 16) o += `<line x1="${xa + dir * 8}" y1="${yh}" x2="${xb - dir * 5}" y2="${yh}" stroke="${mag}" stroke-width="2" marker-end="url(#ahC${uid})"/>`;
@@ -1707,6 +1718,26 @@ function dibSeccion(el, v) {
       if (labV) o += `<text x="${lx}" y="${y0 + 16}" text-anchor="${an}" fill="${labV.col}" font-size="11" font-weight="700" paint-order="stroke" stroke="${css('--panel')}" stroke-width="4" stroke-linejoin="round">${esc(labV.txt)}</text>`;
     }
     o += `<text x="${W - 12}" y="${T - 22}" text-anchor="end" fill="${mut}" font-size="12">Escala vertical exagerada</text>`;
+    if (enZoom) { // acotado en ordenadas: cero en el eje, hasta donde termina la sección
+      const hal = `paint-order="stroke" stroke="${css('--panel')}" stroke-width="4" stroke-linejoin="round"`;
+      const yR = B + 46, yC = B + 82, yP = B + 112, pxm = (R - L) / (x1 - x0);
+      const paso = [0.5, 1, 2, 5, 10, 20].find(p => p * pxm >= 34) || 50;
+      const tx = (x, y, s, a = 'middle', col = mut, w = 400, f = 11) => `<text x="${x}" y="${y}" text-anchor="${a}" fill="${col}" font-size="${f}" font-weight="${w}" ${hal}>${esc(s)}</text>`;
+      // bordes y extremos de taludes
+      const xs = [-c.wI, c.wD]; tl.forEach(t => xs.push(t.q[t.q.length - 1][0]));
+      if (Number.isFinite(v.d)) xs.push(v.d); const xa = Math.min(...xs, 0), xb = Math.max(...xs, 0);
+      o += `<line x1="${X(xa)}" y1="${yR}" x2="${X(xb)}" y2="${yR}" stroke="${ink}" stroke-width="1.2"/>`;
+      for (let k = Math.ceil(xa / paso); k * paso <= xb + 1e-9; k++) { const x = k * paso, g = k === 0;
+        o += `<line x1="${X(x)}" y1="${yR - (g ? 9 : 5)}" x2="${X(x)}" y2="${yR + (g ? 9 : 5)}" stroke="${g ? mag : ink}" stroke-width="${g ? 2 : 1}"/>` + tx(X(x), yR + 20, fx(Math.abs(x), paso < 1 ? 1 : 0), 'middle', g ? mag : mut, g ? 700 : 400); }
+      // líneas guía de los bordes
+      for (const [x, z] of [[-c.wI, zI], [c.wD, zD]]) o += `<line x1="${X(x)}" y1="${Y(z)}" x2="${X(x)}" y2="${yC}" stroke="${mut}" stroke-width="1" stroke-dasharray="2 3"/>` + tx(X(x), Y(z) - 8, fx(z), x < 0 ? 'start' : 'end', ink, 700);
+      const cota = (a, b, y, txt, col = ink) => { if (Math.abs(X(b) - X(a)) < 4) return ''; const m = (X(a) + X(b)) / 2;
+        return `<line x1="${X(a)}" y1="${y}" x2="${X(b)}" y2="${y}" stroke="${col}" stroke-width="1"/><line x1="${X(a)}" y1="${y - 5}" x2="${X(a)}" y2="${y + 5}" stroke="${col}"/><line x1="${X(b)}" y1="${y - 5}" x2="${X(b)}" y2="${y + 5}" stroke="${col}"/>` + tx(m, y - 5, txt, 'middle', col, 700, 12); };
+      o += cota(-c.wI, 0, yC, fx(c.wI)) + cota(0, c.wD, yC, fx(c.wD));
+      for (const lado of [-1, 1]) { const ts = tl.filter(t => Math.sign(t.q[t.q.length - 1][0]) === lado), t = ts.find(u => u.fuerte) || (ts.length === 1 ? ts[0] : null); if (!t) continue;
+        const e = t.q[t.q.length - 1][0], b0 = lado < 0 ? -c.wI : c.wD; o += cota(b0, e, yC, fx(Math.abs(e - b0)), t.tipo === 'corte' ? br : bl); }
+      if (Number.isFinite(v.d) && Math.abs(v.d) > 0.005) o += cota(0, v.d, yP, `Punto ${fx(Math.abs(v.d))} ${v.d < 0 ? 'izq.' : 'der.'}`, mag);
+    }
     return o;
   });
 }
@@ -2853,10 +2884,12 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.50 · 11-dic-2026';
+const VERSION_APP = '2.53 · 11-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
+const PALETAS = [['Clásica', '#d6127e', 'Celeste'], ['Obra', '#e2731b', 'Arena'], ['Bosque', '#2f8f5b', 'Menta'], ['Río', '#0a84c6', 'Cielo'], ['Tierra', '#8d5524', 'Durazno'], ['Vino', '#8e2470', 'Rosa'], ['Lavanda', '#7b3fb5', 'Lavanda'], ['Grafito', '#455a64', 'Gris'], ['Noche', '#d6127e', 'Tinta']];
+const lumHex = h => { const n = parseInt(String(h).slice(1), 16); if (!Number.isFinite(n)) return 1; const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(n >> 16 & 255) + 0.7152 * f(n >> 8 & 255) + 0.0722 * f(n & 255); };
 const FUENTES = { 'Overpass': "'Overpass'", 'Atkinson Hyperlegible': "'Atkinson Hyperlegible'", 'system-ui': 'system-ui', 'ui-monospace': 'ui-monospace, Menlo, Consolas, monospace' };
 let cfg = { tema: 'auto', color: '#d6127e', cabeza: 'Celeste', letra: 100, fuente: 'Overpass', dec: 3, tol: 0.01, vib: true, cods: 'BD Borde derecho\nBI Borde izquierdo\nEJE Eje\nCU Cuneta\nTN Terreno natural\nPO Poste\nAR Árbol\nLOSA Losa o placa construida' };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(CFGK)) || {}); } catch (e) {}
@@ -2865,14 +2898,19 @@ function aplicarCfg() {
   const r = document.documentElement;
   if (cfg.tema === 'auto') delete r.dataset.theme; else r.dataset.theme = cfg.tema;
   r.style.setProperty('--mag', cfg.color);
-  const cb = CABEZAS.find(c => c[0] === cfg.cabeza) || CABEZAS[0];
-  if (cfg.tema === 'sol') r.style.removeProperty('--sea'); else r.style.setProperty('--sea', `light-dark(${cb[1]}, ${cb[2]})`);
-  const oscuro = cb[0] === 'Tinta'; document.querySelector('header').style.color = oscuro ? '#f4f7f8' : ''; document.querySelector('header').classList.toggle('hdark', oscuro); r.style.setProperty('--font', FUENTES[cfg.fuente] || "'Overpass'");
+  const libre = cfg.cabeza === 'Libre' && /^#[0-9a-f]{6}$/i.test(cfg.cabezaHex || ''), cb = libre ? ['Libre', cfg.cabezaHex, `color-mix(in srgb, ${cfg.cabezaHex} 45%, #0d1c24)`] : (CABEZAS.find(c => c[0] === cfg.cabeza) || CABEZAS[0]);
+  const hd = document.querySelector('header'); r.style.removeProperty('--head'); r.style.removeProperty('--headtx');
+  if (cfg.tema === 'sol') r.style.removeProperty('--sea');
+  else if (libre) { const fuerte = lumHex(cb[1]) < 0.5; r.style.setProperty('--head', `light-dark(${cb[1]}, ${cb[2]})`); r.style.setProperty('--sea', fuerte ? `light-dark(color-mix(in srgb, ${cb[1]} 30%, #ffffff), color-mix(in srgb, ${cb[1]} 35%, #0d1c24))` : `light-dark(${cb[1]}, ${cb[2]})`); if (fuerte) r.style.setProperty('--headtx', 'light-dark(#f4f7f8, inherit)'); }
+  else r.style.setProperty('--sea', `light-dark(${cb[1]}, ${cb[2]})`);
+  const oscuro = cb[0] === 'Tinta' || (libre && lumHex(cb[1]) < 0.5); hd.style.color = oscuro && cfg.tema !== 'sol' ? (libre ? 'light-dark(#f4f7f8, var(--ink))' : '#f4f7f8') : ''; hd.classList.toggle('hdark', oscuro); r.style.setProperty('--font', FUENTES[cfg.fuente] || "'Overpass'");
   document.body.style.zoom = (cfg.letra || 100) / 100; DEC = +cfg.dec || 3;
   $('ajTema').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cfg.tema));
   $('ajFuente').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cfg.fuente));
   $('ajColor').innerHTML = COLORES.map(([n, c]) => `<button style="background:${c}" aria-label="Color ${n}" title="${n}" data-c="${c}" aria-pressed="${c === cfg.color}"></button>`).join('');
   $('ajHead').innerHTML = CABEZAS.map(([n, c1, c2]) => `<button style="background:linear-gradient(135deg,${c1} 50%,${c2} 50%)" aria-label="Encabezado ${n}" title="${n}" data-h="${n}" aria-pressed="${n === cfg.cabeza}"></button>`).join('');
+  $('ajPal').innerHTML = PALETAS.map(([n, c, h], i) => { const hc = (CABEZAS.find(x => x[0] === h) || CABEZAS[0])[1]; return `<button data-p="${i}" aria-pressed="${cfg.color === c && cfg.cabeza === h}"><span class="sw" style="background:${hc}"></span><span class="sw" style="background:${c}"></span>${n}</button>`; }).join('');
+  $('ajColorL').value = /^#[0-9a-f]{6}$/i.test(cfg.color) ? cfg.color : '#d6127e'; $('ajHeadL').value = libre ? cb[1] : (CABEZAS.find(c => c[0] === cfg.cabeza) || CABEZAS[0])[1];
   $('ajLetra').value = cfg.letra; $('ajLetraV').textContent = cfg.letra + ' %'; $('ajDec').value = String(cfg.dec);
   $('ajTol').value = String(cfg.tol).replace('.', ','); $('ajVib').checked = !!cfg.vib; $('ajCods').value = cfg.cods; $('ajVer').textContent = VERSION_APP;
   redibujar();
@@ -2881,6 +2919,12 @@ $('ajTema').addEventListener('click', ev => { const b = ev.target.closest('[data
 $('ajFuente').addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if (!b) return; cfg.fuente = b.dataset.v; guardarCfg(); aplicarCfg(); });
 $('ajHead').addEventListener('click', ev => { const b = ev.target.closest('[data-h]'); if (!b) return; cfg.cabeza = b.dataset.h; guardarCfg(); aplicarCfg(); });
 $('ajColor').addEventListener('click', ev => { const b = ev.target.closest('[data-c]'); if (!b) return; cfg.color = b.dataset.c; guardarCfg(); aplicarCfg(); });
+$('ajPal').addEventListener('click', ev => { const b = ev.target.closest('[data-p]'); if (!b) return; const [, c, h] = PALETAS[+b.dataset.p]; cfg.color = c; cfg.cabeza = h; guardarCfg(); aplicarCfg(); });
+$('ajColorL').addEventListener('input', ev => { cfg.color = ev.target.value; document.documentElement.style.setProperty('--mag', cfg.color); });
+$('ajColorL').addEventListener('change', () => { guardarCfg(); aplicarCfg(); });
+$('ajHeadL').addEventListener('input', ev => { cfg.cabeza = 'Libre'; cfg.cabezaHex = ev.target.value; aplicarCfg(); });
+$('ajHeadL').addEventListener('change', () => guardarCfg());
+$('ajRest').addEventListener('click', () => { cfg.color = '#d6127e'; cfg.cabeza = 'Celeste'; delete cfg.cabezaHex; cfg.tema = 'auto'; guardarCfg(); aplicarCfg(); });
 $('ajLetra').addEventListener('input', () => { cfg.letra = +$('ajLetra').value; $('ajLetraV').textContent = cfg.letra + ' %'; });
 $('ajLetra').addEventListener('change', () => { guardarCfg(); aplicarCfg(); });
 $('ajDec').addEventListener('change', () => { cfg.dec = +$('ajDec').value; guardarCfg(); aplicarCfg(); });
