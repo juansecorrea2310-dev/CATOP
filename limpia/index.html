@@ -2830,7 +2830,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.49 · 11-dic-2026';
+const VERSION_APP = '2.50 · 11-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -4948,14 +4948,26 @@ function gpsObjetivo() {
   const E = num($('gpsIrE').value), N = num($('gpsIrN').value); if (Number.isFinite(E) && Number.isFinite(N)) return { E, N };
   return null;
 }
+function gpsRosa(rb, rel, colF) { // brújula: la rosa gira con el rumbo del celular; la flecha apunta al punto
+  const rot = rb == null ? 0 : -rb, tk = []; for (let g = 0; g < 360; g += 10) { const r1 = g % 90 ? (g % 30 ? 43 : 40) : 37, a = g * Math.PI / 180; tk.push(`<line x1="${(Math.sin(a) * r1).toFixed(1)}" y1="${(-Math.cos(a) * r1).toFixed(1)}" x2="${(Math.sin(a) * 47).toFixed(1)}" y2="${(-Math.cos(a) * 47).toFixed(1)}" stroke="var(--mut)" stroke-width="${g % 90 ? 1 : 2}"/>`); }
+  const L = (t, g, c) => { const a = g * Math.PI / 180; return `<text x="${(Math.sin(a) * 29).toFixed(1)}" y="${(-Math.cos(a) * 29 + 4.5).toFixed(1)}" text-anchor="middle" font-size="${t === 'N' ? 14 : 11}" font-weight="700" fill="${c}" transform="rotate(${-rot} ${(Math.sin(a) * 29).toFixed(1)} ${(-Math.cos(a) * 29).toFixed(1)})">${t}</text>`; };
+  return `<svg viewBox="-50 -50 100 100" style="flex:none;width:150px;height:150px" aria-hidden="true"><circle r="48" fill="var(--card,#fff)" stroke="var(--line)" stroke-width="2"/>
+   <g transform="rotate(${rot.toFixed(1)})">${tk.join('')}${L('N', 0, '#d32f2f')}${L('E', 90, 'var(--ink)')}${L('S', 180, 'var(--ink)')}${L('O', 270, 'var(--ink)')}<path d="M0,-47 L4,-39 L-4,-39 Z" fill="#d32f2f"/></g>
+   ${rel != null ? `<g transform="rotate(${rel.toFixed(1)})"><path d="M0,-34 L10,6 L0,0 L-10,6 Z" fill="${colF}"/><line x1="0" y1="0" x2="0" y2="20" stroke="${colF}" stroke-width="3" stroke-linecap="round"/></g>` : ''}
+   <path d="M0,-50 L5,-44 L-5,-44 Z" fill="var(--ink)"/><circle r="3" fill="var(--ink)"/></svg>`;
+}
 function gpsIr() {
-  const L = GPS.lec, o = gpsObjetivo(), el = $('gpsIr'); if (!el) return; if (!o) { el.innerHTML = '<p class="note" style="margin:0">Escribe o escoge el punto al que quieres llegar.</p>'; return; } if (!L) { el.innerHTML = '<p class="note" style="margin:0">Prende el GPS.</p>'; return; }
-  const dE = o.E - L.E, dN = o.N - L.Nn, d = Math.hypot(dE, dN); let az = Math.atan2(dE, dN) * 180 / Math.PI; if (az < 0) az += 360;
-  const rb = GPS.brujula != null ? GPS.brujula : GPS.rumbo, rel = rb != null ? az - rb : az, cerca = d <= Math.max(0.05, (L.acc || 0));
-  const card = ['norte', 'nororiente', 'oriente', 'suroriente', 'sur', 'suroccidente', 'occidente', 'noroccidente'][Math.round(az / 45) % 8];
-  el.innerHTML = `<div style="display:flex;gap:14px;align-items:center"><svg viewBox="-50 -50 100 100" style="flex:none;width:110px;height:110px" aria-hidden="true"><circle r="46" fill="none" stroke="var(--line)" stroke-width="2"/>${rb == null ? '<text y="-34" text-anchor="middle" font-size="12" fill="var(--mut)">N</text>' : ''}<g transform="rotate(${rel.toFixed(1)})"><path d="M0,-40 L14,10 L0,2 L-14,10 Z" fill="${cerca ? '#2f8f5b' : 'var(--mag)'}"/></g></svg>
-   <div><div class="big">${d < 1000 ? fx(d, d < 10 ? 2 : 1) + ' m' : fx(d / 1000, 2) + ' km'}</div><div style="font-weight:600">${cerca ? '¡Llegaste! (dentro de la precisión del GPS)' : `hacia el ${card} · azimut ${fx(az, 0)}°`}</div>
-   <p class="note" style="margin:4px 0 0">${rb == null ? 'La flecha apunta con el norte arriba. Camina unos pasos o permite la brújula para que gire con tu dirección.' : GPS.brujula != null ? 'La flecha usa la brújula del celular: ponlo horizontal y aléjalo de metales.' : 'La flecha usa la dirección en que vienes caminando.'}</p></div></div>`;
+  const L = GPS.lec, o = gpsObjetivo(), el = $('gpsIr'); if (!el) return;
+  const rb = GPS.brujula != null ? GPS.brujula : GPS.rumbo, card8 = g => ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(g / 45) % 8];
+  const estB = GPS.brujula != null ? `Brújula activa · el celular apunta al <b>${card8(GPS.brujula)}</b> (${fx(GPS.brujula, 0)}°). Tenlo horizontal y lejos de metales.` : GPS.rumbo != null ? `Sin brújula: uso la dirección en que caminas (${fx(GPS.rumbo, 0)}°).` : GPS.brujulaPedida ? 'Este celular o navegador no está entregando la brújula. Camina unos pasos y la flecha toma tu dirección de marcha.' : '<button class="btn sec" id="gpsBrujBtn">Activar brújula</button>';
+  let h = '', rel = null, colF = 'var(--mag)';
+  if (!o) h = '<p class="note" style="margin:0">Escribe o escoge el punto al que quieres llegar.</p>';
+  else if (!L) h = '<p class="note" style="margin:0">Prende el GPS para guiarte al punto.</p>';
+  else { const dE = o.E - L.E, dN = o.N - L.Nn, d = Math.hypot(dE, dN); let az = Math.atan2(dE, dN) * 180 / Math.PI; if (az < 0) az += 360; const cerca = d <= Math.max(0.05, (L.acc || 0)); if (cerca) colF = '#2f8f5b';
+    rel = rb != null ? az - rb : az; const vuelta = rb != null ? ((az - rb + 540) % 360) - 180 : null;
+    h = `<div class="big">${d < 1000 ? fx(d, d < 10 ? 2 : 1) + ' m' : fx(d / 1000, 2) + ' km'}</div><div style="font-weight:600">${cerca ? '¡Llegaste! (dentro de la precisión del GPS)' : vuelta == null ? `hacia el ${card8(az)} · azimut ${fx(az, 0)}°` : Math.abs(vuelta) < 10 ? 'Sigue derecho ⬆' : `Gira ${fx(Math.abs(vuelta), 0)}° a la ${vuelta > 0 ? 'derecha ↻' : 'izquierda ↺'}`}</div><p class="note" style="margin:2px 0 0">Azimut al punto ${fx(az, 0)}° (${card8(az)}).</p>`; }
+  el.innerHTML = `<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${gpsRosa(rb, rel, colF)}<div style="flex:1;min-width:160px">${h}<p class="note" style="margin:6px 0 0">${estB}</p></div></div>`;
+  const bb = $('gpsBrujBtn'); if (bb) bb.onclick = () => gpsBrujula();
 }
 function gpsPromediar(seg, msgEl) { // promedia las lecturas que lleguen durante seg segundos
   return new Promise((res, rej) => {
@@ -4974,6 +4986,7 @@ function gpsAbrir() {
   const gps = grupos(), og = '<option value="">—</option>' + gps.map((g, i) => g.pts.map((p, j) => `<option value="${i}:${j}">${esc(g.nombre)} · ${esc(p.n)}</option>`).join('')).join('');
   $('gpsIrG').innerHTML = og; $('gpsAG').innerHTML = og; $('gpsLevNom').innerHTML = `Se guarda en: <b>${esc(levAct().nombre)}</b> (cámbialo en Levantamiento).`;
   if (!$('gpsNum').dataset.manual) $('gpsNum').value = gpsSigNum(); gpsFuenteUI(); gpsPintar();
+  gpsIr();
   if (cfg.gps_am) $('gpsAMsg').innerHTML = `<div class="msg ok">Amarre activo${cfg.gps_am.ref ? ' en ' + esc(cfg.gps_am.ref) : ''}: ΔE ${fx(cfg.gps_am.dE, 2)} · ΔN ${fx(cfg.gps_am.dN, 2)}${Number.isFinite(cfg.gps_am.dZ) ? ' · ΔZ ' + fx(cfg.gps_am.dZ, 2) : ''} m (${esc((SISTEMAS[cfg.gps_am.sis] || {}).n || '')}).</div>`;
 }
 const gpsPuntoGrupo = v => { if (!v) return null; const [i, j] = v.split(':').map(Number), g = grupos()[i], p = g && g.pts[j]; return p ? { E: num(p.E), N: num(p.N), Z: Number.isFinite(p.z) ? p.z : num(p.Z), n: `${g.nombre} · ${p.n}` } : null; };
@@ -4985,8 +4998,11 @@ $('gpsSis').addEventListener('change', () => { cfg.gps_sis = $('gpsSis').value; 
 $('gpsFCel').addEventListener('click', () => { if (GPS.fuente === 'cel') return; gpsApagar(); GPS.fuente = cfg.gps_fuente = 'cel'; guardarCfg(); gpsFuenteUI(); });
 $('gpsFExt').addEventListener('click', () => { if (GPS.fuente === 'ext') return; gpsApagar(); GPS.fuente = cfg.gps_fuente = 'ext'; guardarCfg(); gpsFuenteUI(); });
 function gpsBrujula() {
-  const f = e => { let h = null; if (e.webkitCompassHeading != null) h = e.webkitCompassHeading; else if (e.absolute && e.alpha != null) h = 360 - e.alpha; if (h != null) { const o = (screen.orientation && screen.orientation.angle) || 0; GPS.brujula = (h + o + 360) % 360; gpsIr(); } };
-  try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') addEventListener('deviceorientation', f); }).catch(() => {}); else { addEventListener('deviceorientationabsolute', f); addEventListener('deviceorientation', e => { if (e.webkitCompassHeading != null) f(e); }); } } catch (e) {}
+  if (GPS.brujulaOn) return; GPS.brujulaOn = true; GPS.brujulaPedida = false; let tp = 0;
+  const f = e => { let h = null; if (e.webkitCompassHeading != null) h = e.webkitCompassHeading; else if (e.absolute && e.alpha != null) h = 360 - e.alpha; if (h == null) return; const o = (screen.orientation && screen.orientation.angle) || 0; GPS.brujula = (h + o + 360) % 360; const t = performance.now(); if (t - tp > 120) { tp = t; gpsIr(); } };
+  const poner = () => { addEventListener('deviceorientationabsolute', f); addEventListener('deviceorientation', e => { if (e.webkitCompassHeading != null || e.absolute) f(e); }); };
+  try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().catch(() => {}).finally(poner); else poner(); } catch (e) { poner(); }
+  setTimeout(() => { if (GPS.brujula == null) { GPS.brujulaPedida = true; gpsIr(); } }, 2500); gpsIr();
 }
 function gpsApagar() {
   if (GPS.watch != null) navigator.geolocation.clearWatch(GPS.watch); GPS.watch = null;
