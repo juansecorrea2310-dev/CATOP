@@ -801,7 +801,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <div class="lbl" style="margin-top:8px">Atajos (luego puedes ajustar los números):</div>
    <div class="chips" id="tPre"><button type="button" data-pre="c1">Corte 0,5:1 con cuneta</button><button type="button" data-pre="c2">Corte 1:1 con cuneta</button><button type="button" data-pre="c3">Corte con banqueta cada 6 m</button><button type="button" data-pre="l1">Lleno 1,5:1</button><button type="button" data-pre="l2">Lleno 2:1</button></div>
    <div class="fig" id="fTal" style="min-height:200px"><span class="ft">Vista de la sección de talud</span></div>
-   <div class="btns"><button class="btn sec" id="tGuardar">Guardar sección de talud</button><button class="btn sec" id="tBorrar">Borrar</button></div>
+   <div class="btns"><button class="btn sec" id="tGuardar">Guardar sección de talud</button><button class="btn sec" id="tBorrar">Borrar</button></div><div id="tMsg"></div>
    <div class="lbl" style="margin-top:14px">¿Dónde va cada talud? Cada lado va por separado</div>
    <div class="edlados">
     <div><div class="lbl edlado">◀ Lado izquierdo</div><label for="tAsigI" class="note">Desde · Hasta · Talud de corte · Talud de lleno</label><textarea id="tAsigI" style="min-height:70px" placeholder="0+050;0+120;Corte tipo 1;Lleno 1,5"></textarea><button type="button" class="btn sec" id="tCopI" style="margin-top:6px">Copiar al lado derecho ▶</button></div>
@@ -1670,6 +1670,7 @@ function dibSeccion(el, v) {
     let zmin = Math.min(...zs), zmax = Math.max(...zs); const mid = (zmin + zmax) / 2, span = Math.max(zmax - zmin, 0.6) * (enZoom ? 1.25 : 1.5); zmin = mid - span / 2; zmax = mid + span / 2;
     const uid = (el.id || 'z') + (enZoom ? 'Z' : ''), Hd = enZoom ? Math.min(H, Math.max(320, W * 1.35)) : H, oy = (H - Hd) / 2;
     const L = 16, R = W - 16, T = oy + 40, B = oy + Hd - (enZoom ? 130 : 50);
+    if (enZoom) { const pxh = (R - L) / (x1 - x0), minSpan = (B - T) / (pxh * 3), m0 = (zmin + zmax) / 2; if (zmax - zmin < minSpan) { zmin = m0 - minSpan / 2; zmax = m0 + minSpan / 2; } } // en grande: exageración vertical máx. 3 veces
     const X = x => L + (x - x0) / (x1 - x0) * (R - L), Y = z => B - (z - zmin) / (zmax - zmin) * (B - T);
     const ink = css('--ink'), mut = css('--mut'), mag = css('--mag'), br = css('--brown'), bl = css('--blue'), sea = css('--sea');
     let o = `<rect x="${X(-c.wI)}" y="${Y(zmax)}" width="${X(c.wD) - X(-c.wI)}" height="${B - Y(zmax)}" fill="${sea}" opacity=".35"/>`;
@@ -1687,8 +1688,8 @@ function dibSeccion(el, v) {
     const t = (x, y, s, a = 'middle', col = mut, w = 400) => `<text x="${x}" y="${y}" text-anchor="${a}" fill="${col}" font-size="13" font-weight="${w}">${esc(s)}</text>`;
     o += t(X(0), T - 10, 'Eje', 'middle', mag, 700);
     const ang = W < 520;
-    o += t(X(-c.wI), B + 20, ang ? `Izq. ${fx(c.pI, 1)} %` : `Borde izq. ${fx(c.pI, 1)} %`, 'start') + t(X(c.wD), B + 20, ang ? `${fx(c.pD, 1)} % Der.` : `${fx(c.pD, 1)} % Borde der.`, 'end');
-    o += t(Math.min(Math.max(X(0) + 8, 60), W - 120), Y(zr) - 14, `Rasante ${fx(zr)}`, 'start', ink, 700);
+    { const ang2 = X(c.wD) - X(-c.wI) < 190; o += t(X(-c.wI) + (ang2 ? -4 : 0), B + 20, ang || ang2 ? `Izq. ${fx(c.pI, 1)} %` : `Borde izq. ${fx(c.pI, 1)} %`, ang2 ? 'end' : 'start') + t(X(c.wD) + (ang2 ? 4 : 0), B + 20, ang || ang2 ? `${fx(c.pD, 1)} % Der.` : `${fx(c.pD, 1)} % Borde der.`, ang2 ? 'start' : 'end'); }
+    o += t(Math.min(Math.max(X(0) + 8, 60), W - 120), Y(zr) - (enZoom ? 34 : 14), `Rasante ${fx(zr)}`, 'start', ink, 700);
     let labV = null;
     if (Number.isFinite(v.zm) || v.marca) {
       const zd = ta ? ta.zTal : P.cotaDiseno(v.s, v.d) - esp, zp = Number.isFinite(v.zm) ? v.zm : zd, dif = zp - zd;
@@ -1730,7 +1731,7 @@ function dibSeccion(el, v) {
       for (let k = Math.ceil(xa / paso); k * paso <= xb + 1e-9; k++) { const x = k * paso, g = k === 0;
         o += `<line x1="${X(x)}" y1="${yR - (g ? 9 : 5)}" x2="${X(x)}" y2="${yR + (g ? 9 : 5)}" stroke="${g ? mag : ink}" stroke-width="${g ? 2 : 1}"/>` + tx(X(x), yR + 20, fx(Math.abs(x), paso < 1 ? 1 : 0), 'middle', g ? mag : mut, g ? 700 : 400); }
       // líneas guía de los bordes
-      for (const [x, z] of [[-c.wI, zI], [c.wD, zD]]) o += `<line x1="${X(x)}" y1="${Y(z)}" x2="${X(x)}" y2="${yC}" stroke="${mut}" stroke-width="1" stroke-dasharray="2 3"/>` + tx(X(x), Y(z) - 8, fx(z), x < 0 ? 'start' : 'end', ink, 700);
+      for (const [x, z] of [[-c.wI, zI], [c.wD, zD]]) o += `<line x1="${X(x)}" y1="${Y(z)}" x2="${X(x)}" y2="${yC}" stroke="${mut}" stroke-width="1" stroke-dasharray="2 3"/>` + tx(X(x) + (x < 0 ? -6 : 6), Y(z) - 8, fx(z), x < 0 ? 'end' : 'start', ink, 700);
       const cota = (a, b, y, txt, col = ink) => { if (Math.abs(X(b) - X(a)) < 4) return ''; const m = (X(a) + X(b)) / 2;
         return `<line x1="${X(a)}" y1="${y}" x2="${X(b)}" y2="${y}" stroke="${col}" stroke-width="1"/><line x1="${X(a)}" y1="${y - 5}" x2="${X(a)}" y2="${y + 5}" stroke="${col}"/><line x1="${X(b)}" y1="${y - 5}" x2="${X(b)}" y2="${y + 5}" stroke="${col}"/>` + tx(m, y - 5, txt, 'middle', col, 700, 12); };
       o += cota(-c.wI, 0, yC, fx(c.wI)) + cota(0, c.wD, yC, fx(c.wD));
@@ -1966,11 +1967,11 @@ function dibTalPrev(el0) {
 $('tLista').addEventListener('change', () => cargarTaludForm($('tLista').value === 'nuevo' ? 'nuevo' : +$('tLista').value));
 ['tTra', 'tTipo'].forEach(i => $(i).addEventListener('input', () => dibTalPrev()));
 $('tGuardar').addEventListener('click', () => {
-  let tr; try { tr = leerTramos($('tTra').value); } catch (e) { $('pMsg').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
+  let tr; try { tr = leerTramos($('tTra').value); } catch (e) { $('pMsg').innerHTML = $('tMsg').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
   const T = tal(), p = { nombre: $('tNom').value.trim() || ($('tTipo').value === 'corte' ? 'Corte ' : 'Lleno ') + (T.plantillas.length + 1), tipo: $('tTipo').value, tramos: tr };
   if (selT === 'nuevo') { T.plantillas.push(p); selT = T.plantillas.length - 1; } else T.plantillas[selT] = p;
   guardar(); const k = selT; pintarTaludes(); cargarTaludForm(k); medir();
-  $('pMsg').innerHTML = `<div class="msg ok">Sección de talud "${esc(p.nombre)}" guardada.</div>`;
+  $('pMsg').innerHTML = `<div class="msg ok">Sección de talud "${esc(p.nombre)}" guardada.</div>`; $('tMsg').innerHTML = `<div class="msg ok">✅ "${esc(p.nombre)}" guardada. Ahora asígnala abajo, en "¿Dónde va cada talud?".</div>`;
 });
 $('tBorrar').addEventListener('click', () => { if (selT === 'nuevo') return; const n = tal().plantillas[selT].nombre; tal().plantillas.splice(selT, 1); guardar(); pintarTaludes(); medir(); $('pMsg').innerHTML = `<div class="msg ok">Sección "${esc(n)}" borrada.</div>`; });
 const sepAsig = l => (l.includes(';') || l.includes('\t') ? l.split(/\s*[;\t]\s*/) : l.split(/\s{2,}/)).map(x => x.trim());
@@ -1991,7 +1992,7 @@ const PRESETS = {
   l1: ['Lleno 1,5:1', 'lleno', 'talud 1,5'],
   l2: ['Lleno 2:1', 'lleno', 'talud 2']
 };
-$('tPre').addEventListener('click', ev => { const b = ev.target.closest('[data-pre]'); if (!b) return; const [n, t, tr] = PRESETS[b.dataset.pre]; cargarTaludForm('nuevo'); $('tNom').value = n; $('tTipo').value = t; $('tTra').value = tr; dibTalPrev(); $('pMsg').innerHTML = '<div class="msg ok">Revisa los números y presiona "Guardar sección de talud".</div>'; });
+$('tPre').addEventListener('click', ev => { const b = ev.target.closest('[data-pre]'); if (!b) return; const [n, t, tr] = PRESETS[b.dataset.pre]; const nomYa = selT === 'nuevo' ? $('tNom').value.trim() : ''; cargarTaludForm('nuevo'); $('tNom').value = nomYa || n; $('tTipo').value = t; $('tTra').value = tr; dibTalPrev(); $('pMsg').innerHTML = '<div class="msg ok">Revisa los números y presiona "Guardar sección de talud".</div>'; });
 
 /* ---------- compartir proyecto ---------- */
 const aB64 = s => btoa(unescape(encodeURIComponent(s))), deB64 = s => decodeURIComponent(escape(atob(s)));
@@ -2884,7 +2885,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.53 · 11-dic-2026';
+const VERSION_APP = '2.55 · 11-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -3281,7 +3282,7 @@ function leerVigViejo(txt) { return txt.split('\n').map(l => l.trim()).filter(Bo
 function leerPts(txt) { return txt.split('\n').map(l => l.trim()).filter(Boolean).map((l, i) => { const t = l.split(';').map(x => x.trim()); if (t.length < 3 || !Number.isFinite(num(t[1])) || !Number.isFinite(num(t[2]))) throw new Error(`Fila ${i + 1} de puntos: necesito nombre ; x ; y`); return { n: t[0], x: num(t[1]), y: num(t[2]) }; }); }
 const modoTxt = m => /grad/i.test(m || '') ? 'gradual' : 'brusco';
 function leerAsg(txt, secs) { return txt.split('\n').map(l => l.trim()).filter(Boolean).map((l, i) => { const t = l.split(';').map(x => x.trim()); const s = abs(t[0]); if (!Number.isFinite(s) || !t[1]) throw new Error(`Fila ${i + 1} de asignación: abscisa ; sección ; brusco o gradual`); if (!secs.some(x => x.nombre === t[1])) throw new Error(`Fila ${i + 1}: no existe la sección "${t[1]}"`); return { s, sec: t[1], modo: modoTxt(t[2]) }; }).sort((a, b) => a.s - b.s); }
-function leerTramos(txt) { const L = txt.split('\n').map(l => l.trim()).filter(Boolean).map((l, i) => { const t = l.split(/[\s;\t]+/); const s = abs(t[0]), dx = num(t[1]), dz = num(t[2]); if (![s, dx, dz].every(Number.isFinite)) throw new Error(`Fila ${i + 1} del eje hidráulico: abscisa desplazamiento altura brusco/gradual`); return { s, dx, dz, modo: modoTxt(t[3]) }; }); return L.sort((a, b) => a.s - b.s); }
+function leerTramosEje(txt) { const L = txt.split('\n').map(l => l.trim()).filter(Boolean).map((l, i) => { const t = l.split(/[\s;\t]+/); const s = abs(t[0]), dx = num(t[1]), dz = num(t[2]); if (![s, dx, dz].every(Number.isFinite)) throw new Error(`Fila ${i + 1} del eje hidráulico: abscisa desplazamiento altura brusco/gradual`); return { s, dx, dz, modo: modoTxt(t[3]) }; }); return L.sort((a, b) => a.s - b.s); }
 let tuBorr = null; // copia en edición
 function edCargar() {
   const t = tun(); if (!t) return; tuBorr = clon(t); const e = tuBorr.ejeH || { modo: 'despl', tramos: [] };
@@ -3361,7 +3362,7 @@ $('tuGuardar').addEventListener('click', () => {
       const pivs = $('tuEjePivs').value.split('\n').map(l => l.trim()).filter(Boolean).map((l, i) => { const c = l.split(/[\s;\t]+/); const s = abs(c[0]), z = num(c[1]); if (![s, z].every(Number.isFinite)) throw new Error(`PIV ${i + 1} del eje hidráulico: abscisa cota longitud`); return { s, z, L: num(c[2]) || 0 }; });
       if (pis.length < 2 || pivs.length < 2) throw new Error('El eje hidráulico propio necesita al menos 2 PIs y 2 PIVs.');
       t.ejeH = { modo: 'propio', proy: { eje: { tipo: 'pis', s0, pis }, pivs, peraltes: [{ s: s0, pI: -2, pD: -2, wI: 1, wD: 1 }] }, tramos: [] };
-    } else { const tr = leerTramos($('tuEjeTr').value); t.ejeH = { modo: 'despl', tramos: tr.length ? tr : [{ s: P.eje.s0, dx: 0, dz: 0, modo: 'brusco' }] }; }
+    } else { const tr = leerTramosEje($('tuEjeTr').value); t.ejeH = { modo: 'despl', tramos: tr.length ? tr : [{ s: P.eje.s0, dx: 0, dz: 0, modo: 'brusco' }] }; }
     t.giro = $('tuGiro').checked; const p0 = abs($('tuP0').value), p1 = abs($('tuP1').value); t.p0 = Number.isFinite(p0) ? p0 : undefined; t.p1 = Number.isFinite(p1) ? p1 : undefined;
     t.asign = leerAsg($('tuAsg').value, t.secciones); if (!t.asign.length) throw new Error('Falta la asignación: al menos una fila "abscisa ; sección ; brusco".');
     const d = clon(def); d.tunel = clon(t); Tunel.marco(d.tunel, Motor.proyecto(d));
