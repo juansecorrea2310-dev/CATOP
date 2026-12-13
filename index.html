@@ -1746,9 +1746,9 @@ function dibPlanta(el, v) {
   SVG(el, (W, H) => {
     if (!v || !P.eje) return '';
     const q = P.eje.pos(v.s), tE = Math.sin(q.az), tN = Math.cos(q.az);
-    const pdist = v.prisma ? Math.hypot(v.prisma.s - v.s, v.prisma.d - v.d) : 0, w = v.prisma ? Math.min(25, Math.max(2.5, pdist * 2.2)) : 25;
+    const enZoom = !!(el.closest && el.closest('#zoom')), pdist = v.prisma ? Math.hypot(v.prisma.s - v.s, v.prisma.d - v.d) : 0, w = (v.prisma ? Math.min(25, Math.max(2.5, pdist * 2.2)) : 25) * (enZoom ? 1 : 1) + (enZoom ? (v.prisma ? Math.max(0, 15 - Math.min(25, Math.max(2.5, pdist * 2.2))) : 15) : 0);
     const loc = (E, N) => [(E - q.E) * tE + (N - q.N) * tN, (E - q.E) * tN - (N - q.N) * tE];
-    const c = P.sec(v.s), ext = v.prisma ? Math.max(Math.abs(v.d), Math.abs(v.prisma.d)) + Math.max(1.5, pdist) : Math.max(c.wI, c.wD, Math.abs(v.d)) + 3;
+    const c = P.sec(v.s), ext = Math.max(v.prisma ? Math.max(Math.abs(v.d), Math.abs(v.prisma.d)) + Math.max(1.5, pdist) : Math.max(c.wI, c.wD, Math.abs(v.d)) + 3, enZoom ? Math.max(c.wI, c.wD) + 4 : 0);
     const sc = Math.min((W - 30) / (2 * w), (H - 60) / (2 * ext));
     const X = a => W / 2 + a * sc, Y = b => H / 2 + 10 + b * sc;
     const linea = d => { const p = []; for (let s = Math.max(P.eje.s0, v.s - w * 1.2); s <= Math.min(P.eje.s1, v.s + w * 1.2); s += 0.5) { const sd = d === 'i' ? -P.sec(s).wI : d === 'd' ? P.sec(s).wD : 0; const pt = P.punto(s, sd), l = loc(pt.E, pt.N); p.push(`${X(l[0]).toFixed(1)},${Y(l[1]).toFixed(1)}`); } return p.join(' '); };
@@ -1758,7 +1758,15 @@ function dibPlanta(el, v) {
     o += `<text x="12" y="${H - 10}" fill="${mut}" font-size="12">Avance del abscisado →</text>`;
     o += `<text x="${W - 12}" y="30" text-anchor="end" fill="${mut}" font-size="12">Izquierda</text><text x="${W - 12}" y="${H - 10}" text-anchor="end" fill="${mut}" font-size="12">Derecha</text>`;
     o += `<line x1="${X(0)}" y1="${Y(-ext)}" x2="${X(0)}" y2="${Y(ext)}" stroke="${mut}" stroke-width="1"/>`;
-    if (v.prisma) { const pp = P.punto(v.prisma.s, v.prisma.d), l = loc(pp.E, pp.N); o += `<line x1="${X(l[0])}" y1="${Y(l[1])}" x2="${X(0)}" y2="${Y(v.d)}" stroke="${ink}" stroke-width="2" stroke-dasharray="3 4"/><rect x="${X(l[0]) - 6}" y="${Y(l[1]) - 6}" width="12" height="12" fill="${ink}" transform="rotate(45 ${X(l[0])} ${Y(l[1])})"/><text x="${X(l[0]) + 10}" y="${Y(l[1]) + (l[1] < v.d ? -10 : 20)}" fill="${ink}" font-size="12">Prisma</text>`; }
+    if (v.prisma && pdist >= 0.01) { // flechas: hacia dónde mover el prisma (según el abscisado y el eje)
+      const pp = P.punto(v.prisma.s, v.prisma.d), l = loc(pp.E, pp.N), da = -l[0], dd = v.d - l[1], br = css('--brown'), hal = `paint-order="stroke" stroke="${css('--panel')}" stroke-width="4" stroke-linejoin="round"`;
+      o += `<defs><marker id="flP${el.id || 'z'}${enZoom ? 'Z' : ''}" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="${br}"/></marker></defs>`;
+      const mk = `marker-end="url(#flP${el.id || 'z'}${enZoom ? 'Z' : ''})"`;
+      const ax = X(l[0]), ay = Y(l[1]), Lf = 46, sa = Math.sign(da), sd = Math.sign(dd);
+      if (Math.abs(da) >= 0.005) o += `<line x1="${ax + sa * 12}" y1="${ay}" x2="${ax + sa * (12 + Lf)}" y2="${ay}" stroke="${br}" stroke-width="3.5" ${mk}/><text x="${ax + sa * (12 + Lf / 2)}" y="${ay + (sd > 0 ? -12 : 22)}" text-anchor="middle" fill="${br}" font-size="12" font-weight="700" ${hal}>${esc(fx(Math.abs(da), 2) + ' m ' + (da > 0 ? 'adelante' : 'atrás'))}</text>`;
+      if (Math.abs(dd) >= 0.005) o += `<line x1="${ax}" y1="${ay + sd * 12}" x2="${ax}" y2="${ay + sd * (12 + Lf)}" stroke="${br}" stroke-width="3.5" ${mk}/><text x="${ax + (sa > 0 ? -10 : 10)}" y="${ay + sd * (12 + Lf * 0.6)}" text-anchor="${sa > 0 ? 'end' : 'start'}" fill="${br}" font-size="12" font-weight="700" ${hal}>${esc(fx(Math.abs(dd), 2) + ' m a la ' + (dd > 0 ? 'der.' : 'izq.'))}</text>`;
+    }
+    if (v.prisma) { const pp = P.punto(v.prisma.s, v.prisma.d), l = loc(pp.E, pp.N); o += `<line x1="${X(l[0])}" y1="${Y(l[1])}" x2="${X(0)}" y2="${Y(v.d)}" stroke="${ink}" stroke-width="2" stroke-dasharray="3 4"/><rect x="${X(l[0]) - 6}" y="${Y(l[1]) - 6}" width="12" height="12" fill="${ink}" transform="rotate(45 ${X(l[0])} ${Y(l[1])})"/><text x="${X(l[0]) + (v.s - v.prisma.s > 0.005 ? -10 : 10)}" y="${Y(l[1]) + (v.d - v.prisma.d > 0.005 ? -12 : 20)}" text-anchor="${v.s - v.prisma.s > 0.005 ? 'end' : 'start'}" fill="${ink}" font-size="12" font-weight="700">Prisma</text>`; }
     o += `<circle cx="${X(0)}" cy="${Y(v.d)}" r="7" fill="${mag}" stroke="${css('--panel')}" stroke-width="2"/>`;
     o += `<text x="${X(0) + 10}" y="${Y(v.d) + (v.prisma ? (v.prisma.d < v.d ? 22 : -12) : (v.d < 0 ? -10 : 20))}" fill="${ink}" font-size="13" font-weight="700">${esc(v.prisma ? "Punto" : fK(v.s))}</text>`;
     return o;
@@ -2885,7 +2893,7 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.55 · 11-dic-2026';
+const VERSION_APP = '2.56 · 11-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
