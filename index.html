@@ -786,8 +786,10 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <p class="note" style="margin:0">Una línea recta de un punto A a un punto B (un eje de muro, de alcantarilla, de zapata…). En Replantear → "Por línea base" das la distancia desde A y el desplazamiento, y la app te da el punto.</p>
    <label for="lLista">Línea</label><select id="lLista"></select>
    <label for="lNom">Nombre</label><input id="lNom" placeholder="Ej. Eje alcantarilla K0+120">
+   <label for="lAG">Punto A desde un grupo (opcional)</label><select id="lAG" data-ab="A"></select>
    <div class="row"><div><label for="lAE">Este A</label><input id="lAE" inputmode="decimal"></div><div><label for="lAN">Norte A</label><input id="lAN" inputmode="decimal"></div></div>
    <label for="lAZ">Cota A (opcional)</label><input id="lAZ" inputmode="decimal">
+   <label for="lBG">Punto B desde un grupo (opcional)</label><select id="lBG" data-ab="B"></select>
    <div class="row"><div><label for="lBE">Este B</label><input id="lBE" inputmode="decimal"></div><div><label for="lBN">Norte B</label><input id="lBN" inputmode="decimal"></div></div>
    <label for="lBZ">Cota B (opcional)</label><input id="lBZ" inputmode="decimal">
    <div id="lInfo" class="note" style="margin-top:8px"></div>
@@ -2554,7 +2556,31 @@ function cargarLineaForm(i) {
   selL = i; $('lLista').value = String(i); const l = lineas()[i], v = x => Number.isFinite(x) ? String(x) : '';
   $('lNom').value = l ? l.nombre : ''; $('lAE').value = l ? v(l.A.E) : ''; $('lAN').value = l ? v(l.A.N) : ''; $('lAZ').value = l ? v(l.A.z) : ''; $('lBE').value = l ? v(l.B.E) : ''; $('lBN').value = l ? v(l.B.N) : ''; $('lBZ').value = l ? v(l.B.z) : '';
   $('lInfo').textContent = l ? infoLinea(l) : '';
+  llenarPtsGrupoLinea(); $('lAG').value = ''; $('lBG').value = '';
 }
+// línea base desde puntos de un grupo: elegir A y B de los grupos guardados llena sus coordenadas
+function llenarPtsGrupoLinea() {
+  const gs = grupos(), op = '<option value="">— escribir a mano —</option>' + gs.map((g, i) => `<optgroup label="${esc(g.nombre)}">` + (g.pts || []).map((p, j) => `<option value="${i}:${j}">${esc(g.nombre)} · ${esc(p.n || 'P' + (j + 1))}</option>`).join('') + '</optgroup>').join('');
+  ['lAG', 'lBG'].forEach(id => { const v = $(id).value; $(id).innerHTML = gs.length ? op : '<option value="">No hay grupos de puntos guardados</option>'; if (v && $(id).querySelector(`option[value="${v}"]`)) $(id).value = v; });
+}
+['lAG', 'lBG'].forEach(id => {
+  $(id).addEventListener('focus', llenarPtsGrupoLinea);
+  $(id).addEventListener('change', () => {
+    const v = $(id).value; if (!v) return;
+    const [i, j] = v.split(':').map(Number), g = grupos()[i], p = g && g.pts[j]; if (!p) return;
+    const k = $(id).dataset.ab;
+    $('l' + k + 'E').value = String(p.E); $('l' + k + 'N').value = String(p.N); $('l' + k + 'Z').value = Number.isFinite(p.z) ? String(p.z) : '';
+    // nombre sugerido: "TG-4 E1–E2" si aún no tiene nombre
+    const a = $('lAG').value, b = $('lBG').value;
+    if (a && b && !$('lNom').value.trim()) {
+      const [ia, ja] = a.split(':').map(Number), [ib, jb] = b.split(':').map(Number), ga = grupos()[ia], gb = grupos()[ib];
+      const na = ga.pts[ja].n || 'P' + (ja + 1), nb = gb.pts[jb].n || 'P' + (jb + 1);
+      $('lNom').value = ia === ib ? `${ga.nombre} ${na}–${nb}` : `${ga.nombre} ${na} – ${gb.nombre} ${nb}`;
+    }
+    const A = { E: num($('lAE').value), N: num($('lAN').value), z: num($('lAZ').value) }, B = { E: num($('lBE').value), N: num($('lBN').value), z: num($('lBZ').value) };
+    if ([A.E, A.N, B.E, B.N].every(Number.isFinite)) $('lInfo').textContent = infoLinea({ A, B });
+  });
+});
 $('lLista').addEventListener('change', () => cargarLineaForm($('lLista').value === 'nuevo' ? 'nuevo' : +$('lLista').value));
 $('lGuardar').addEventListener('click', () => {
   const l = { nombre: $('lNom').value.trim() || 'Línea ' + (lineas().length + 1), A: { E: num($('lAE').value), N: num($('lAN').value), z: num($('lAZ').value) }, B: { E: num($('lBE').value), N: num($('lBN').value), z: num($('lBZ').value) } };
