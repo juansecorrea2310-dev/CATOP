@@ -339,9 +339,13 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    </div>
    <div id="boxL" class="hide">
    <label for="lSel">Línea base</label><select id="lSel"></select>
+   <div class="seg" style="margin-top:10px"><button class="btn" id="lmRev" type="button">Revisar contra la línea</button><button class="btn sec" id="lmPto" type="button">Replantear un punto</button></div>
+   <p class="note" id="lmRevNota" style="margin:8px 0 0">Digita abajo lo que mide la estación (Este y Norte del prisma, y la cota si quieres) y te digo cuánto estás fuera de la línea y a qué distancia de A vas.</p>
+   <div id="lmPtoBox">
    <label for="lDist">Distancia desde A (m)</label><input id="lDist" inputmode="decimal" value="0">
    <div class="seg" style="margin-top:8px"><button class="btn sec" data-ld="-5">−5 m</button><button class="btn sec" data-ld="-1">−1 m</button><button class="btn sec" data-ld="1">+1 m</button><button class="btn sec" data-ld="5">+5 m</button></div>
    <label for="lDesp">Desplazamiento (m) — izquierda negativo, derecha positivo, mirando de A hacia B</label><input id="lDesp" inputmode="decimal" value="0">
+   </div>
    </div>
    <details open style="margin-top:16px"><summary>¿Dónde está el prisma ahora? (opcional)</summary>
    <p class="note" style="margin:4px 0 0">Digita lo que mide la estación y la app te dice para dónde mover el prisma.</p>
@@ -1857,11 +1861,50 @@ $('bEjemploM').addEventListener('click', () => {
 
 /* ---------- Replantear ---------- */
 let modo = 'A';
+// línea base: "rev" = revisar dónde está el prisma respecto a la línea; "pto" = replantear un punto sobre ella
+let lModo = (() => { try { return localStorage.getItem('catop.lModo') || 'rev'; } catch (e) { return 'rev'; } })();
+function setLModo(m) {
+  lModo = m; try { localStorage.setItem('catop.lModo', m); } catch (e) {}
+  $('lmRev').className = 'btn' + (m === 'rev' ? '' : ' sec'); $('lmPto').className = 'btn' + (m === 'pto' ? '' : ' sec');
+  $('lmPtoBox').classList.toggle('hide', m !== 'pto'); $('lmRevNota').classList.toggle('hide', m !== 'rev');
+}
+function revisarLinea() {
+  const r = $('rRep'), l = lineas()[+$('lSel').value];
+  if (!l) { r.innerHTML = '<p class="note">No hay líneas base. Ábrelas en el menú Proyecto (ícono de arriba) → Líneas base.</p>'; vista.replantear = null; vista.objetivo = null; redibujar(); return; }
+  const Ll = Math.hypot(l.B.E - l.A.E, l.B.N - l.A.N), uE = (l.B.E - l.A.E) / Ll, uN = (l.B.N - l.A.N) / Ll;
+  const hayZ = Number.isFinite(l.A.z) && Number.isFinite(l.B.z), tol = Number.isFinite(cfg.tol) ? cfg.tol : 0.01;
+  let h = `<div class="lbl">${esc(l.nombre)} · largo ${fx(Ll, 3)} m</div>`;
+  const pE = num($('pE').value), pN = num($('pN').value), pZ = num($('pZ').value);
+  if (!Number.isFinite(pE) || !Number.isFinite(pN)) {
+    h += '<p class="note">Escribe abajo el <b>Este y el Norte del prisma</b> (lo que mide la estación) y toca Calcular.</p>';
+    r.innerHTML = h; vista.prismaEN = null; vista.objetivo = { E: l.A.E, N: l.A.N, Z: l.A.z }; vista.replantear = null; redibujar(); return;
+  }
+  const lon = (pE - l.A.E) * uE + (pN - l.A.N) * uN;            // a lo largo, desde A hacia B
+  const tr = (pE - l.A.E) * uN - (pN - l.A.N) * uE;             // + derecha, − izquierda (mirando de A hacia B)
+  const pie = { E: l.A.E + lon * uE, N: l.A.N + lon * uN };
+  const zl = hayZ ? l.A.z + (l.B.z - l.A.z) * lon / Ll : NaN;
+  const sobre = Math.abs(tr) <= tol;
+  h += sobre ? `<div class="verd v-nivel">SOBRE LA LÍNEA<small>Fuera de la línea: ${fx(Math.abs(tr), 3)} m (tolerancia ${fx(tol, 3)} m).</small></div>`
+    : `<div class="lbl">Fuera de la línea (transversal)</div><div class="big">${fx(Math.abs(tr), 3)} m a la ${tr < 0 ? 'izquierda' : 'derecha'}</div>`;
+  h += `<div class="lbl" style="margin-top:8px">A lo largo de la línea (longitudinal)</div><div style="font-size:24px;font-weight:700">${fx(lon, 3)} m desde A</div>`;
+  h += `<div class="facts">`
+    + `<div><span class="lbl">Falta para B</span><b>${lon <= Ll ? fx(Ll - lon, 3) + ' m' : '—'}</b></div>`
+    + (hayZ ? `<div><span class="lbl">Cota de la línea ahí</span><b>${fx(zl, 3)}</b></div>` : '')
+    + `<div><span class="lbl">Este sobre la línea</span><b>${fx(pie.E, 3)}</b></div><div><span class="lbl">Norte sobre la línea</span><b>${fx(pie.N, 3)}</b></div></div>`;
+  if (lon < -1e-6) h += `<div class="warn">Estás ${fx(-lon, 3)} m <b>antes de A</b> (en la prolongación de la línea).</div>`;
+  else if (lon > Ll + 1e-6) h += `<div class="warn">Estás ${fx(lon - Ll, 3)} m <b>después de B</b> (en la prolongación de la línea).</div>`;
+  if (!sobre) h += `<div class="mov">Para quedar sobre la línea: mueve el prisma ${fx(Math.abs(tr), 3)} m a la ${tr < 0 ? 'derecha' : 'izquierda'}<small>Perpendicular a la línea. Izquierda y derecha mirando de A hacia B.</small></div>`;
+  if (Number.isFinite(pZ) && hayZ) { const dz = pZ - zl; h += Math.abs(dz) <= tol ? `<div class="verd v-nivel">A NIVEL<small>Diferencia de ${fx(dz, 3)} m con la cota de la línea.</small></div>` : `<div class="verd ${dz > 0 ? 'v-corte' : 'v-lleno'}">${dz > 0 ? 'ARRIBA' : 'ABAJO'} ${fx(Math.abs(dz), 3)} m<small>El prisma está ${dz > 0 ? 'por encima' : 'por debajo'} de la cota de la línea (${fx(zl, 3)}).</small></div>`; }
+  else if (Number.isFinite(pZ) && !hayZ) h += '<p class="note">La línea no tiene cotas en A y B: no puedo comparar la cota.</p>';
+  r.innerHTML = h; vista.prismaEN = { E: pE, N: pN }; vista.objetivo = { E: pie.E, N: pie.N, Z: zl }; vista.cotaL = zl; vista.replantear = null; redibujar();
+}
 const setModo = m => { modo = m; [['A', 'modoA'], ['C', 'modoC'], ['L', 'modoL']].forEach(([k, id]) => { $(id).className = 'btn' + (m === k ? '' : ' sec'); $(id).setAttribute('aria-pressed', m === k); $('box' + k).classList.toggle('hide', m !== k); }); $('fLin').classList.toggle('hide', m !== 'L'); pintarChips(); replantear(); };
+$('lmRev').addEventListener('click', () => { setLModo('rev'); replantear(); }); $('lmPto').addEventListener('click', () => { setLModo('pto'); replantear(); }); setLModo(lModo);
 $('modoA').addEventListener('click', () => setModo('A')); $('modoC').addEventListener('click', () => setModo('C')); $('modoL').addEventListener('click', () => setModo('L'));
 function replantear() {
   const r = $('rRep'); let s, d, p, fuera = false, h = '';
   let notaAdel = 'Adelante = en el sentido en que crece el abscisado.';
+  if (modo === 'L' && lModo === 'rev') return revisarLinea();
   if (modo === 'L') {
     const l = lineas()[+$('lSel').value];
     if (!l) { r.innerHTML = '<p class="note">No hay líneas base. Ábrelas en el menú Proyecto (ícono de arriba) → Líneas base.</p>'; vista.replantear = null; vista.objetivo = null; redibujar(); return; }
@@ -2954,7 +2997,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.60 · 16-dic-2026';
+const VERSION_APP = '2.61 · 16-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
