@@ -825,7 +825,17 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <p class="note">En un lado sin tramos se usa la primera sección de corte y la primera de lleno. Fuera de los tramos que pongas en un lado, ese lado no tiene talud.</p>
  </div></div>
  <div id="sp-ens" class="hide"><div class="card" style="max-width:820px"><h2>Cambiar anchos de vía</h2>
-   <p class="note" style="margin-top:0">Escoge entre qué abscisas cambia el ancho y cuánto queda cada lado. Fuera de ese tramo la vía sigue con su ancho de diseño. El borde sigue el mismo peralte del carril. Si quitas el cambio, la vía vuelve a como estaba.</p>
+   <p class="note" style="margin-top:0">Escribe la <b>abscisa</b> y el <b>ancho</b> de cada lado y toca Agregar. Puedes poner una sola abscisa o varias, cada una con su ancho. El borde sigue el mismo peralte del carril. Si quitas un ancho, esa abscisa vuelve al ancho del diseño.</p>
+   <div class="row"><div><label for="aaS">Abscisa</label><input id="aaS" placeholder="0+150"></div><div></div></div>
+   <p class="note" id="aaAct"></p>
+   <div class="row"><div><label for="aaWI">Ancho izquierdo (m)</label><input id="aaWI" inputmode="decimal" placeholder="Vacío = no cambia"></div><div><label for="aaWD">Ancho derecho (m)</label><input id="aaWD" inputmode="decimal" placeholder="Vacío = no cambia"></div></div>
+   <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="aaUnir" checked style="width:auto"> Entre dos abscisas seguidas, el ancho cambia en línea recta</label>
+   <p class="note" style="margin:4px 0 0">Sin marcar: el ancho cambia solo en cada abscisa escrita (útil para revisar o chaflanar una abscisa puntual).</p>
+   <div class="btns"><button class="btn" id="aaAgregar">Agregar ancho</button></div>
+   <div id="aaRes"></div>
+   <div id="aaLista"></div>
+   <details style="margin-top:18px"><summary class="note" style="cursor:pointer"><b>Cambio por tramo (desde – hasta), opcional</b></summary>
+   <p class="note">Escoge entre qué abscisas cambia el ancho y cuánto queda cada lado. Fuera de ese tramo la vía sigue con su ancho de diseño.</p>
    <div class="row"><div><label for="nS1">Desde la abscisa</label><input id="nS1" placeholder="0+120"></div><div><label for="nS2">Hasta la abscisa</label><input id="nS2" placeholder="0+180"></div></div>
    <p class="note" id="nAct"></p>
    <div class="row"><div><label for="nWI">Ancho izquierdo nuevo (m)</label><input id="nWI" inputmode="decimal" placeholder="Vacío = no cambia"></div><div><label for="nWD">Ancho derecho nuevo (m)</label><input id="nWD" inputmode="decimal" placeholder="Vacío = no cambia"></div></div>
@@ -836,7 +846,8 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <div class="btns"><button class="btn" id="nGuardar">Guardar cambio de ancho</button></div>
    <div id="nRes"></div>
    <div class="fig" id="fEns" style="margin-top:12px"></div>
-   <h2 style="margin-top:22px">Cambios de ancho de este proyecto</h2><div id="nLista"></div>
+   <h2 style="margin-top:22px">Cambios por tramo de este proyecto</h2><div id="nLista"></div>
+   </details>
   </div></div>
  <div id="sp-emp" class="hide"><div class="card" style="max-width:820px"><h2>Empalmes forzados</h2>
    <p class="note" style="margin-top:0">Cuando la vía tiene que llegar a algo ya construido (una losa, una placa, un pavimento viejo): pones la abscisa y lo que mediste allá, y la app sube o baja la rasante y gira el peralte poco a poco a lo largo del empalme. El diseño original no se borra: si quitas el empalme, vuelve a quedar como estaba.</p>
@@ -1098,7 +1109,19 @@ const Motor = (() => {
     const ras = aj.n ? { pivs: ras0.pivs, pend: ras0.pend, base: ras0, z: s => { const r = ras0.z(s), a = aj.en(s); return { z: r.z + a.dz, g: r.g + a.dg }; } } : ras0;
     const ens = def.ensanches || [];
     const sec1 = aj.n ? s => { const c = sec0(s), a = aj.en(s); return { ...c, pI: c.pI + a.dpI, pD: c.pD + a.dpD }; } : sec0;
-    const sec = ens.length ? s => { const c = sec1(s); for (const n of ens) { const w = pesoEns(n, s); if (!w) continue; if (Number.isFinite(n.wI)) c.wI += (n.wI - c.wI) * w; if (Number.isFinite(n.wD)) c.wD += (n.wD - c.wD) * w; } return c; } : sec1;
+    const sec2 = ens.length ? s => { const c = sec1(s); for (const n of ens) { const w = pesoEns(n, s); if (!w) continue; if (Number.isFinite(n.wI)) c.wI += (n.wI - c.wI) * w; if (Number.isFinite(n.wD)) c.wD += (n.wD - c.wD) * w; } return c; } : sec1;
+    // anchos puestos en abscisas sueltas: en cada abscisa el ancho escrito; entre dos seguidas, en línea recta (si "unir")
+    const aa = (def.anchosAbs || []).filter(a => Number.isFinite(a.s)).sort((x, y) => x.s - y.s), unir = def.anchosUnir !== false;
+    const sec = aa.length ? s => {
+      const c = sec2(s), EPS = 1e-4;
+      for (const lado of ['wI', 'wD']) {
+        const L = aa.filter(a => Number.isFinite(a[lado])); if (!L.length) continue;
+        const ex = L.find(a => Math.abs(a.s - s) <= EPS); if (ex) { c[lado] = ex[lado]; continue; }
+        if (!unir) continue;
+        for (let k = 0; k < L.length - 1; k++) if (s > L[k].s && s < L[k + 1].s) { const t = (s - L[k].s) / (L[k + 1].s - L[k].s); c[lado] = L[k][lado] + (L[k + 1][lado] - L[k][lado]) * t; break; }
+      }
+      return c;
+    } : sec2;
     // muestreo para búsqueda inversa
     const paso = Math.max(0.5, Math.min(2, (eje.s1 - eje.s0) / 4000)), muestras = [];
     for (let s = eje.s0; s <= eje.s1 + 1e-9; s += paso) { const q = eje.pos(s); muestras.push({ s, E: q.E, N: q.N }); }
@@ -2336,7 +2359,7 @@ function resumen() {
 function aplicar(d, msg) {
   try { const np = Motor.proyecto(d); def = d; P = np; lib.lista[lib.act] = d; guardarLib(); }
   catch (err) { $('pMsg').innerHTML = `<div class="msg err">${esc(err.message)}</div>`; return false; }
-  $('projName').textContent = def.nombre; $('tabDov').classList.toggle('hide', !(def.dovelas && def.dovelas.length)); if (!(def.dovelas && def.dovelas.length) && !$('t-dovelas').classList.contains('hide')) ir('medir'); pintarDovelas(); { const t = P.eje ? `Va de ${fK(P.eje.s0)} a ${fK(P.eje.s1)} · ${fx(P.eje.s1 - P.eje.s0, 2)} m` : 'Sin vía: solo grupos de puntos'; $('projRango').textContent = t; $('cRango').textContent = P.eje ? `Este proyecto va de ${fK(P.eje.s0)} a ${fK(P.eje.s1)}.` : 'Este proyecto no tiene vía cargada: no hay cartera.'; } llenarForm(); resumen(); pintarLista(); pintarLineas(); pintarEmpalmes(); pintarEnsanches();
+  $('projName').textContent = def.nombre; $('tabDov').classList.toggle('hide', !(def.dovelas && def.dovelas.length)); if (!(def.dovelas && def.dovelas.length) && !$('t-dovelas').classList.contains('hide')) ir('medir'); pintarDovelas(); { const t = P.eje ? `Va de ${fK(P.eje.s0)} a ${fK(P.eje.s1)} · ${fx(P.eje.s1 - P.eje.s0, 2)} m` : 'Sin vía: solo grupos de puntos'; $('projRango').textContent = t; $('cRango').textContent = P.eje ? `Este proyecto va de ${fK(P.eje.s0)} a ${fK(P.eje.s1)}.` : 'Este proyecto no tiene vía cargada: no hay cartera.'; } llenarForm(); resumen(); pintarLista(); pintarLineas(); pintarEmpalmes(); pintarEnsanches(); pintarAnchosAbs();
   $('pMsg').innerHTML = msg ? `<div class="msg ok">${esc(msg)}</div>` : '';
   cartera = []; $('cTab').innerHTML = ''; selG = 0; selP = null; pintarGrupos();
   if (P.eje) {
@@ -2883,6 +2906,34 @@ $('nLista').addEventListener('click', ev => {
   if (aplicar(d)) { $('nRes').innerHTML = `<div class="msg ok">Quitado el cambio de ${esc(fK(q.desde))} a ${esc(fK(q.hasta))}. Esa zona vuelve al ancho del diseño.</div>`; pintarEnsanches(); }
 });
 
+/* ---------- anchos por abscisa ---------- */
+function pintarAnchosAbs() {
+  const l = ((def && def.anchosAbs) || []).slice().sort((x, y) => x.s - y.s);
+  $('aaUnir').checked = !(def && def.anchosUnir === false);
+  $('aaLista').innerHTML = l.length ? '<h2 style="margin-top:18px">Anchos por abscisa de este proyecto</h2>' + l.map(a => `<div class="pitem"><div style="flex:1;min-width:200px"><b>${esc(fK(a.s))}</b>: ${[Number.isFinite(a.wI) ? `izquierdo ${fx(a.wI, 3)} m` : '', Number.isFinite(a.wD) ? `derecho ${fx(a.wD, 3)} m` : ''].filter(Boolean).join(' · ')}</div><button class="btn sec" data-aab="${a.s}">Quitar</button></div>`).join('') : '';
+  const s = abs($('aaS').value);
+  $('aaAct').textContent = P && P.eje && Number.isFinite(s) && s >= P.eje.s0 - 1e-6 && s <= P.eje.s1 + 1e-6 ? (c => `Ancho que tiene ahora en ${fK(s)}: izquierdo ${fx(c.wI, 3)} m · derecho ${fx(c.wD, 3)} m`)(P.sec(s)) : '';
+}
+$('aaS').addEventListener('input', pintarAnchosAbs);
+$('aaAgregar').addEventListener('click', () => {
+  const m = t => { $('aaRes').innerHTML = t; };
+  if (!P || !P.eje) return m('<div class="msg err">Este proyecto no tiene eje: primero carga la vía.</div>');
+  const s = abs($('aaS').value), wI = num($('aaWI').value), wD = num($('aaWD').value);
+  if (!Number.isFinite(s)) return m('<div class="msg err">Escribe la abscisa.</div>');
+  if (s < P.eje.s0 - 1e-6 || s > P.eje.s1 + 1e-6) return m(`<div class="msg err">La abscisa está fuera del proyecto (${esc(fK(P.eje.s0))} a ${esc(fK(P.eje.s1))}).</div>`);
+  if (!Number.isFinite(wI) && !Number.isFinite(wD)) return m('<div class="msg err">Escribe el ancho izquierdo, el derecho o los dos.</div>');
+  if ((Number.isFinite(wI) && wI < 0) || (Number.isFinite(wD) && wD < 0)) return m('<div class="msg err">Los anchos van en metros y positivos.</div>');
+  const d = clon(def), l = (d.anchosAbs || []).filter(a => Math.abs(a.s - s) > 1e-4), n = { s }; if (Number.isFinite(wI)) n.wI = wI; if (Number.isFinite(wD)) n.wD = wD;
+  d.anchosAbs = [...l, n].sort((x, y) => x.s - y.s); d.anchosUnir = $('aaUnir').checked;
+  if (aplicar(d)) { $('aaS').value = ''; $('aaWI').value = ''; $('aaWD').value = ''; m(`<div class="msg ok">Guardado el ancho en ${esc(fK(s))}. La cartera, los bordes y los chaflanes ya lo tienen en cuenta.</div>`); pintarAnchosAbs(); }
+});
+$('aaUnir').addEventListener('change', () => { if (!def || !(def.anchosAbs || []).length) return; const d = clon(def); d.anchosUnir = $('aaUnir').checked; if (aplicar(d)) { $('aaRes').innerHTML = `<div class="msg ok">${d.anchosUnir ? 'Entre abscisas seguidas el ancho cambia en línea recta.' : 'El ancho cambia solo en cada abscisa escrita.'}</div>`; pintarAnchosAbs(); } });
+$('aaLista').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-aab]'); if (!b) return;
+  const s = +b.dataset.aab, d = clon(def); d.anchosAbs = (d.anchosAbs || []).filter(a => Math.abs(a.s - s) > 1e-4); if (!d.anchosAbs.length) delete d.anchosAbs;
+  if (aplicar(d)) { $('aaRes').innerHTML = `<div class="msg ok">Quitado el ancho de ${esc(fK(s))}: vuelve al ancho del diseño.</div>`; pintarAnchosAbs(); }
+});
+
 /* ---------- dovelas ---------- */
 let selDv = null, selCara = 0;
 const dovs = () => (def && def.dovelas) || [];
@@ -3016,7 +3067,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.62 · 16-dic-2026';
+const VERSION_APP = '2.63 · 16-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
