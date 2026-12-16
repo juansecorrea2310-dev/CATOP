@@ -297,6 +297,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <div class="btns"><button class="btn" id="ajGuardarCods">Guardar códigos</button></div>
    <h2 style="margin-top:18px">Datos</h2>
    <p class="note" style="margin:0">CaTop versión <b id="ajVer"></b>. Funciona sin internet; se actualiza sola cuando la abres con señal. La copia de seguridad está en Archivos.</p>
+   <div class="btns" style="margin-top:8px"><button class="btn sec" id="ajActualizar" type="button">Buscar actualización</button></div><div id="ajActMsg"></div>
   </div>
  </div>
 </section>
@@ -2933,7 +2934,27 @@ FIGZ.fDov = ['Sección de la dovela', el => { const x = dovs()[selDv]; if (x && 
 { const el = $('fDov'), h = document.createElement('span'); h.className = 'zhint'; h.textContent = 'Toca para ver en grande'; el.appendChild(h); el.addEventListener('click', () => abrirZoom('fDov')); }
 
 /* ---------- CATOP 2: navegación por dependencias, levantamiento, archivos y ajustes ---------- */
-const VERSION_APP = '2.59 · 16-dic-2026';
+// botón "Buscar actualización": pregunta a GitHub qué versión hay y, si es otra, la instala y recarga
+async function buscarActualizacion() {
+  const m = $('ajActMsg'), dice = (t, c) => { m.innerHTML = `<div class="msg ${c || ''}">${t}</div>`; };
+  if (!navigator.onLine) return dice('Sin internet: conéctate y vuelve a intentar.', 'err');
+  dice('Buscando…');
+  try {
+    const html = await (await fetch('index.html?v=' + Date.now(), { cache: 'no-store' })).text();
+    const nueva = (html.match(new RegExp("const VERSION_APP = '(\\d[^']*)'")) || [])[1];
+    if (!nueva) throw new Error('no pude leer la versión');
+    if (nueva === VERSION_APP) return dice(`Ya tienes la última versión (${esc(VERSION_APP)}).`, 'ok');
+    dice(`Instalando la versión ${esc(nueva)}…`, 'ok');
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (reg) await reg.update().catch(() => {});
+    // borrar la copia vieja del programa (los proyectos y el mapa guardado no se tocan)
+    for (const k of await caches.keys()) if (/^catop-(limpia-)?\d/.test(k)) await caches.delete(k);
+    await fetch('index.html', { cache: 'reload' }).catch(() => {});
+    setTimeout(() => location.reload(), 600);
+  } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
+}
+$('ajActualizar').addEventListener('click', buscarActualizacion);
+const VERSION_APP = '2.60 · 16-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
