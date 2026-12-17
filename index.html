@@ -829,10 +829,13 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <div class="row"><div><label for="aaS">Abscisa</label><input id="aaS" placeholder="0+150"></div><div></div></div>
    <p class="note" id="aaAct"></p>
    <div class="row"><div><label for="aaWI">Ancho izquierdo (m)</label><input id="aaWI" inputmode="decimal" placeholder="Vacío = no cambia"></div><div><label for="aaWD">Ancho derecho (m)</label><input id="aaWD" inputmode="decimal" placeholder="Vacío = no cambia"></div></div>
-   <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="aaUnir" checked style="width:auto"> Entre dos abscisas seguidas, el ancho cambia en línea recta</label>
-   <p class="note" style="margin:4px 0 0">Sin marcar: el ancho cambia solo en cada abscisa escrita (útil para revisar o chaflanar una abscisa puntual).</p>
+   <div class="row aaSoloCurva hide"><div><label for="aaLp">Suavizado en esta abscisa, L (m)</label><input id="aaLp" inputmode="decimal" placeholder="Vacío = el general"></div><div></div></div>
    <div class="btns"><button class="btn" id="aaAgregar">Agregar ancho</button></div>
    <div id="aaRes"></div>
+   <div style="margin-top:14px"><label for="aaForma">Entre una abscisa y la siguiente</label><select id="aaForma"><option value="recta">Línea recta</option><option value="S">Curva S</option><option value="curva">Curva vertical (con L)</option><option value="punto">Solo en cada abscisa</option></select></div>
+   <div class="row aaSoloCurva hide"><div><label for="aaL">Suavizado general, L (m)</label><input id="aaL" inputmode="decimal" value="auto" placeholder="auto"></div><div></div></div>
+   <p class="note" id="aaFormaNota" style="margin:4px 0 0"></p>
+   <div class="fig" id="fAA" style="margin-top:10px"></div>
    <div id="aaLista"></div>
    <details style="margin-top:18px"><summary class="note" style="cursor:pointer"><b>Cambio por tramo (desde – hasta), opcional</b></summary>
    <p class="note">Escoge entre qué abscisas cambia el ancho y cuánto queda cada lado. Fuera de ese tramo la vía sigue con su ancho de diseño.</p>
@@ -1102,6 +1105,9 @@ const Motor = (() => {
     return Math.max(0, w);
   }
 
+  // forma de unir los anchos por abscisa (compatible con anchosUnir de la 2.63)
+  function formaAnchos(def) { if (def.anchosForma) return def.anchosForma; return def.anchosUnir === false ? 'punto' : 'recta'; }
+
   function proyecto(def) {
     if (!def.eje) return { def, eje: null, sinEje: true };
     const eje = def.eje.tipo === 'cartera' ? ejePorCartera(def.eje.filas, def.eje.modo) : ejePorPIs(def.eje.pis, def.eje.s0);
@@ -1110,15 +1116,42 @@ const Motor = (() => {
     const ens = def.ensanches || [];
     const sec1 = aj.n ? s => { const c = sec0(s), a = aj.en(s); return { ...c, pI: c.pI + a.dpI, pD: c.pD + a.dpD }; } : sec0;
     const sec2 = ens.length ? s => { const c = sec1(s); for (const n of ens) { const w = pesoEns(n, s); if (!w) continue; if (Number.isFinite(n.wI)) c.wI += (n.wI - c.wI) * w; if (Number.isFinite(n.wD)) c.wD += (n.wD - c.wD) * w; } return c; } : sec1;
-    // anchos puestos en abscisas sueltas: en cada abscisa el ancho escrito; entre dos seguidas, en línea recta (si "unir")
-    const aa = (def.anchosAbs || []).filter(a => Number.isFinite(a.s)).sort((x, y) => x.s - y.s), unir = def.anchosUnir !== false;
+    // anchos puestos en abscisas sueltas: en cada abscisa el ancho escrito; entre dos seguidas según la forma:
+    // 'recta' (línea recta), 'S' (curva S: sale y llega sin quiebre), 'curva' (cada abscisa es como un PIV con curva de L m, o 'auto'), 'punto' (solo en la abscisa)
+    const aa = (def.anchosAbs || []).filter(a => Number.isFinite(a.s)).sort((x, y) => x.s - y.s), forma = formaAnchos(def);
+    const curvasAA = {};
+    if (forma === 'curva') for (const lado of ['wI', 'wD']) {
+      const L = aa.filter(a => Number.isFinite(a[lado])); if (L.length < 2) continue;
+      // si la primera (o la última) abscisa tiene el mismo ancho del diseño, se le pone un punto fantasma afuera con el ancho
+      // del diseño: así también lleva curva y la vía sale del ancho normal sin quiebre
+      const pts = L.map(a => ({ s: a.s, z: a[lado], L: a.L }));
+      const igual = a => Math.abs(sec2(a.s)[lado] - a[lado]) < 0.0005;
+      const ini = igual(L[0]), fin = igual(L[L.length - 1]);
+      if (ini) { const g = (L.length > 1 ? L[1].s - L[0].s : 10), s = Math.max(eje.s0, L[0].s - g); if (s < L[0].s - 1e-3) pts.unshift({ s, z: sec2(s)[lado], fantasma: true }); }
+      if (fin) { const g = (L.length > 1 ? L[L.length - 1].s - L[L.length - 2].s : 10), s = Math.min(eje.s1, L[L.length - 1].s + g); if (s > L[L.length - 1].s + 1e-3) pts.push({ s, z: sec2(s)[lado], fantasma: true }); }
+      if (pts.length < 3) continue;
+      const Lgen = def.anchosL != null && def.anchosL !== '' ? def.anchosL : 'auto';
+      const r = rasante(pts.map((a, k) => {
+        if (k === 0 || k === pts.length - 1) return { s: a.s, z: a.z, L: 0 };
+        const Lk = a.L != null && a.L !== '' ? a.L : Lgen;
+        if (Lk === 'auto') return { s: a.s, z: a.z, L: 'auto' };
+        const tope = Math.min(a.s - pts[k - 1].s, pts[k + 1].s - a.s); // así dos curvas vecinas nunca se montan
+        return { s: a.s, z: a.z, L: Math.max(0, Math.min(+Lk || 0, tope)) };
+      }));
+      // tramo donde manda la curva: de la primera a la última abscisa escrita, más media curva afuera si hay punto fantasma
+      const Lres = s => { const q = r.pivs.find(p => Math.abs(p.s - s) < 1e-6); return q ? +q.L || 0 : 0; };
+      curvasAA[lado] = { z: r.z, a: L[0].s - (ini ? Lres(L[0].s) / 2 : 0), b: L[L.length - 1].s + (fin ? Lres(L[L.length - 1].s) / 2 : 0), ini, fin };
+    }
     const sec = aa.length ? s => {
       const c = sec2(s), EPS = 1e-4;
       for (const lado of ['wI', 'wD']) {
         const L = aa.filter(a => Number.isFinite(a[lado])); if (!L.length) continue;
+        // con curva, en las abscisas intermedias manda la curva (igual que el PIV en la rasante: la curva pasa por dentro del punto)
+        const cv = curvasAA[lado];
+        if (cv && s > (cv.ini ? cv.a : L[0].s + EPS) && s < (cv.fin ? cv.b : L[L.length - 1].s - EPS)) { c[lado] = cv.z(s).z; continue; }
         const ex = L.find(a => Math.abs(a.s - s) <= EPS); if (ex) { c[lado] = ex[lado]; continue; }
-        if (!unir) continue;
-        for (let k = 0; k < L.length - 1; k++) if (s > L[k].s && s < L[k + 1].s) { const t = (s - L[k].s) / (L[k + 1].s - L[k].s); c[lado] = L[k][lado] + (L[k + 1][lado] - L[k][lado]) * t; break; }
+        if (forma === 'punto') continue;
+        for (let k = 0; k < L.length - 1; k++) if (s > L[k].s && s < L[k + 1].s) { let t = (s - L[k].s) / (L[k + 1].s - L[k].s); if (forma === 'S') t = t * t * (3 - 2 * t); c[lado] = L[k][lado] + (L[k + 1][lado] - L[k][lado]) * t; break; }
       }
       return c;
     } : sec2;
@@ -1163,7 +1196,7 @@ const Motor = (() => {
     for (let i = 1; i < pts.length; i++) { const [a, za] = pts[i - 1], [b, zb] = pts[i]; const hit = tipo === 'corte' ? (zb >= zt && za <= zt) || (za >= zt) : (zb <= zt && za >= zt) || (za <= zt); if (hit) { if (za === zb) return a; const x = a + (zt - za) * (b - a) / (zb - za); return Math.max(a, Math.min(b, x)); } }
     return NaN;
   }
-  return { pesoEns, proyecto, ejePorPIs, ejePorCartera, rasante, seccion, polTalud, zEn, chaflan };
+  return { pesoEns, formaAnchos, proyecto, ejePorPIs, ejePorCartera, rasante, seccion, polTalud, zEn, chaflan };
 })();
 if (typeof module !== 'undefined') module.exports = Motor;
 
@@ -2930,12 +2963,43 @@ $('nLista').addEventListener('click', ev => {
 });
 
 /* ---------- anchos por abscisa ---------- */
+const NOTA_FORMA = {
+  recta: 'El ancho cambia parejo de una abscisa a la otra. En cada abscisa el borde hace quiebre.',
+  S: 'Cada tramo arranca y termina sin quiebre (curva S). Todo el tramo es la transición; las abscisas con el mismo ancho quedan rectas.',
+  curva: 'Cada abscisa intermedia es como un PIV del borde: la curva tiene L metros, centrada en la abscisa. 0 = quiebre, más metros = más suave, auto = la mayor que cabe. Igual que en la rasante, la curva pasa por dentro del punto: en la lista ves cuánto queda el ancho ahí. Si la primera o la última abscisa tienen el ancho del diseño, también llevan curva y la vía sale y llega sin quiebre.',
+  punto: 'El ancho escrito vale solo en esa abscisa; antes y después sigue el ancho del diseño (útil para revisar o chaflanar una abscisa puntual).'
+};
+function textoL(v) { return v === 'auto' || v == null || v === '' ? 'auto' : fx(+v, 2); }
+function dibAA() {
+  SVG($('fAA'), (W, H) => {
+    const l = ((def && def.anchosAbs) || []).slice().sort((x, y) => x.s - y.s);
+    if (!P || !P.eje || !l.length) return '';
+    const a0 = l[0].s, b0 = l[l.length - 1].s, m = Math.max(5, (b0 - a0) * 0.12), a = Math.max(P.eje.s0, a0 - m), b = Math.min(P.eje.s1, b0 + m);
+    const L = 16, R = W - 16, X = s => L + (s - a) / ((b - a) || 1) * (R - L);
+    const ss = []; for (let i = 0; i <= 240; i++) ss.push(a + (b - a) * i / 240);
+    l.forEach(q => ss.push(q.s)); ss.sort((x, y) => x - y);
+    const sc = ss.map(s => P.sec(s)), base = Motor.proyecto({ ...def, anchosAbs: [] }), sb = ss.map(s => base.sec(s));
+    const wm = Math.max(...sc.map(c => Math.max(c.wI, c.wD)), ...sb.map(c => Math.max(c.wI, c.wD)), 0.5), Y = d => H / 2 + d / wm * (H / 2 - 30);
+    const ink = css('--ink'), mut = css('--mut'), mag = css('--mag');
+    const pl = (f, col, sw, da) => `<polyline points="${ss.map((s, i) => X(s).toFixed(1) + ',' + Y(f(i)).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${sw}"${da ? ' stroke-dasharray="6 4"' : ''}/>`;
+    let o = `<line x1="${L}" x2="${R}" y1="${Y(0)}" y2="${Y(0)}" stroke="${mag}" stroke-dasharray="6 4"/>`;
+    o += pl(i => -sb[i].wI, mut, 1.5, 1) + pl(i => sb[i].wD, mut, 1.5, 1) + pl(i => -sc[i].wI, ink, 2.5) + pl(i => sc[i].wD, ink, 2.5);
+    l.forEach(q => { const c = P.sec(q.s); o += `<line x1="${X(q.s)}" x2="${X(q.s)}" y1="16" y2="${H - 20}" stroke="${mag}" stroke-width="1" opacity="0.5"/>`; if (Number.isFinite(q.wI)) o += `<circle cx="${X(q.s)}" cy="${Y(-q.wI)}" r="3.5" fill="${mag}"/>`; if (Number.isFinite(q.wD)) o += `<circle cx="${X(q.s)}" cy="${Y(q.wD)}" r="3.5" fill="${mag}"/>`; });
+    o += `<text x="${L}" y="${H - 6}" fill="${mag}" font-size="11" font-weight="600">${fK(a0, 2)}</text><text x="${R}" y="${H - 6}" text-anchor="end" fill="${mag}" font-size="11" font-weight="600">${fK(b0, 2)}</text>`;
+    o += `<text x="${L}" y="12" fill="${mut}" font-size="11">Planta enderezada · izq. arriba · punto = ancho escrito</text>`;
+    return o;
+  });
+}
 function pintarAnchosAbs() {
-  const l = ((def && def.anchosAbs) || []).slice().sort((x, y) => x.s - y.s);
-  $('aaUnir').checked = !(def && def.anchosUnir === false);
-  $('aaLista').innerHTML = l.length ? '<h2 style="margin-top:18px">Anchos por abscisa de este proyecto</h2>' + l.map(a => `<div class="pitem"><div style="flex:1;min-width:200px"><b>${esc(fK(a.s))}</b>: ${[Number.isFinite(a.wI) ? `izquierdo ${fx(a.wI, 3)} m` : '', Number.isFinite(a.wD) ? `derecho ${fx(a.wD, 3)} m` : ''].filter(Boolean).join(' · ')}</div><button class="btn sec" data-aab="${a.s}">Quitar</button></div>`).join('') : '';
+  const l = ((def && def.anchosAbs) || []).slice().sort((x, y) => x.s - y.s), forma = def ? Motor.formaAnchos(def) : 'recta';
+  $('aaForma').value = forma;
+  if (document.activeElement !== $('aaL')) $('aaL').value = textoL(def && def.anchosL);
+  document.querySelectorAll('.aaSoloCurva').forEach(e => e.classList.toggle('hide', forma !== 'curva'));
+  $('aaFormaNota').textContent = NOTA_FORMA[forma] || '';
+  $('aaLista').innerHTML = l.length ? '<h2 style="margin-top:18px">Anchos por abscisa de este proyecto</h2>' + l.map(a => `<div class="pitem"><div style="flex:1;min-width:200px"><b>${esc(fK(a.s))}</b>: ${[Number.isFinite(a.wI) ? `izquierdo ${fx(a.wI, 3)} m` : '', Number.isFinite(a.wD) ? `derecho ${fx(a.wD, 3)} m` : '', forma === 'curva' && a.L != null && a.L !== '' ? `L ${textoL(a.L)}${a.L === 'auto' ? '' : ' m'}` : '', forma === 'curva' && P && P.eje ? (c => ['wI', 'wD'].filter(k => Number.isFinite(a[k]) && Math.abs(c[k] - a[k]) > 0.0005).map(k => `con la curva queda ${k === 'wI' ? 'izq.' : 'der.'} ${fx(c[k], 3)} m`).join(' · '))(P.sec(a.s)) : ''].filter(Boolean).join(' · ')}</div><button class="btn sec" data-aab="${a.s}">Quitar</button></div>`).join('') : '';
   const s = abs($('aaS').value);
   $('aaAct').textContent = P && P.eje && Number.isFinite(s) && s >= P.eje.s0 - 1e-6 && s <= P.eje.s1 + 1e-6 ? (c => `Ancho que tiene ahora en ${fK(s)}: izquierdo ${fx(c.wI, 3)} m · derecho ${fx(c.wD, 3)} m`)(P.sec(s)) : '';
+  dibAA();
 }
 $('aaS').addEventListener('input', pintarAnchosAbs);
 $('aaAgregar').addEventListener('click', () => {
@@ -2946,11 +3010,27 @@ $('aaAgregar').addEventListener('click', () => {
   if (s < P.eje.s0 - 1e-6 || s > P.eje.s1 + 1e-6) return m(`<div class="msg err">La abscisa está fuera del proyecto (${esc(fK(P.eje.s0))} a ${esc(fK(P.eje.s1))}).</div>`);
   if (!Number.isFinite(wI) && !Number.isFinite(wD)) return m('<div class="msg err">Escribe el ancho izquierdo, el derecho o los dos.</div>');
   if ((Number.isFinite(wI) && wI < 0) || (Number.isFinite(wD) && wD < 0)) return m('<div class="msg err">Los anchos van en metros y positivos.</div>');
-  const d = clon(def), l = (d.anchosAbs || []).filter(a => Math.abs(a.s - s) > 1e-4), n = { s }; if (Number.isFinite(wI)) n.wI = wI; if (Number.isFinite(wD)) n.wD = wD;
-  d.anchosAbs = [...l, n].sort((x, y) => x.s - y.s); d.anchosUnir = $('aaUnir').checked;
-  if (aplicar(d)) { $('aaS').value = ''; $('aaWI').value = ''; $('aaWD').value = ''; m(`<div class="msg ok">Guardado el ancho en ${esc(fK(s))}. La cartera, los bordes y los chaflanes ya lo tienen en cuenta.</div>`); pintarAnchosAbs(); }
+  const Lp = leerL($('aaLp').value); if (Lp === null) return m('<div class="msg err">El suavizado L va en metros (0 o más) o "auto". Vacío = el general.</div>');
+  const d = clon(def), l = (d.anchosAbs || []).filter(a => Math.abs(a.s - s) > 1e-4), n = { s }; if (Number.isFinite(wI)) n.wI = wI; if (Number.isFinite(wD)) n.wD = wD; if (Lp !== '' && Motor.formaAnchos(d) === 'curva') n.L = Lp;
+  d.anchosAbs = [...l, n].sort((x, y) => x.s - y.s); d.anchosForma = $('aaForma').value; delete d.anchosUnir;
+  if (aplicar(d)) { $('aaS').value = ''; $('aaWI').value = ''; $('aaWD').value = ''; $('aaLp').value = ''; m(`<div class="msg ok">Guardado el ancho en ${esc(fK(s))}. La cartera, los bordes y los chaflanes ya lo tienen en cuenta.</div>`); pintarAnchosAbs(); }
 });
-$('aaUnir').addEventListener('change', () => { if (!def || !(def.anchosAbs || []).length) return; const d = clon(def); d.anchosUnir = $('aaUnir').checked; if (aplicar(d)) { $('aaRes').innerHTML = `<div class="msg ok">${d.anchosUnir ? 'Entre abscisas seguidas el ancho cambia en línea recta.' : 'El ancho cambia solo en cada abscisa escrita.'}</div>`; pintarAnchosAbs(); } });
+// L: 'auto', un número de metros >= 0, '' (vacío) o null si está mal escrito
+function leerL(v) { v = String(v == null ? '' : v).trim().toLowerCase(); if (!v) return ''; if (v === 'auto' || v === 'a') return 'auto'; const x = num(v); return Number.isFinite(x) && x >= 0 ? x : null; }
+$('aaForma').addEventListener('change', () => {
+  const forma = $('aaForma').value;
+  document.querySelectorAll('.aaSoloCurva').forEach(e => e.classList.toggle('hide', forma !== 'curva'));
+  $('aaFormaNota').textContent = NOTA_FORMA[forma] || '';
+  if (!def || !(def.anchosAbs || []).length) return;
+  const d = clon(def); d.anchosForma = forma; delete d.anchosUnir;
+  if (aplicar(d)) { $('aaRes').innerHTML = `<div class="msg ok">Listo: ${esc($('aaForma').selectedOptions[0].textContent)}. La cartera, los bordes y los chaflanes ya lo tienen en cuenta.</div>`; pintarAnchosAbs(); }
+});
+$('aaL').addEventListener('change', () => {
+  const v = leerL($('aaL').value);
+  if (v === null) { $('aaRes').innerHTML = '<div class="msg err">El suavizado L va en metros (0 o más) o "auto".</div>'; return; }
+  if (!def) return; const d = clon(def); d.anchosL = v === '' ? 'auto' : v; d.anchosForma = 'curva'; delete d.anchosUnir;
+  if (aplicar(d)) { $('aaRes').innerHTML = `<div class="msg ok">Suavizado general: L ${esc(textoL(d.anchosL))}${d.anchosL === 'auto' ? '' : ' m'}. Si no cabe entre dos abscisas, se recorta solo.</div>`; pintarAnchosAbs(); }
+});
 $('aaLista').addEventListener('click', ev => {
   const b = ev.target.closest('[data-aab]'); if (!b) return;
   const s = +b.dataset.aab, d = clon(def); d.anchosAbs = (d.anchosAbs || []).filter(a => Math.abs(a.s - s) > 1e-4); if (!d.anchosAbs.length) delete d.anchosAbs;
@@ -3090,7 +3170,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.63 · 16-dic-2026';
+const VERSION_APP = '2.64 · 17-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
