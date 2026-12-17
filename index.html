@@ -836,6 +836,18 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <div class="row aaSoloCurva hide"><div><label for="aaL">Suavizado general, L (m)</label><input id="aaL" inputmode="decimal" value="auto" placeholder="auto"></div><div></div></div>
    <p class="note" id="aaFormaNota" style="margin:4px 0 0"></p>
    <div class="fig" id="fAA" style="margin-top:10px"></div>
+   <h2 style="margin-top:22px">Remates y bordes</h2>
+   <p class="note" style="margin-top:0">El borde sigue una línea en planta: un remate de radio dado o el borde dibujado en el plano. En su tramo manda sobre los anchos de arriba; el peralte sigue igual.</p>
+   <div class="btns"><button class="btn" id="bdPlano">Tomar el borde del plano</button></div>
+   <p class="note" style="margin:4px 0 0">Abre el plano DXF, tocas la línea del borde y confirmas. Sirve para remates de uno o varios radios, bahías y cualquier forma.</p>
+   <details style="margin-top:10px"><summary class="note" style="cursor:pointer"><b>Remate con radio</b></summary>
+   <div class="row"><div><label for="rmLado">Lado</label><select id="rmLado"><option value="D">Derecho</option><option value="I">Izquierdo</option></select></div><div><label for="rmR">Radio (m)</label><input id="rmR" inputmode="decimal" placeholder="12"></div></div>
+   <div class="row"><div><label for="rmS">Abscisa donde el remate toca el borde</label><input id="rmS" placeholder="0+015"></div><div><label for="rmHacia">El remate abre hacia</label><select id="rmHacia"><option value="antes">Atrás (abscisas menores)</option><option value="despues">Adelante (abscisas mayores)</option></select></div></div>
+   <div class="row"><div><label for="rmH">Hasta la abscisa (opcional)</label><input id="rmH" placeholder="Vacío = cuarto de círculo"></div><div></div></div>
+   <p class="note">Es un arco de ese radio tangente al borde de la vía en la abscisa que escribas. Llega hasta donde empalma con la otra vía (la abscisa opcional) o hasta un cuarto de círculo. Para remates de dos radios usa el borde del plano.</p>
+   <div class="btns"><button class="btn" id="rmAgregar">Agregar remate</button></div>
+   </details>
+   <div id="bdRes"></div><div id="bdLista"></div>
    <div id="aaLista"></div>
    <details style="margin-top:18px"><summary class="note" style="cursor:pointer"><b>Cambio por tramo (desde – hasta), opcional</b></summary>
    <p class="note">Escoge entre qué abscisas cambia el ancho y cuánto queda cada lado. Fuera de ese tramo la vía sigue con su ancho de diseño.</p>
@@ -1142,7 +1154,7 @@ const Motor = (() => {
       const Lres = s => { const q = r.pivs.find(p => Math.abs(p.s - s) < 1e-6); return q ? +q.L || 0 : 0; };
       curvasAA[lado] = { z: r.z, a: L[0].s - (ini ? Lres(L[0].s) / 2 : 0), b: L[L.length - 1].s + (fin ? Lres(L[L.length - 1].s) / 2 : 0), ini, fin };
     }
-    const sec = aa.length ? s => {
+    const secA = aa.length ? s => {
       const c = sec2(s), EPS = 1e-4;
       for (const lado of ['wI', 'wD']) {
         const L = aa.filter(a => Number.isFinite(a[lado])); if (!L.length) continue;
@@ -1155,6 +1167,45 @@ const Motor = (() => {
       }
       return c;
     } : sec2;
+    // remates y bordes (2.65): el ancho sale de una línea en planta, medido sobre la normal al eje
+    //   {tipo:'plano', lado:'I'|'D', desde, hasta, pts:[[E,N],...], capa}  → borde tomado del DXF
+    //   {tipo:'radio', lado, sT, R, hacia:'antes'|'despues', hasta?}       → arco de radio R tangente al borde en sT
+    const bordesDef = (def.bordes || []).filter(b => b && (b.lado === 'I' || b.lado === 'D'));
+    let tabsB = null;
+    const armarB = () => { tabsB = []; for (const b of bordesDef) { try { const tb = tablaBorde(b); if (tb) tabsB.push(tb); } catch (e) { } } };
+    const sec = bordesDef.length ? s => {
+      const c = secA(s); if (!tabsB) armarB();
+      for (const tb of tabsB) {
+        if (s < tb.s0 - 1e-9 || s > tb.s1 + 1e-9) continue;
+        const k = Math.max(0, Math.min(tb.w.length - 1.000001, (s - tb.s0) / tb.h)), i = Math.floor(k), f = k - i, a = tb.w[i], b = tb.w[Math.min(i + 1, tb.w.length - 1)];
+        const w = a == null ? b : b == null ? a : a + (b - a) * f; if (w != null && Number.isFinite(w)) c[tb.lado === 'I' ? 'wI' : 'wD'] = w;
+      }
+      return c;
+    } : secA;
+    function tablaBorde(b) {
+      const sg = b.lado === 'I' ? -1 : 1, key = b.lado === 'I' ? 'wI' : 'wD', H = 0.05; let pts = [];
+      if (b.tipo === 'radio') {
+        const R = +b.R, sT = +b.sT; if (!(R > 0) || !Number.isFinite(sT) || sT < eje.s0 - 1e-6 || sT > eje.s1 + 1e-6) return null;
+        const w0 = secA(sT)[key], q = eje.pos(sT), n = [sg * Math.cos(q.az), -sg * Math.sin(q.az)], tg = [Math.sin(q.az), Math.cos(q.az)], dir = b.hacia === 'despues' ? 1 : -1;
+        const C = [q.E + n[0] * (w0 + R), q.N + n[1] * (w0 + R)], N = Math.max(60, Math.min(6000, Math.ceil(R * Math.PI / 2 / 0.02)));
+        for (let k = 0; k <= N; k++) { const f = Math.PI / 2 * k / N; pts.push([C[0] - n[0] * R * Math.cos(f) + dir * tg[0] * R * Math.sin(f), C[1] - n[1] * R * Math.cos(f) + dir * tg[1] * R * Math.sin(f)]); }
+      } else {
+        const P0 = (b.pts || []).filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1])); if (P0.length < 2) return null;
+        for (let k = 0; k < P0.length; k++) { if (k) { const a = P0[k - 1], c = P0[k], d = Math.hypot(c[0] - a[0], c[1] - a[1]), m = Math.min(4000, Math.ceil(d / 0.02)); for (let j = 1; j < m; j++) pts.push([a[0] + (c[0] - a[0]) * j / m, a[1] + (c[1] - a[1]) * j / m]); } pts.push(P0[k]); }
+      }
+      const m = pts.map(p => { const u = ubicar(p[0], p[1]); return u.fuera || u.d * sg < -0.005 ? null : [u.s, Math.abs(u.d)]; });
+      let s0 = Infinity, s1 = -Infinity; m.forEach(v => { if (v) { if (v[0] < s0) s0 = v[0]; if (v[0] > s1) s1 = v[0]; } });
+      if (!(s1 > s0)) return null;
+      if (b.tipo === 'radio') { if (Number.isFinite(b.hasta)) { if (b.hacia === 'despues') s1 = Math.min(s1, b.hasta); else s0 = Math.max(s0, b.hasta); } }
+      else { if (Number.isFinite(b.desde)) s0 = Math.max(s0, b.desde); if (Number.isFinite(b.hasta)) s1 = Math.min(s1, b.hasta); }
+      if (!(s1 > s0)) return null;
+      const n = Math.max(1, Math.ceil((s1 - s0) / H)), h = (s1 - s0) / n, w = new Array(n + 1).fill(null);
+      for (let k = 1; k < m.length; k++) { const A = m[k - 1], B = m[k]; if (!A || !B || Math.abs(B[0] - A[0]) < 1e-12) continue;
+        const lo = Math.min(A[0], B[0]), hi = Math.max(A[0], B[0]), i0 = Math.max(0, Math.ceil((lo - s0) / h - 1e-9)), i1 = Math.min(n, Math.floor((hi - s0) / h + 1e-9));
+        for (let i = i0; i <= i1; i++) { const s = s0 + i * h, f = (s - A[0]) / (B[0] - A[0]), v = A[1] + (B[1] - A[1]) * f; if (w[i] == null || v > w[i]) w[i] = v; } }
+      return { lado: b.lado, s0, s1, h, w };
+    }
+    const bordesRangos = () => { if (!bordesDef.length) return []; if (!tabsB) armarB(); return tabsB.map(x => ({ lado: x.lado, s0: x.s0, s1: x.s1 })); };
     // muestreo para búsqueda inversa
     const paso = Math.max(0.5, Math.min(2, (eje.s1 - eje.s0) / 4000)), muestras = [];
     for (let s = eje.s0; s <= eje.s1 + 1e-9; s += paso) { const q = eje.pos(s); muestras.push({ s, E: q.E, N: q.N }); }
@@ -1175,7 +1226,7 @@ const Motor = (() => {
       const fuera = s <= eje.s0 + 1e-6 || s >= eje.s1 - 1e-6;
       return { s, d, fuera };
     };
-    return { def, eje, ras, sec, ras0, sec0, cotaDiseno, punto, ubicar };
+    return { def, eje, ras, sec, ras0, sec0, cotaDiseno, punto, ubicar, bordesRangos };
   }
   // ---- taludes ----
   // tramos: {t:'talud',H,alt?} | {t:'berma',ancho,p} | {t:'tramo',ancho,dz}; tipo 'corte' (sube) o 'lleno' (baja)
@@ -2972,13 +3023,13 @@ const NOTA_FORMA = {
 function textoL(v) { return v === 'auto' || v == null || v === '' ? 'auto' : fx(+v, 2); }
 function dibAA() {
   SVG($('fAA'), (W, H) => {
-    const l = ((def && def.anchosAbs) || []).slice().sort((x, y) => x.s - y.s);
-    if (!P || !P.eje || !l.length) return '';
-    const a0 = l[0].s, b0 = l[l.length - 1].s, m = Math.max(5, (b0 - a0) * 0.12), a = Math.max(P.eje.s0, a0 - m), b = Math.min(P.eje.s1, b0 + m);
+    const l = ((def && def.anchosAbs) || []).slice().sort((x, y) => x.s - y.s), rg = P && P.bordesRangos ? P.bordesRangos() : [];
+    if (!P || !P.eje || (!l.length && !rg.length)) return '';
+    const a0 = Math.min(...l.map(q => q.s), ...rg.map(q => q.s0)), b0 = Math.max(...l.map(q => q.s), ...rg.map(q => q.s1)), m = Math.max(5, (b0 - a0) * 0.12), a = Math.max(P.eje.s0, a0 - m), b = Math.min(P.eje.s1, b0 + m);
     const L = 16, R = W - 16, X = s => L + (s - a) / ((b - a) || 1) * (R - L);
     const ss = []; for (let i = 0; i <= 240; i++) ss.push(a + (b - a) * i / 240);
     l.forEach(q => ss.push(q.s)); ss.sort((x, y) => x - y);
-    const sc = ss.map(s => P.sec(s)), base = Motor.proyecto({ ...def, anchosAbs: [] }), sb = ss.map(s => base.sec(s));
+    const sc = ss.map(s => P.sec(s)), base = Motor.proyecto({ ...def, anchosAbs: [], bordes: [] }), sb = ss.map(s => base.sec(s));
     const wm = Math.max(...sc.map(c => Math.max(c.wI, c.wD)), ...sb.map(c => Math.max(c.wI, c.wD)), 0.5), Y = d => H / 2 + d / wm * (H / 2 - 30);
     const ink = css('--ink'), mut = css('--mut'), mag = css('--mag');
     const pl = (f, col, sw, da) => `<polyline points="${ss.map((s, i) => X(s).toFixed(1) + ',' + Y(f(i)).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${sw}"${da ? ' stroke-dasharray="6 4"' : ''}/>`;
@@ -2999,8 +3050,37 @@ function pintarAnchosAbs() {
   $('aaLista').innerHTML = l.length ? '<h2 style="margin-top:18px">Anchos por abscisa de este proyecto</h2>' + l.map(a => `<div class="pitem"><div style="flex:1;min-width:200px"><b>${esc(fK(a.s))}</b>: ${[Number.isFinite(a.wI) ? `izquierdo ${fx(a.wI, 3)} m` : '', Number.isFinite(a.wD) ? `derecho ${fx(a.wD, 3)} m` : '', forma === 'curva' && a.L != null && a.L !== '' ? `L ${textoL(a.L)}${a.L === 'auto' ? '' : ' m'}` : '', forma === 'curva' && P && P.eje ? (c => ['wI', 'wD'].filter(k => Number.isFinite(a[k]) && Math.abs(c[k] - a[k]) > 0.0005).map(k => `con la curva queda ${k === 'wI' ? 'izq.' : 'der.'} ${fx(c[k], 3)} m`).join(' · '))(P.sec(a.s)) : ''].filter(Boolean).join(' · ')}</div><button class="btn sec" data-aab="${a.s}">Quitar</button></div>`).join('') : '';
   const s = abs($('aaS').value);
   $('aaAct').textContent = P && P.eje && Number.isFinite(s) && s >= P.eje.s0 - 1e-6 && s <= P.eje.s1 + 1e-6 ? (c => `Ancho que tiene ahora en ${fK(s)}: izquierdo ${fx(c.wI, 3)} m · derecho ${fx(c.wD, 3)} m`)(P.sec(s)) : '';
+  pintarBordes();
   dibAA();
 }
+/* ---------- remates y bordes ---------- */
+function textoBorde(b) {
+  const lado = b.lado === 'I' ? 'izquierdo' : 'derecho';
+  if (b.tipo === 'radio') return `Remate ${lado}: R ${fx(b.R, 2)} m, toca el borde en ${fK(b.sT)} y abre hacia ${b.hacia === 'despues' ? 'adelante' : 'atrás'}${Number.isFinite(b.hasta) ? ' hasta ' + fK(b.hasta) : ''}`;
+  return `Borde ${lado} del plano${b.capa ? ' (capa ' + b.capa + ')' : ''}: de ${fK(b.desde)} a ${fK(b.hasta)}`;
+}
+function pintarBordes() {
+  const l = (def && def.bordes) || [], rg = P && P.bordesRangos ? P.bordesRangos() : [];
+  $('bdLista').innerHTML = l.length ? l.map((b, i) => { const r = rg.find(x => x.lado === b.lado && (b.tipo === 'radio' ? Math.abs((b.hacia === 'despues' ? x.s0 : x.s1) - b.sT) < 0.05 : Math.abs(x.s0 - Math.max(b.desde, x.s0)) < 1e-6)); const k = b.lado === 'I' ? 'wI' : 'wD';
+    const ex = r ? `<br><span class="note">De ${esc(fK(r.s0))} a ${esc(fK(r.s1))} · ancho ${fx(P.sec(r.s0)[k], 3)} → ${fx(P.sec(r.s1)[k], 3)} m</span>` : '<br><span class="note">No cae sobre este eje.</span>';
+    return `<div class="pitem"><div style="flex:1;min-width:200px">${esc(textoBorde(b))}${ex}</div><button class="btn sec" data-bdq="${i}">Quitar</button></div>`; }).join('') : '';
+}
+$('bdLista').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-bdq]'); if (!b) return;
+  const d = clon(def); const [q] = d.bordes.splice(+b.dataset.bdq, 1); if (!d.bordes.length) delete d.bordes;
+  if (aplicar(d)) { $('bdRes').innerHTML = `<div class="msg ok">Quitado: ${esc(textoBorde(q))}.</div>`; pintarAnchosAbs(); }
+});
+$('rmAgregar').addEventListener('click', () => {
+  const m = t => { $('bdRes').innerHTML = t; };
+  if (!P || !P.eje) return m('<div class="msg err">Este proyecto no tiene eje: primero carga la vía.</div>');
+  const R = num($('rmR').value), sT = abs($('rmS').value), hRaw = ($('rmH').value || '').trim(), hasta = hRaw ? abs(hRaw) : NaN;
+  if (!(R > 0)) return m('<div class="msg err">Escribe el radio en metros.</div>');
+  if (!Number.isFinite(sT) || sT < P.eje.s0 - 1e-6 || sT > P.eje.s1 + 1e-6) return m(`<div class="msg err">La abscisa donde toca el borde debe estar entre ${esc(fK(P.eje.s0))} y ${esc(fK(P.eje.s1))}.</div>`);
+  if (hRaw && !Number.isFinite(hasta)) return m('<div class="msg err">La abscisa "hasta" no se entiende.</div>');
+  const n = { tipo: 'radio', lado: $('rmLado').value, sT, R, hacia: $('rmHacia').value }; if (Number.isFinite(hasta)) n.hasta = hasta;
+  const d = clon(def); d.bordes = [...(d.bordes || []), n];
+  if (aplicar(d)) { ['rmR', 'rmS', 'rmH'].forEach(k => { $(k).value = ''; }); m(`<div class="msg ok">Guardado. ${esc(textoBorde(n))}. La cartera, los bordes y los chaflanes ya lo tienen en cuenta.</div>`); pintarAnchosAbs(); }
+});
 $('aaS').addEventListener('input', pintarAnchosAbs);
 $('aaAgregar').addEventListener('click', () => {
   const m = t => { $('aaRes').innerHTML = t; };
@@ -3170,7 +3250,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.64 · 17-dic-2026';
+const VERSION_APP = '2.65 · 17-dic-2026';
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
@@ -4782,6 +4862,8 @@ function plDibujarYa() {
   if ($('plEje').checked && P && P.eje) { try { g.strokeStyle = '#ff00aa'; g.lineWidth = 2.5; g.setLineDash([10, 6]); g.beginPath(); const s0 = P.eje.s0, s1 = P.eje.s1, nn = Math.min(600, Math.max(20, Math.ceil((s1 - s0) / 2))); for (let k = 0; k <= nn; k++) { const q = P.eje.pos(s0 + (s1 - s0) * k / nn); k ? g.lineTo(X(q.E), Y(q.N)) : g.moveTo(X(q.E), Y(q.N)); } g.stroke(); g.setLineDash([]); } catch (e) {} }
   // medición
   if (PL.medPts.length) { g.strokeStyle = '#ffb300'; g.fillStyle = 'rgba(255,179,0,.18)'; g.lineWidth = 2.5; g.beginPath(); PL.medPts.forEach((q, k) => k ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); if (PL.medPts.length > 2) { g.closePath(); g.fill(); g.beginPath(); PL.medPts.forEach((q, k) => k ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); } g.stroke(); PL.medPts.forEach(q => { g.fillStyle = '#ffb300'; g.beginPath(); g.arc(X(q[0]), Y(q[1]), 5, 0, 7); g.fill(); }); }
+  // borde escogido (modo borde de la vía)
+  if (PL.bordeSel && PL.bordeSel.length > 1) { g.strokeStyle = '#00e5ff'; g.lineWidth = 5; g.globalAlpha = 0.85; g.beginPath(); PL.bordeSel.forEach((q, k) => k ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); g.stroke(); g.globalAlpha = 1; }
   // punto tocado
   if (PL.sel) { const a = X(PL.sel[0]), b = Y(PL.sel[1]); g.strokeStyle = '#00e5ff'; g.lineWidth = 2.5; g.strokeRect(a - 8, b - 8, 16, 16); }
   // puntos medidos con la estación
@@ -4799,7 +4881,55 @@ function plEnganche(px, py) { // punto de enganche más cercano al toque
   return best ? { E: best[0], N: best[1], Z: best[2], tipo: best[3], ly: best[4], eng: true } : { E: x, N: y, Z: NaN, tipo: 'sin enganche', eng: false };
 }
 const azim = (a, b) => { let z = Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI; if (z < 0) z += 360; return z; };
+$('bdPlano').addEventListener('click', () => {
+  if (!P || !P.eje) { $('bdRes').innerHTML = '<div class="msg err">Este proyecto no tiene eje: primero carga la vía.</div>'; return; }
+  PL.borde = true; PL.bordeSel = null; cerrarVentana(); ir('plano');
+  setTimeout(() => { const box = $('plInfo'); box.innerHTML = `<b>Borde de la vía</b><br>Toca la línea del borde en el plano (acércate con dos dedos si hace falta).<div class="btns" style="margin-top:6px"><button class="btn sec" id="bdCan">Cancelar</button></div>`; box.classList.remove('hide'); $('bdCan').onclick = bordeCancelar; if (!PL.act) box.innerHTML += '<p class="note">Primero carga el DXF del plano.</p>'; }, 60);
+});
+function bordeCancelar() { PL.borde = false; PL.bordeSel = null; $('plInfo').classList.add('hide'); plDibujar(); }
+function plLineaCerca(px, py) { // línea del plano más cercana al toque
+  const p = PL.act; if (!p) return null; const cv = $('plCv'), W = cv.clientWidth, H = cv.clientHeight, x = PL.cx + (px - W / 2) * PL.res, y = PL.cy - (py - H / 2) * PL.res;
+  let best = null, bd = 25 * PL.res;
+  for (const l of p.geo.lin) { if (p.capas[l.ly] && !p.capas[l.ly].on) continue; const P2 = l.pts;
+    for (let k = 1; k < P2.length; k++) { const a = P2[k - 1], b = P2[k], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy; let u = L2 ? ((x - a[0]) * dx + (y - a[1]) * dy) / L2 : 0; u = Math.max(0, Math.min(1, u)); const d = Math.hypot(a[0] + u * dx - x, a[1] + u * dy - y); if (d < bd) { bd = d; best = l; } } }
+  return best;
+}
+function plCadena(l0) { // une las líneas que siguen pegadas por los extremos (remates hechos con línea + arcos sueltos)
+  const p = PL.act, tol = 0.02, usadas = new Set([l0]); let pts = l0.pts.map(q => [q[0], q[1]]); const capas = new Set([l0.ly]);
+  const pegada = (q) => { for (const l of p.geo.lin) { if (usadas.has(l) || l.cerr || (p.capas[l.ly] && !p.capas[l.ly].on)) continue; const a = l.pts[0], b = l.pts[l.pts.length - 1]; if (Math.hypot(a[0] - q[0], a[1] - q[1]) < tol) return [l, false]; if (Math.hypot(b[0] - q[0], b[1] - q[1]) < tol) return [l, true]; } return null; };
+  for (let k = 0; k < 60; k++) { const r = pegada(pts[pts.length - 1]); if (!r) break; usadas.add(r[0]); capas.add(r[0].ly); const nv = r[0].pts.map(q => [q[0], q[1]]); if (r[1]) nv.reverse(); pts = pts.concat(nv.slice(1)); }
+  for (let k = 0; k < 60; k++) { const r = pegada(pts[0]); if (!r) break; usadas.add(r[0]); capas.add(r[0].ly); const nv = r[0].pts.map(q => [q[0], q[1]]); if (!r[1]) nv.reverse(); pts = nv.slice(0, -1).concat(pts); }
+  return { pts, capa: [...capas].join(', ') };
+}
+function plTocarBorde(px, py) {
+  const box = $('plInfo'), l = plLineaCerca(px, py);
+  if (!l) { box.innerHTML = `<b>Borde de la vía</b><br>No hay una línea cerca del toque. Acércate y toca justo sobre el borde.<div class="btns" style="margin-top:6px"><button class="btn sec" id="bdCan">Cancelar</button></div>`; box.classList.remove('hide'); $('bdCan').onclick = bordeCancelar; return; }
+  const ch = plCadena(l); let sI = [], sD = [];
+  const den = []; ch.pts.forEach((q, k) => { if (k) { const a = ch.pts[k - 1], n = Math.min(400, Math.ceil(Math.hypot(q[0] - a[0], q[1] - a[1]) / 0.5)); for (let j = 1; j < n; j++) den.push([a[0] + (q[0] - a[0]) * j / n, a[1] + (q[1] - a[1]) * j / n]); } den.push(q); });
+  den.forEach(q => { const u = P.ubicar(q[0], q[1]); if (u.fuera || Math.abs(u.d) > 300) return; (u.d < 0 ? sI : sD).push([u.s, Math.abs(u.d)]); });
+  const lado = sD.length >= sI.length ? 'D' : 'I', L = lado === 'D' ? sD : sI;
+  if (L.length < 2) { box.innerHTML = `<b>Borde de la vía</b><br>Esa línea no corre al lado del eje de este proyecto.<div class="btns" style="margin-top:6px"><button class="btn sec" id="bdCan">Cancelar</button></div>`; box.classList.remove('hide'); $('bdCan').onclick = bordeCancelar; return; }
+  const s0c = Math.min(...L.map(v => v[0])), s1c = Math.max(...L.map(v => v[0]));
+  // por defecto, solo el tramo de la línea tocada; las pegadas quedan disponibles cambiando desde/hasta
+  const propio = []; l.pts.forEach((q, k) => { if (k) { const a = l.pts[k - 1], n = Math.min(400, Math.ceil(Math.hypot(q[0] - a[0], q[1] - a[1]) / 0.5)); for (let j = 1; j < n; j++) propio.push([a[0] + (q[0] - a[0]) * j / n, a[1] + (q[1] - a[1]) * j / n]); } propio.push(q); });
+  const sp = propio.map(q => P.ubicar(q[0], q[1])).filter(u => !u.fuera && Math.abs(u.d) <= 300 && (lado === 'D' ? u.d >= 0 : u.d <= 0)).map(u => u.s);
+  const s0 = sp.length > 1 ? Math.min(...sp) : s0c, s1 = sp.length > 1 ? Math.max(...sp) : s1c;
+  PL.bordeSel = ch.pts; plDibujar();
+  const prueba = Motor.proyecto({ ...def, bordes: [...(def.bordes || []), { tipo: 'plano', lado, desde: s0, hasta: s1, pts: ch.pts }] }), k = lado === 'I' ? 'wI' : 'wD';
+  box.innerHTML = `<b>Borde ${lado === 'I' ? 'izquierdo' : 'derecho'}</b> <span class="note">· capa ${esc(ch.capa)}</span><br>De ${esc(fK(s0))} a ${esc(fK(s1))} · ancho ${fx(prueba.sec(s0)[k], 3)} → ${fx(prueba.sec(s1)[k], 3)} m
+    ${s0c < s0 - 0.01 || s1c > s1 + 0.01 ? `<br><span class="note">Con las líneas pegadas el borde va de ${esc(fK(s0c))} a ${esc(fK(s1c))}: cambia desde o hasta si las quieres incluir.</span>` : ''}
+    <div class="row" style="margin-top:6px"><div><label for="bdD">Desde</label><input id="bdD" value="${esc(fK(s0, 3).replace('K', ''))}"></div><div><label for="bdH">Hasta</label><input id="bdH" value="${esc(fK(s1, 3).replace('K', ''))}"></div></div>
+    <div class="btns" style="margin-top:6px"><button class="btn" id="bdUsar">Usar como borde</button><button class="btn sec" id="bdCan">Cancelar</button></div>`;
+  box.classList.remove('hide'); $('bdCan').onclick = bordeCancelar;
+  $('bdUsar').onclick = () => {
+    const a = abs($('bdD').value), b = abs($('bdH').value); if (!Number.isFinite(a) || !Number.isFinite(b) || b <= a) { toast('Revisa las abscisas desde y hasta'); return; }
+    const n = { tipo: 'plano', lado, desde: a, hasta: b, capa: ch.capa, pts: ch.pts.map(q => [+q[0].toFixed(4), +q[1].toFixed(4)]) };
+    const d = clon(def); d.bordes = [...(d.bordes || []), n];
+    if (aplicar(d)) { PL.borde = false; PL.bordeSel = null; box.classList.add('hide'); plDibujar(); abrirVentana('ens'); pintarAnchosAbs(); $('bdRes').innerHTML = `<div class="msg ok">Guardado. ${esc(textoBorde(n))}. La cartera, los bordes y los chaflanes ya lo tienen en cuenta.</div>`; }
+  };
+}
 function plTocar(px, py) {
+  if (PL.borde) { plTocarBorde(px, py); return; }
   const q = plEnganche(px, py); if (!q) return; const box = $('plInfo');
   if (PL.med) {
     PL.medPts.push([q.E, q.N]); const P2 = PL.medPts; let tot = 0; for (let k = 1; k < P2.length; k++) tot += Math.hypot(P2[k][0] - P2[k - 1][0], P2[k][1] - P2[k - 1][1]);
@@ -4927,7 +5057,7 @@ addEventListener('popstate', () => {
   if (!$('calc').classList.contains('hide')) { calcCerrar(); navGuardia(); return; }
   if (!$('zoom').classList.contains('hide')) { cerrarZoom(); navGuardia(); return; }
   if (!$('t-proyecto').classList.contains('hide')) { atrasVentana(); navGuardia(); return; }
-  if (!$('plInfo').classList.contains('hide') && secActual() === 'plano') { $('plInfo').classList.add('hide'); PL.sel = null; PL.medPts = []; plDibujar(); navGuardia(); return; }
+  if (!$('plInfo').classList.contains('hide') && secActual() === 'plano') { $('plInfo').classList.add('hide'); PL.sel = null; PL.medPts = []; PL.borde = false; PL.bordeSel = null; plDibujar(); navGuardia(); return; }
   if (!$('mapInfo').classList.contains('hide')) { $('mapInfo').classList.add('hide'); MP.sel = null; mapDibujar(); navGuardia(); return; }
   const act = secActual();
   if (NAVP.length) { const t = NAVP.pop(); navBloq = true; ir(t); navBloq = false; navGuardia(); return; }
