@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#bfe2ec">
 <link rel="icon" href="icon-192.png">
@@ -78,7 +78,7 @@ dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 14px;m
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.tiles button{text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:16px;min-height:96px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:4px}.tiles button b{font-size:19px}.tiles button span{font-size:14px;color:var(--mut)}.tiles button:hover{border-color:var(--ink)}
 body.grande .tiles button b{font-size:23px}body.grande .tiles button span{font-size:17px}
 .zoom{position:fixed;inset:0;z-index:50;background:var(--panel);display:flex;flex-direction:column}.zbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}.zbtns{display:flex;gap:6px}.zbtns .btn{min-width:48px}
-.zoom.hide{display:none!important}.zfig{flex:1;position:relative;touch-action:none;overflow:hidden}.zfig>svg{position:absolute;inset:0;width:100%;height:100%}.znote{font-size:13px;color:var(--mut);text-align:center;padding:6px}
+html,body{touch-action:pan-x pan-y}.zoom.hide{display:none!important}.zfig{flex:1;position:relative;touch-action:none;overflow:hidden}.zfig>svg{position:absolute;inset:0;width:100%;height:100%}.znote{font-size:13px;color:var(--mut);text-align:center;padding:6px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 body.grande{font-size:20px}body.grande input,body.grande select{font-size:22px;min-height:56px}body.grande label,body.grande .lbl,body.grande .note{font-size:18px}
 body.grande .btn,body.grande nav button{font-size:20px!important;min-height:56px}body.grande .big{font-size:clamp(40px,7vw,60px)}
@@ -3250,7 +3250,15 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.65 · 17-dic-2026';
+const VERSION_APP = '2.66 · 17-dic-2026';
+/* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
+(() => {
+  const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
+  document.addEventListener('gesturestart', e => { if (!visor(e.target)) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 && !visor(e.target)) e.preventDefault(); }, { passive: false });
+  let ultimo = 0;
+  document.addEventListener('touchend', e => { if (visor(e.target) || e.touches.length) return; const t = Date.now(); if (t - ultimo < 300 && !e.target.closest('input, textarea, select, button, a, label')) e.preventDefault(); ultimo = t; }, { passive: false });
+})();
 const CFGK = 'catop.cfg', LEVK = 'catop.lev';
 const COLORES = [['Magenta', '#d6127e'], ['Rosa', '#e0457b'], ['Rojo', '#d32f2f'], ['Naranja', '#e2731b'], ['Ámbar', '#c98a00'], ['Oliva', '#6b8e23'], ['Verde', '#2f8f5b'], ['Esmeralda', '#00897b'], ['Turquesa', '#0097a7'], ['Celeste', '#0a84c6'], ['Azul', '#1f5fb2'], ['Índigo', '#3f51b5'], ['Morado', '#7b3fb5'], ['Ciruela', '#8e2470'], ['Café', '#8d5524'], ['Grafito', '#455a64']];
 const CABEZAS = [['Celeste', '#bfe3ee', '#1d4352'], ['Turquesa', '#bdeae6', '#164544'], ['Menta', '#c8ecd9', '#1f4a36'], ['Limón', '#eef0b8', '#3d3f15'], ['Arena', '#f1e3c4', '#4a3d1f'], ['Durazno', '#f8d5c2', '#4d2c1d'], ['Rosa', '#f6cfe0', '#4a1f33'], ['Lavanda', '#dcd3f3', '#2f2650'], ['Cielo', '#cfe0f7', '#1f3354'], ['Gris', '#dfe3e6', '#2a3338'], ['Blanco', '#ffffff', '#132a35'], ['Tinta', '#13242e', '#000000']];
