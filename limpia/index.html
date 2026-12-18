@@ -914,12 +914,22 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <p class="note" style="margin:0">Una zapata, un dado, un grupo de pilotes… Agrega los puntos en orden (o pégalos desde Excel) y la app dibuja la figura.</p>
    <label for="gLista">Grupo</label><select id="gLista"></select>
    <label for="gNom">Nombre del grupo</label><input id="gNom" placeholder="Ej. Pila 3 – pilotes">
-   <label for="gPts">Puntos — Nombre · Este · Norte · Cota (opcional)</label><textarea id="gPts"></textarea>
+   <label for="gPts">Puntos — Nombre · Este · Norte · Cota (opcional) · Acero (opcional)</label><textarea id="gPts"></textarea>
    <label for="gCot">Cotas del elemento (opcional) — Nombre · Cota, una por línea</label><textarea id="gCot" style="min-height:70px" placeholder="Cimentación (fondo)  1965,470&#10;Fundido (cara superior)  1967,970"></textarea>
+   <label for="gAcM">Nivel de terminado de acero</label><select id="gAcM"><option value="auto">Automático: cota superior − recubrimiento</option><option value="mano">Lo pongo a mano</option><option value="no">Este grupo no lleva nivel de acero</option></select>
+   <div id="gAcAuto"><label for="gAcRec">Recubrimiento hasta el acero (m)</label><input id="gAcRec" inputmode="decimal" value="0,075"></div>
+   <div id="gAcMano" class="hide"><label for="gAcZ">Cota de terminado de acero</label><input id="gAcZ" inputmode="decimal" placeholder="Ej. 1967,895"></div>
+   <p class="note" id="gAcNota" style="margin:4px 0 0"></p>
    <label for="gNota">Nota (opcional)</label><input id="gNota" placeholder="Ej. Dado 10,10 × 10,10 m, espesor 2,50 m">
    <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="gCerr" style="width:22px;min-height:22px" checked> Unir los puntos formando una figura cerrada</label>
    <div class="fig wide" id="fGrpEd" style="min-height:240px;margin-top:10px"><span class="ft">Figura del grupo</span></div>
    <div class="btns"><button class="btn sec" id="gGuardar">Guardar grupo</button><button class="btn sec" id="gNuevo">Nuevo grupo</button><button class="btn sec" id="gBorrar">Borrar grupo</button></div>
+   <h2 style="margin-top:26px">Agregar grupos a este proyecto</h2>
+   <p class="note" style="margin:0">Los grupos entran a este mismo proyecto, no se crea uno nuevo. Si ya hay un grupo con el mismo nombre, se le actualizan los puntos.</p>
+   <label for="gFile">Desde un Excel — columnas Grupo · Punto · Norte · Este · Cota (y si quieres Acero)</label><input type="file" id="gFile" accept=".xls,.xlsx,.csv" multiple>
+   <label for="gDeProy">Desde otro proyecto guardado</label><select id="gDeProy"></select>
+   <div class="btns"><button class="btn sec" id="gTraer">Traer sus grupos</button></div>
+   <div id="gMsg"></div>
  </div></div>
  <div id="sp-ayuda" class="hide"><div class="card" style="max-width:820px"><h2>¿Qué significa cada término?</h2>
  <dl>
@@ -2100,7 +2110,8 @@ function replantear() {
       h += (tit ? `<div class="lbl">${tit}</div>` : '') + `<div class="lbl">El punto queda en la abscisa</div><div class="big">${esc(fK(s))}</div><div style="font-size:20px;font-weight:600">${Math.abs(d) < 0.005 ? 'Sobre el eje' : 'A ' + esc(fx(Math.abs(d), 3)) + ' m a la ' + (d < 0 ? 'izquierda' : 'derecha') + ' del eje'}</div>`;
     } else { p = { E, N, az: null }; h += tit ? `<div class="lbl">Punto a replantear</div><div class="big">${esc(gp.p.n)}</div><div class="lbl">${esc(gp.g.nombre)}</div>` : '<div class="lbl">Punto a replantear</div>'; }
   }
-  const gp = modo === 'C' ? puntoSel() : null, gc = gp && selCota !== 'pt' && gp.g.cotas ? gp.g.cotas[selCota] : null;
+  const gp = modo === 'C' ? puntoSel() : null, zAc = gp && selCota === 'ac' ? zAcero(gp.g, gp.p) : NaN;
+  const gc = gp && selCota === 'ac' ? (Number.isFinite(zAc) ? { n: 'Terminado de acero', z: zAc } : null) : gp && selCota !== 'pt' && gp.g.cotas ? gp.g.cotas[selCota] : null;
   const ext = modo === 'C' && !gp && ptoExt && num($('cE').value) === ptoExt.E && num($('cN').value) === ptoExt.N ? ptoExt : null;
   const zp = gc ? gc.z : gp && Number.isFinite(gp.p.z) ? gp.p.z : ext ? ext.z : NaN, zNom = gc ? gc.n : gp ? (gp.g.zNombre || 'Cota del punto (plano)') : ext ? ext.n : '';
   const zd = modo === 'L' ? vista.cotaL : Number.isFinite(zp) ? zp : P.eje ? P.cotaDiseno(s, d) : NaN;
@@ -2300,28 +2311,45 @@ try { if (localStorage.getItem('replanteo.grande')) setGrande(true); } catch (e)
 /* ---------- Grupos de puntos ---------- */
 let selG = 0, selP = null, selCota = null, ptoExt = null;
 const grupos = () => def.grupos || (def.grupos = []);
+const REC_ACERO = 0.075;
+const aceroDe = g => g.acero || (/pilote/i.test(g.nombre) ? { modo: 'no' } : { modo: 'auto', rec: REC_ACERO });
+const zSupGrupo = (g, p) => { if (p && Number.isFinite(p.z)) return p.z; const cs = (g.cotas || []).map(c => c.z).filter(Number.isFinite); return cs.length ? Math.max(...cs) : NaN; };
+function zAcero(g, p) {
+  if (p && Number.isFinite(p.za)) return p.za;
+  const a = aceroDe(g); if (a.modo === 'mano') return Number.isFinite(a.z) ? a.z : NaN;
+  if (a.modo === 'auto') { const z = zSupGrupo(g, p); return Number.isFinite(z) ? Math.round((z - (a.rec || 0)) * 10000) / 10000 : NaN; }
+  return NaN;
+}
+function chipAcero(g) { // texto del botón, o '' si el grupo no tiene nivel de acero
+  const vals = (g.pts.length ? g.pts : [null]).map(p => zAcero(g, p)).filter(Number.isFinite);
+  if (!vals.length) return '';
+  const a = aceroDe(g), iguales = vals.every(v => Math.abs(v - vals[0]) < 0.0005);
+  return 'Terminado de acero · ' + (iguales ? fx(vals[0]) : (a.modo === 'auto' ? 'cota del punto − ' + fx(a.rec, 3) : 'según el punto'));
+}
 const puntoSel = () => { const g = grupos()[selG]; return g && selP != null && g.pts[selP] ? { g, p: g.pts[selP] } : null; };
 function pintarGrupos() {
   const gs = grupos();
   $('gSel').innerHTML = gs.length ? gs.map((g, i) => `<option value="${i}">${esc(g.nombre)} (${g.pts.length})</option>`).join('') : '<option value="">No hay grupos guardados</option>';
   if (selG >= gs.length) selG = 0; $('gSel').value = gs.length ? selG : '';
+  llenarDeProy();
   $('gLista').innerHTML = gs.map((g, i) => `<option value="${i}">${esc(g.nombre)}</option>`).join('') + '<option value="nuevo">+ Nuevo grupo</option>';
   pintarChips(); cargarGrupoForm(gs.length ? selG : 'nuevo');
 }
 function pintarChips() {
   const g = grupos()[selG];
   const cs = (g && g.cotas) || [], hayPt = g && g.pts.some(p => Number.isFinite(p.z));
-  if (selCota == null || (selCota !== 'pt' && !cs[selCota])) selCota = cs.length ? 0 : 'pt';
+  const chA = g ? chipAcero(g) : '';
+  if (selCota == null || (selCota === 'ac' && !chA) || (selCota !== 'pt' && selCota !== 'ac' && !cs[selCota])) selCota = cs.length ? 0 : 'pt';
   $('gInfo').textContent = g && g.info ? g.info : '';
-  $('gCotasL').textContent = g && (cs.length || hayPt) ? 'Comparar la cota con:' : '';
-  $('gCotas').innerHTML = !g ? '' : cs.map((c, i) => `<button type="button" data-ci="${i}" aria-pressed="${selCota === i}">${esc(c.n)} · ${fx(c.z)}</button>`).join('') + (hayPt && cs.length ? `<button type="button" data-ci="pt" aria-pressed="${selCota === 'pt'}">${esc(g.zNombre || 'Cota del punto')}</button>` : '');
+  $('gCotasL').textContent = g && (cs.length || hayPt || chA) ? 'Comparar la cota con:' : '';
+  $('gCotas').innerHTML = !g ? '' : cs.map((c, i) => `<button type="button" data-ci="${i}" aria-pressed="${selCota === i}">${esc(c.n)} · ${fx(c.z)}</button>`).join('') + (hayPt && (cs.length || chA) ? `<button type="button" data-ci="pt" aria-pressed="${selCota === 'pt'}">${esc(g.zNombre || 'Cota del punto')}</button>` : '') + (chA ? `<button type="button" data-ci="ac" aria-pressed="${selCota === 'ac'}">${esc(chA)}</button>` : '');
   $('gChips').innerHTML = g ? g.pts.map((p, i) => `<button type="button" data-pi="${i}" aria-pressed="${i === selP}">${esc(p.n)}</button>`).join('') : '';
   $('fGrp').classList.toggle('hide', !g || modo !== 'C'); $('fGrpT').textContent = g ? g.nombre + ' — toca un punto' : '';
   dibGrupo();
 }
 function elegirPunto(i) { const g = grupos()[selG]; if (!g) return; selP = i; const p = g.pts[i]; $('cE').value = String(p.E); $('cN').value = String(p.N); pintarChips(); replantear(); }
 $('gSel').addEventListener('change', () => { selG = +$('gSel').value || 0; selP = null; selCota = null; $('cE').value = ''; $('cN').value = ''; pintarChips(); replantear(); });
-$('gCotas').addEventListener('click', ev => { const b = ev.target.closest('[data-ci]'); if (!b) return; selCota = b.dataset.ci === 'pt' ? 'pt' : +b.dataset.ci; pintarChips(); replantear(); });
+$('gCotas').addEventListener('click', ev => { const b = ev.target.closest('[data-ci]'); if (!b) return; selCota = b.dataset.ci === 'pt' || b.dataset.ci === 'ac' ? b.dataset.ci : +b.dataset.ci; pintarChips(); replantear(); });
 $('gChips').addEventListener('click', ev => { const b = ev.target.closest('[data-pi]'); if (b) elegirPunto(+b.dataset.pi); });
 function dibGrupo(el0, gOv) {
   const el = el0 || $('fGrp'), g = gOv || grupos()[selG], selP_ = gOv ? null : selP, prisma = gOv ? null : vista.prismaEN;
@@ -2356,20 +2384,60 @@ function cargarGrupoForm(i) {
   $('gLista').value = String(i); const g = grupos()[i];
   $('gNom').value = g ? g.nombre : ''; $('gCerr').checked = g ? !!g.cerrado : true; $('gNota').value = g && g.info ? g.info : '';
   $('gCot').value = g && g.cotas ? g.cotas.map(c => c.n + '\t' + n4(c.z)).join('\n') : '';
-  $('gPts').value = g ? g.pts.map(p => [p.n, n4(p.E), n4(p.N), Number.isFinite(p.z) ? n4(p.z) : ''].join('\t').replace(/\t$/, '')).join('\n') : '';
-  dibGrupoEd();
+  $('gPts').value = g ? g.pts.map(p => [p.n, n4(p.E), n4(p.N), Number.isFinite(p.z) ? n4(p.z) : '', Number.isFinite(p.za) ? n4(p.za) : ''].join('\t').replace(/\t+$/, '')).join('\n') : '';
+  const a = g ? aceroDe(g) : { modo: 'auto', rec: REC_ACERO };
+  $('gAcM').value = a.modo; $('gAcRec').value = String(Number.isFinite(a.rec) ? a.rec : REC_ACERO).replace('.', ','); $('gAcZ').value = a.modo === 'mano' && Number.isFinite(a.z) ? n4(a.z) : '';
+  notaAcero(); dibGrupoEd();
 }
+function notaAcero() {
+  const m = $('gAcM').value; $('gAcAuto').classList.toggle('hide', m !== 'auto'); $('gAcMano').classList.toggle('hide', m !== 'mano');
+  const rec = num($('gAcRec').value);
+  $('gAcNota').textContent = m === 'auto' ? `Se toma la cota de cada punto (o la cota más alta del elemento) y se le resta ${Number.isFinite(rec) ? fx(rec, 3) : '…'} m. Si un punto trae su propia cota de acero (5.ª columna), se usa esa.`
+    : m === 'mano' ? 'Esta cota se usa para todos los puntos del grupo, salvo los que traigan su propia cota de acero (5.ª columna).' : 'En replanteo no aparecerá el botón de acero, salvo en los puntos que traigan su propia cota de acero.';
+}
+['gAcM', 'gAcRec'].forEach(k => $(k).addEventListener('input', notaAcero)); $('gAcM').addEventListener('change', notaAcero);
 $('gLista').addEventListener('change', () => cargarGrupoForm($('gLista').value === 'nuevo' ? 'nuevo' : +$('gLista').value));
 $('gNuevo').addEventListener('click', () => cargarGrupoForm('nuevo'));
 $('gGuardar').addEventListener('click', () => {
-  const pts = filas($('gPts').value).map((c, i) => { const conNom = !Number.isFinite(num(c[0])) || c.length >= 4 || (c.length === 3 && num(c[1]) > 1000 && num(c[2]) > 1000); const o = conNom ? c : ['P' + (i + 1), ...c]; return { n: String(o[0]), E: num(o[1]), N: num(o[2]), z: num(o[3]) }; });
+  const pts = filas($('gPts').value).map((c, i) => { const conNom = !Number.isFinite(num(c[0])) || c.length >= 4 || (c.length === 3 && num(c[1]) > 1000 && num(c[2]) > 1000); const o = conNom ? c : ['P' + (i + 1), ...c]; return { n: String(o[0]), E: num(o[1]), N: num(o[2]), z: num(o[3]), za: num(o[4]) }; });
   if (!pts.length || pts.some(p => !Number.isFinite(p.E) || !Number.isFinite(p.N))) { $('pMsg').innerHTML = '<div class="msg err">Revisa los puntos: cada fila necesita nombre, Este y Norte.</div>'; return; }
-  pts.forEach(p => { if (!Number.isFinite(p.z)) delete p.z; });
+  pts.forEach(p => { if (!Number.isFinite(p.z)) delete p.z; if (!Number.isFinite(p.za)) delete p.za; });
+  const acM = $('gAcM').value, acero = acM === 'mano' ? { modo: 'mano', z: num($('gAcZ').value) } : acM === 'auto' ? { modo: 'auto', rec: Number.isFinite(num($('gAcRec').value)) ? num($('gAcRec').value) : REC_ACERO } : { modo: 'no' };
+  if (acM === 'mano' && !Number.isFinite(acero.z)) { $('pMsg').innerHTML = '<div class="msg err">Escribe la cota de terminado de acero, o cambia la opción a Automático.</div>'; return; }
   const cot = $('gCot').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/^(.*?)[\s;\t]+(-?[\d.,]+)$/); return m ? { n: m[1].trim() || 'Cota', z: num(m[2]) } : null; }).filter(c => c && Number.isFinite(c.z));
   const old = $('gLista').value === 'nuevo' ? null : grupos()[+$('gLista').value];
-  const g = { nombre: $('gNom').value.trim() || 'Grupo ' + (grupos().length + 1), cerrado: $('gCerr').checked, pts, ...(cot.length ? { cotas: cot } : {}), ...($('gNota').value.trim() ? { info: $('gNota').value.trim() } : {}), ...(old && old.zNombre ? { zNombre: old.zNombre } : {}) }, v = $('gLista').value;
+  const g = { nombre: $('gNom').value.trim() || 'Grupo ' + (grupos().length + 1), cerrado: $('gCerr').checked, pts, ...(cot.length ? { cotas: cot } : {}), ...($('gNota').value.trim() ? { info: $('gNota').value.trim() } : {}), ...(old && old.zNombre ? { zNombre: old.zNombre } : {}), acero }, v = $('gLista').value;
   if (v === 'nuevo') { grupos().push(g); selG = grupos().length - 1; } else { grupos()[+v] = g; selG = +v; }
   selP = null; guardar(); pintarGrupos(); $('pMsg').innerHTML = `<div class="msg ok">Grupo "${esc(g.nombre)}" guardado con ${pts.length} puntos. Úsalo en Replantear → Por coordenadas.</div>`;
+});
+function sumarGrupos(nuevos) {
+  let a = 0, u = 0;
+  for (const g of nuevos || []) {
+    const i = grupos().findIndex(x => norm(x.nombre) === norm(g.nombre));
+    if (i >= 0) { const o = grupos()[i]; grupos()[i] = { ...o, pts: clon(g.pts), cerrado: g.cerrado, ...(g.cotas ? { cotas: clon(g.cotas) } : {}), ...(g.acero ? { acero: clon(g.acero) } : {}), ...(g.info ? { info: g.info } : {}) }; u++; }
+    else { grupos().push(clon(g)); a++; }
+  }
+  if (a || u) { guardar(); pintarGrupos(); }
+  return (a ? `${a} grupo${a > 1 ? 's' : ''} nuevo${a > 1 ? 's' : ''}` : '') + (a && u ? ' y ' : '') + (u ? `${u} actualizado${u > 1 ? 's' : ''}` : '');
+}
+function llenarDeProy() {
+  const o = (lib.lista || []).map((p, i) => i !== lib.act && p && (p.grupos || []).length ? `<option value="${i}">${esc(p.nombre || 'Proyecto ' + (i + 1))} (${p.grupos.length} grupos)</option>` : '').join('');
+  $('gDeProy').innerHTML = o || '<option value="">No hay otros proyectos con grupos</option>';
+}
+$('gFile').addEventListener('change', async ev => {
+  const fs = [...ev.target.files]; if (!fs.length) return; ev.target.value = '';
+  const nd = clon(VACIO); nd.grupos = [];
+  try {
+    await importarExcel(fs, nd);
+    if (!nd.grupos.length) { $('gMsg').innerHTML = '<div class="msg err">El archivo no trae grupos de puntos. Revisa que tenga columnas Grupo · Punto · Norte · Este · Cota.</div>'; return; }
+    const r = sumarGrupos(nd.grupos), n = nd.grupos.reduce((t, g) => t + g.pts.length, 0);
+    $('gMsg').innerHTML = `<div class="msg ok">Listo en «${esc(def.nombre)}»: ${r} (${n} puntos).${nd.eje ? ' El archivo también traía un eje; ese no se tocó: para eso usa Proyecto → Completar este proyecto con un Excel.' : ''}</div>`;
+  } catch (e) { $('gMsg').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+});
+$('gTraer').addEventListener('click', () => {
+  const i = $('gDeProy').value; if (i === '') return; const p = lib.lista[+i];
+  const r = sumarGrupos(p.grupos);
+  $('gMsg').innerHTML = `<div class="msg ok">Traídos de «${esc(p.nombre)}» a «${esc(def.nombre)}»: ${r}. Si ya no necesitas «${esc(p.nombre)}», puedes borrarlo en Mis proyectos.</div>`;
 });
 $('gBorrar').addEventListener('click', () => { const v = $('gLista').value; if (v === 'nuevo') return; const nom = grupos()[+v].nombre; grupos().splice(+v, 1); selG = 0; selP = null; guardar(); pintarGrupos(); $('pMsg').innerHTML = `<div class="msg ok">Grupo "${esc(nom)}" borrado.</div>`; });
 
@@ -2562,10 +2630,11 @@ function interpretar(rows, nombre, nd) {
       return `${nombre}: tabla de peraltes con ${d.length} abscisas.`;
     }
     if (cE >= 0 && cN >= 0 && cAbs < 0) {
+      const cAc = col(/acero/), cZ2 = cZ === cAc ? H.findIndex((t, i) => i !== cAc && t && [/^cota$/, /^cota /, /^z$/, /elevacion/].some(re => re.test(t))) : cZ;
       const cG = col(/elemento/, /grupo/, /estructura/), d = datos.filter(r => Number.isFinite(num(r[cE])) && Number.isFinite(num(r[cN])));
       if (d.length) {
         const gs = {}, orden = [];
-        d.forEach((r, i) => { const g = cG >= 0 && r[cG] != null ? String(r[cG]) : String(nombre).split(' › ').pop(); if (!gs[g]) { gs[g] = []; orden.push(g); } gs[g].push({ n: cNom >= 0 && r[cNom] != null ? String(r[cNom]).split(' – ')[0].split(' - ')[0] : 'P' + (i + 1), E: num(r[cE]), N: num(r[cN]), ...(cZ >= 0 && Number.isFinite(num(r[cZ])) ? { z: num(r[cZ]) } : {}) }); });
+        d.forEach((r, i) => { const g = cG >= 0 && r[cG] != null ? String(r[cG]) : String(nombre).split(' › ').pop(); if (!gs[g]) { gs[g] = []; orden.push(g); } gs[g].push({ n: cNom >= 0 && r[cNom] != null ? String(r[cNom]).split(' – ')[0].split(' - ')[0] : 'P' + (i + 1), E: num(r[cE]), N: num(r[cN]), ...(cZ2 >= 0 && Number.isFinite(num(r[cZ2])) ? { z: num(r[cZ2]) } : {}), ...(cAc >= 0 && Number.isFinite(num(r[cAc])) ? { za: num(r[cAc]) } : {}) }); });
         nd.grupos = nd.grupos || []; orden.forEach(g => nd.grupos.push({ nombre: g, cerrado: gs[g].length === 4, pts: gs[g] }));
         return `${nombre}: ${d.length} puntos en ${orden.length} grupo${orden.length > 1 ? 's' : ''}.`;
       }
@@ -2667,7 +2736,17 @@ async function importarExcel(fs, nd) {
 $('pFile').addEventListener('change', async ev => {
   const fs = [...ev.target.files]; if (!fs.length) return; ev.target.value = '';
   const nd = clon(VACIO); nd.nombre = fs[0].name.replace(/\.[^.]+$/, '');
-  try { const notas = await importarExcel(fs, nd); nuevoProy(nd, notas.join(' ')); } catch (e) { $('pMsg').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+  try {
+    const notas = await importarExcel(fs, nd);
+    const soloGrupos = nd.grupos && nd.grupos.length && !nd.eje && !(nd.pivs || []).length && !(nd.peraltes || []).length;
+    if (soloGrupos && def && lib.lista.length) {
+      $('pMsg').innerHTML = `<div class="msg">El archivo solo trae grupos de puntos (${nd.grupos.length}). ¿Dónde los pongo?</div><div class="btns"><button class="btn" id="pfSumar">Agregar a «${esc(def.nombre)}»</button><button class="btn sec" id="pfNuevo">Crear un proyecto nuevo</button></div>`;
+      $('pfSumar').onclick = () => { const r = sumarGrupos(nd.grupos); $('pMsg').innerHTML = `<div class="msg ok">Listo en «${esc(def.nombre)}»: ${r}. Los ves en Proyecto → Grupos de puntos y en Replantear → Por coordenadas.</div>`; };
+      $('pfNuevo').onclick = () => nuevoProy(nd, notas.join(' '));
+      return;
+    }
+    nuevoProy(nd, notas.join(' '));
+  } catch (e) { $('pMsg').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
 });
 $('pFile2').addEventListener('change', async ev => {
   const fs = [...ev.target.files]; if (!fs.length) return; ev.target.value = '';
@@ -3276,7 +3355,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.70 · 18-dic-2026';
+const VERSION_APP = '2.72 · 18-dic-2026';
 /* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
 (() => {
   const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
@@ -5610,7 +5689,7 @@ const TEMAS = [
   { t: 'Abrir, crear o compartir un proyecto', k: 'proyecto abrir crear nuevo compartir whatsapp carpeta obra borrar', go: 'v:menu',
     p: ['Toca Proyecto en el inicio.', 'En Mis proyectos tocas una carpeta (obra) y luego el proyecto para abrirlo; con ⋯ lo cambias de obra o lo borras.', 'Para compartirlo: una persona lo arma una sola vez y lo envía como archivo por WhatsApp; el otro lo abre con CaTop.'] },
   { t: 'Traer datos desde Excel', k: 'excel importar subir archivo xlsx columnas plantilla grupo punto norte este cota', go: 'v:menu',
-    p: ['Proyecto → Completar este proyecto con un Excel: agrega o reemplaza solo lo que traiga el archivo (eje, rasante, peraltes, grupos…).', 'Para grupos de puntos usa columnas: Grupo · Punto · Norte · Este · Cota. Las filas con el mismo Grupo quedan en el mismo grupo (por ejemplo TG-1 con sus 4 esquinas).', 'Si no tienes la cota déjala vacía: un 0,000 se toma como cota 0 y la comparación sale mal.'] },
+    p: ['Proyecto → Completar este proyecto con un Excel: agrega o reemplaza solo lo que traiga el archivo (eje, rasante, peraltes, grupos…).', 'Para grupos de puntos usa columnas: Grupo · Punto · Norte · Este · Cota. Las filas con el mismo Grupo quedan en el mismo grupo (por ejemplo TG-1 con sus 4 esquinas). Si agregas una columna Acero, esa es la cota de terminado de acero de cada punto.', 'Para meter grupos a un proyecto que ya tienes: Proyecto → Grupos de puntos → Agregar grupos a este proyecto (desde Excel o desde otro proyecto guardado).', 'Si no tienes la cota déjala vacía: un 0,000 se toma como cota 0 y la comparación sale mal.'] },
   { t: 'Cargar el eje, la rasante y los peraltes', k: 'eje rasante peraltes pis piv curva espiral cartera seccion bombeo ancho datos del proyecto', go: 'v:eje',
     p: ['Vías → Eje, rasante y peraltes.', '1 · Planta: el eje por PIs (Este, Norte, radio, espirales) o por cartera de coordenadas.', '2 · Perfil: puntos de la rasante (abscisa, cota y curva vertical).', '3 · Sección: peralte y ancho por lado; entre una abscisa y otra cambian poco a poco. Se puede pegar desde Excel.'] },
   { t: 'Vía corta por coordenadas del eje', k: 'via provisional coordenadas eje pegar puntos', go: 'v:man',
@@ -5623,8 +5702,8 @@ const TEMAS = [
     p: ['Replantear → Por coordenadas.', 'Escribe el Este y Norte del punto o escoge un punto de un grupo guardado tocando su número en la figura.', 'Pon lo que mide la estación en "¿Dónde está el prisma ahora?" y la app te guía.'] },
   { t: 'Línea base: crear, revisar y replantear', k: 'linea base a b alineamiento muro alcantarilla transversal longitudinal fuera de la linea', go: 'lb',
     p: ['Inicio → Línea base.', '✎ Crear o editar líneas base: nombre, punto A y B (a mano o desde un grupo) y cotas si las tienes. Guardar.', 'Revisar contra la línea: pones lo que mide la estación y te dice cuánto estás fuera de la línea (izquierda/derecha) y a qué distancia de A vas, y si estás arriba o abajo.', 'Replantear un punto: das la distancia desde A y el desplazamiento.'] },
-  { t: 'Grupos de puntos (zapatas, dados, pilotes, bases)', k: 'grupo puntos zapata dado pilote base torre grua esquinas figura', go: 'v:grp',
-    p: ['Proyecto → Grupos de puntos (o Puentes → Grupos de puntos).', 'Ponle nombre, pega los puntos en orden (nombre, Este, Norte, cota) y marca "cerrado" si es una figura cerrada.', 'Para borrar uno: escógelo en la lista y toca Borrar grupo (no pide confirmación).'] },
+  { t: 'Grupos de puntos (zapatas, dados, pilotes, bases)', k: 'grupo puntos zapata dado pilote base torre grua esquinas figura acero terminado recubrimiento agregar traer otro proyecto', go: 'v:grp',
+    p: ['Proyecto → Grupos de puntos (o Puentes → Grupos de puntos).', 'Ponle nombre, pega los puntos en orden (nombre, Este, Norte, cota) y marca "cerrado" si es una figura cerrada.', 'Para borrar uno: escógelo en la lista y toca Borrar grupo (no pide confirmación).', 'Nivel de terminado de acero: por defecto es la cota superior menos 0,075 m de recubrimiento; puedes cambiar el recubrimiento o poner la cota a mano. En Replantear sale como botón "Terminado de acero" para comparar.', 'Para agregar grupos de un Excel o de otro proyecto al proyecto abierto: Agregar grupos a este proyecto (abajo en la misma pantalla).'] },
   { t: 'Cartera de replanteo y archivos para la estación', k: 'cartera eje bordes puntos estacion excel apesurvey tabla generar', go: 't:cartera',
     p: ['Vías → Cartera.', 'Escoge desde y hasta qué abscisa y cada cuántos metros, y toca Generar.', 'Puedes ver eje, bordes o puntos para la estación, descargar Excel o copiar para ApeSurvey.'] },
   { t: 'Taludes y chaflanes', k: 'talud taludes chaflan corte lleno berma banqueta corona pie', go: 'v:tal',
