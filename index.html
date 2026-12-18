@@ -950,7 +950,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
 </div>
 </main>
 <div class="asis hide" id="asis" role="dialog" aria-label="Asistente de CaTop">
- <div class="ahead"><b>Asistente</b><div class="seg" style="margin:0"><button class="btn" id="asisTabA" type="button">Ayuda</button><button class="btn sec" id="asisTabC" type="button">Claude (IA)</button></div><button class="btn sec" id="asisCerrar" type="button" aria-label="Cerrar">✕</button></div>
+ <div class="ahead"><b>Asistente</b><div class="seg hide" style="margin:0"><button class="btn" id="asisTabA" type="button">Ayuda</button><button class="btn sec hide" id="asisTabC" type="button">Claude (IA)</button></div><button class="btn sec" id="asisCerrar" type="button" aria-label="Cerrar">✕</button></div>
  <div class="abody">
   <div id="asisAyuda">
    <label for="asisQ">¿Qué quieres hacer?</label><input id="asisQ" placeholder="Ej. línea base, ensanchar, excel, chaflán, bluetooth…" autocomplete="off">
@@ -959,7 +959,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <p class="note" style="margin:4px 0">Busco errores en el proyecto abierto: puntos lejos de la obra, cotas en 0, puntos repetidos, líneas base que no cuadran con su grupo…</p>
    <div class="btns"><button class="btn sec" id="asisRev" type="button">Revisar mis datos</button></div><div id="asisRevRes"></div>
    <div id="asisTips"></div>
-   <p class="note" style="margin-top:14px">Esta ayuda funciona sin internet. Para conversar, leer fotos de tablas o cargar datos hablando, usa la pestaña Claude (IA).</p>
+   <p class="note" style="margin-top:14px">Esta ayuda funciona sin internet.</p>
   </div>
   <div id="asisClaude" class="hide">
    <div id="iaConfig">
@@ -3299,7 +3299,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.68 · 18-dic-2026';
+const VERSION_APP = '2.69 · 18-dic-2026';
 /* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
 (() => {
   const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
@@ -5681,8 +5681,8 @@ const TEMAS = [
     p: ['Archivos → Guardar copia de todo: un solo archivo con proyectos, levantamientos y ajustes.', 'En el otro celular: Restaurar una copia.'] },
   { t: 'Actualizar CaTop', k: 'actualizar version nueva', go: 't:ajustes',
     p: ['Ajustes → Buscar actualización. Si hay una versión nueva la instala y recarga sin tocar tus proyectos.'] },
-  { t: 'Usar el asistente con Claude (IA)', k: 'claude ia inteligencia artificial clave api chat foto tabla', go: 'asis:claude',
-    p: ['Pestaña Claude de este asistente. Necesitas una clave de la API de Claude (console.anthropic.com); se guarda solo en este celular.', 'Puedes preguntarle, mandarle foto de una tabla de coordenadas o pedirle "crea una línea base de TG-3 E1 a E2". Antes de guardar algo te pide confirmar.'] },
+  { t: 'Pasar una foto de tabla a CaTop con la app de Claude', k: 'claude ia inteligencia artificial foto tabla coordenadas excel convertir', go: 'v:menu',
+    p: ['En la app de Claude (con tu suscripción) mándale la foto de la tabla de coordenadas.', 'Pídele: "pásamela a Excel con columnas Grupo, Punto, Norte, Este, Cota" (cota vacía si no la tiene).', 'Descarga el Excel y súbelo en CaTop: Proyecto → Completar este proyecto con un Excel. Revisa los números antes de replantear.'] },
 ];
 const TIPS = [
   'Arma el proyecto una sola vez y compártelo por WhatsApp: todo el equipo trabaja con los mismos datos.',
@@ -5753,7 +5753,7 @@ function pintarAsis() {
 }
 function pintarAyuda() {
   const q = $('asisQ').value, l = buscarTemas(q);
-  $('asisTemas').innerHTML = (q && !l.length ? '<p class="note">No encontré ese tema. Prueba con otras palabras, o pregúntale a Claude en la otra pestaña.</p>' : '')
+  $('asisTemas').innerHTML = (q && !l.length ? '<p class="note">No encontré ese tema. Prueba con otras palabras.</p>' : '')
     + l.map(t => `<details class="asisTema"${q && l.length <= 3 ? ' open' : ''}><summary><b>${esc(t.t)}</b></summary><ol>${t.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol><button class="btn sec" data-asisgo="${t.go}" type="button">Llévame allá ›</button></details>`).join('');
   $('asisTips').innerHTML = q ? '' : '<div class="lbl" style="margin-top:14px">Sácale provecho</div><ul class="asisTips">' + TIPS.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>';
 }
