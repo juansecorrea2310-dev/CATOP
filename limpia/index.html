@@ -919,6 +919,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <label for="gAcM">Nivel de terminado de acero</label><select id="gAcM"><option value="auto">Automático: cota superior − recubrimiento</option><option value="mano">Lo pongo a mano</option><option value="no">Este grupo no lleva nivel de acero</option></select>
    <div id="gAcAuto"><label for="gAcRec">Recubrimiento hasta el acero (m)</label><input id="gAcRec" inputmode="decimal" value="0,075"></div>
    <div id="gAcMano" class="hide"><label for="gAcZ">Cota de terminado de acero</label><input id="gAcZ" inputmode="decimal" placeholder="Ej. 1967,895"></div>
+   <div id="gAcRes" class="msg ok" style="margin:8px 0 0;font-size:17px"></div>
    <p class="note" id="gAcNota" style="margin:4px 0 0"></p>
    <label for="gNota">Nota (opcional)</label><input id="gNota" placeholder="Ej. Dado 10,10 × 10,10 m, espesor 2,50 m">
    <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="gCerr" style="width:22px;min-height:22px" checked> Unir los puntos formando una figura cerrada</label>
@@ -2392,10 +2393,28 @@ function cargarGrupoForm(i) {
 function notaAcero() {
   const m = $('gAcM').value; $('gAcAuto').classList.toggle('hide', m !== 'auto'); $('gAcMano').classList.toggle('hide', m !== 'mano');
   const rec = num($('gAcRec').value);
+  // resultado calculado con lo que hay ahora en el formulario
+  let cs = []; try { cs = $('gCot').value.split(/\r?\n/).map(l => l.trim().match(/^(.*?)[\s;\t]+(-?[\d.,]+)$/)).filter(Boolean).map(x => num(x[2])).filter(Number.isFinite); } catch (e) {}
+  const zp = filas($('gPts').value).map(c => c.length >= 4 ? [num(c[3]), num(c[4])] : [NaN, NaN]);
+  const vals = [];
+  if (m === 'auto' && Number.isFinite(rec)) {
+    if (zp.some(x => Number.isFinite(x[0]) || Number.isFinite(x[1]))) zp.forEach(([z, za]) => { const v = Number.isFinite(za) ? za : Number.isFinite(z) ? z - rec : (cs.length ? Math.max(...cs) - rec : NaN); if (Number.isFinite(v)) vals.push(v); });
+    else if (cs.length) vals.push(Math.max(...cs) - rec);
+  } else if (m === 'mano') { const z = num($('gAcZ').value); if (Number.isFinite(z)) vals.push(z); }
+  else zp.forEach(([, za]) => { if (Number.isFinite(za)) vals.push(za); });
+  const r = $('gAcRes');
+  if (!vals.length) { r.className = 'msg'; r.innerHTML = m === 'no' ? 'Sin nivel de acero.' : m === 'mano' ? 'Escribe la cota de terminado de acero.' : 'Para calcularlo agrega una cota del elemento (por ejemplo el Fundido) o la cota de los puntos.'; }
+  else {
+    const mn = Math.min(...vals), mx = Math.max(...vals), base = cs.length ? Math.max(...cs) : NaN;
+    r.className = 'msg ok';
+    r.innerHTML = '<b>Terminado de acero: ' + (mx - mn < 0.0005 ? fx(mn) : fx(mn) + ' a ' + fx(mx) + ' (según el punto)') + '</b>' +
+      (m === 'auto' && mx - mn < 0.0005 && Number.isFinite(base) && !zp.some(x => Number.isFinite(x[0])) ? `<br><span style="font-size:14px">= ${fx(base)} (cota más alta) − ${fx(rec, 3)} de recubrimiento</span>` : '') +
+      '<br><span style="font-size:14px">En Replantear → Por coordenadas sale el botón «Terminado de acero» para comparar contra este nivel.</span>';
+  }
   $('gAcNota').textContent = m === 'auto' ? `Se toma la cota de cada punto (o la cota más alta del elemento) y se le resta ${Number.isFinite(rec) ? fx(rec, 3) : '…'} m. Si un punto trae su propia cota de acero (5.ª columna), se usa esa.`
     : m === 'mano' ? 'Esta cota se usa para todos los puntos del grupo, salvo los que traigan su propia cota de acero (5.ª columna).' : 'En replanteo no aparecerá el botón de acero, salvo en los puntos que traigan su propia cota de acero.';
 }
-['gAcM', 'gAcRec'].forEach(k => $(k).addEventListener('input', notaAcero)); $('gAcM').addEventListener('change', notaAcero);
+['gAcM', 'gAcRec', 'gAcZ', 'gCot', 'gPts'].forEach(k => { $(k).addEventListener('input', notaAcero); $(k).addEventListener('change', notaAcero); }); $('gAcM').addEventListener('change', notaAcero);
 $('gLista').addEventListener('change', () => cargarGrupoForm($('gLista').value === 'nuevo' ? 'nuevo' : +$('gLista').value));
 $('gNuevo').addEventListener('click', () => cargarGrupoForm('nuevo'));
 $('gGuardar').addEventListener('click', () => {
@@ -3355,7 +3374,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.72 · 18-dic-2026';
+const VERSION_APP = '2.73 · 18-dic-2026';
 /* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
 (() => {
   const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
