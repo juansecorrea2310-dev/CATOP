@@ -151,6 +151,25 @@ main{padding-bottom:110px}
 :root[data-theme=sol] .card,:root[data-theme=sol] .fig{border-width:2px}
 body{font-family:var(--font,Overpass),system-ui,sans-serif}
 @media(prefers-reduced-motion:no-preference){.verd{transition:background .25s}}
+.asisfab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:35;height:56px;padding:0 18px 0 14px;border-radius:28px;border:0;background:var(--mag);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.28);display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;cursor:pointer}
+.asis{position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;max-width:760px;margin:0 auto}
+.asis .ahead{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line)}
+.asis .ahead b{flex:1;font-size:18px}
+.asis .abody{flex:1;overflow:auto;padding:12px 14px calc(16px + env(safe-area-inset-bottom))}
+.asisTema{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--panel)}
+.asisTema summary{cursor:pointer}
+.asisTema ol{margin:8px 0;padding-left:20px}.asisTema li{margin:4px 0}
+.asisTips{padding-left:18px}.asisTips li{margin:5px 0}
+#iaChat{display:flex;flex-direction:column;height:100%}
+#iaMsgs{flex:1;overflow:auto;padding:4px 0;min-height:240px}
+.iaU{background:var(--ink);color:var(--bg);border-radius:14px 14px 4px 14px;padding:8px 12px;margin:6px 0 6px auto;max-width:85%;width:fit-content;white-space:pre-wrap}
+.iaA{background:var(--panel);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px;margin:6px auto 6px 0;max-width:90%;width:fit-content}
+.iaProp{border:2px solid var(--mag);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--panel)}
+.iaProp .note{white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;max-height:180px;overflow:auto}
+.iaBar{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
+.iaBar textarea{flex:1;min-height:44px;max-height:120px}
+#iaFotoPrev{display:flex;gap:8px;align-items:center}#iaFotoPrev img{max-height:70px;border-radius:8px;border:1px solid var(--line)}
+.iaFotoBtn{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:22px;cursor:pointer}
 </style></head><body>
 <header><div class="top"><h1>CaTop</h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="pbtn hide" id="estChip" data-go="t:ajustes" style="min-height:44px"><span><small>Estación</small><b id="estChipT">Conectada</b></span></button><button class="pbtn" id="bMenu" aria-label="Mis proyectos: cambiar de proyecto"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6.5h7l2 2h9v10.5H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 13h10M7 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><small>Proyecto</small><b id="projName"></b><small id="projRango" style="display:block;margin-top:2px"></small></span></button><button class="btn sec hide" id="bGrande" aria-pressed="false">Letra grande</button></div></div>
 <nav role="tablist" class="hide">
@@ -930,6 +949,37 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  <div class="znote">Pellizca o usa + y − para acercar · arrastra con el dedo para moverte</div>
 </div>
 </main>
+<button class="asisfab" id="bAsis" aria-label="Asistente de CaTop"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 10h.01M12 10h.01M15 10h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Ayuda</button>
+<div class="asis hide" id="asis" role="dialog" aria-label="Asistente de CaTop">
+ <div class="ahead"><b>Asistente</b><div class="seg" style="margin:0"><button class="btn" id="asisTabA" type="button">Ayuda</button><button class="btn sec" id="asisTabC" type="button">Claude (IA)</button></div><button class="btn sec" id="asisCerrar" type="button" aria-label="Cerrar">✕</button></div>
+ <div class="abody">
+  <div id="asisAyuda">
+   <label for="asisQ">¿Qué quieres hacer?</label><input id="asisQ" placeholder="Ej. línea base, ensanchar, excel, chaflán, bluetooth…" autocomplete="off">
+   <div id="asisTemas"></div>
+   <div class="lbl" style="margin-top:16px">Revisar mis datos</div>
+   <p class="note" style="margin:4px 0">Busco errores en el proyecto abierto: puntos lejos de la obra, cotas en 0, puntos repetidos, líneas base que no cuadran con su grupo…</p>
+   <div class="btns"><button class="btn sec" id="asisRev" type="button">Revisar mis datos</button></div><div id="asisRevRes"></div>
+   <div id="asisTips"></div>
+   <p class="note" style="margin-top:14px">Esta ayuda funciona sin internet. Para conversar, leer fotos de tablas o cargar datos hablando, usa la pestaña Claude (IA).</p>
+  </div>
+  <div id="asisClaude" class="hide">
+   <div id="iaConfig">
+    <p>Claude es una inteligencia artificial que conoce CaTop y tu proyecto abierto. Puede explicarte, leer <b>fotos de tablas de coordenadas</b> y proponerte crear grupos de puntos, líneas base o anchos (tú confirmas antes de guardar).</p>
+    <p class="note">Necesita internet y una <b>clave de la API de Claude</b>. Sácala en <b>console.anthropic.com</b> → API Keys (pide una cuenta y cargar saldo; cada consulta cuesta muy poco con el modelo rápido). La clave se guarda <b>solo en este celular</b> y no se comparte con nadie más.</p>
+    <label for="iaClave">Clave de la API de Claude</label><input id="iaClave" type="password" placeholder="sk-ant-…" autocomplete="off">
+    <label for="iaModeloCfg">Modelo</label><select id="iaModeloCfg"><option value="claude-haiku-5-5">Rápido y económico (Haiku)</option><option value="claude-sonnet-5-5">Más preciso, más costoso (Sonnet)</option></select>
+    <div class="btns"><button class="btn" id="iaGuardar" type="button">Guardar clave</button></div><div id="iaCfgMsg"></div>
+   </div>
+   <div id="iaChat" class="hide">
+    <div class="fila" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="iaModelo" style="flex:1;min-width:160px"><option value="claude-haiku-5-5">Rápido (Haiku)</option><option value="claude-sonnet-5-5">Más preciso (Sonnet)</option></select><button class="btn sec" id="iaNuevo" type="button">Nueva conversación</button><button class="btn sec" id="iaQuitar" type="button">Quitar clave</button></div>
+    <div id="iaMsgs"></div>
+    <div class="note" id="iaEstado"></div>
+    <div id="iaFotoPrev"></div>
+    <div class="iaBar"><label class="iaFotoBtn" title="Foto de una tabla">📷<input id="iaFoto" type="file" accept="image/*" style="display:none"></label><textarea id="iaTxt" placeholder="Escribe aquí… (Enter envía)"></textarea><button class="btn" id="iaEnviar" type="button">Enviar</button></div>
+   </div>
+  </div>
+ </div>
+</div>
 <button class="calcfab" id="calcFab" aria-label="Calculadora"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="5.5" width="8" height="3.5" rx=".8" fill="currentColor"/><circle cx="9" cy="12.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12.5" r="1.1" fill="currentColor"/><circle cx="15" cy="12.5" r="1.1" fill="currentColor"/><circle cx="9" cy="16" r="1.1" fill="currentColor"/><circle cx="12" cy="16" r="1.1" fill="currentColor"/><circle cx="15" cy="16" r="1.1" fill="currentColor"/><circle cx="9" cy="19" r="1.1" fill="currentColor"/><circle cx="12" cy="19" r="1.1" fill="currentColor"/><circle cx="15" cy="19" r="1.1" fill="currentColor"/></svg></button>
 <div class="calc hide" id="calc" role="dialog" aria-label="Calculadora científica">
  <div class="chead"><b>Calculadora</b><button id="cAng">GRA</button><button id="cCop">Copiar</button><button id="cCerrar" aria-label="Cerrar calculadora">✕</button></div>
@@ -5575,6 +5625,287 @@ if (!aplicar(def)) aplicar(clon(VACIO));
 $('bEjemploM').click();
 $('tol').value = String(cfg.tol).replace('.', ',');
 aplicarCfg(); ir('inicio');
+/* ================= Asistente de CaTop =================
+   1) Ayuda (sin internet): temas con pasos, buscador, "Llévame" y revisión de datos.
+   2) Claude (con internet): cada usuario pone su clave en este celular; conversa, lee fotos de tablas
+      y propone cargar datos (grupos, líneas base, anchos) que el usuario confirma antes de guardar. */
+const TEMAS = [
+  { t: 'Abrir, crear o compartir un proyecto', k: 'proyecto abrir crear nuevo compartir whatsapp carpeta obra borrar', go: 'v:menu',
+    p: ['Toca Proyecto en el inicio.', 'En Mis proyectos tocas una carpeta (obra) y luego el proyecto para abrirlo; con ⋯ lo cambias de obra o lo borras.', 'Para compartirlo: una persona lo arma una sola vez y lo envía como archivo por WhatsApp; el otro lo abre con CaTop.'] },
+  { t: 'Traer datos desde Excel', k: 'excel importar subir archivo xlsx columnas plantilla grupo punto norte este cota', go: 'v:menu',
+    p: ['Proyecto → Completar este proyecto con un Excel: agrega o reemplaza solo lo que traiga el archivo (eje, rasante, peraltes, grupos…).', 'Para grupos de puntos usa columnas: Grupo · Punto · Norte · Este · Cota. Las filas con el mismo Grupo quedan en el mismo grupo (por ejemplo TG-1 con sus 4 esquinas).', 'Si no tienes la cota déjala vacía: un 0,000 se toma como cota 0 y la comparación sale mal.'] },
+  { t: 'Cargar el eje, la rasante y los peraltes', k: 'eje rasante peraltes pis piv curva espiral cartera seccion bombeo ancho datos del proyecto', go: 'v:eje',
+    p: ['Vías → Eje, rasante y peraltes.', '1 · Planta: el eje por PIs (Este, Norte, radio, espirales) o por cartera de coordenadas.', '2 · Perfil: puntos de la rasante (abscisa, cota y curva vertical).', '3 · Sección: peralte y ancho por lado; entre una abscisa y otra cambian poco a poco. Se puede pegar desde Excel.'] },
+  { t: 'Vía corta por coordenadas del eje', k: 'via provisional coordenadas eje pegar puntos', go: 'v:man',
+    p: ['Vías → Vía por coordenadas del eje.', 'Pega los puntos del eje en orden (Este, Norte, Cota) y la app calcula abscisas, rasante y bordes.'] },
+  { t: 'Saber dónde estoy (abscisa, corte o lleno)', k: 'donde estoy medir abscisa corte lleno chaflan nivel punto medido', go: 't:medir',
+    p: ['Inicio → ¿Dónde estoy? (o Medir abajo).', 'Digita el Este, Norte y la cota que da la estación y toca Calcular.', 'Te dice la abscisa, el desplazamiento y si hay que cortar o llenar, con la sección dibujada.'] },
+  { t: 'Replantear por abscisa y desplazamiento', k: 'replantear abscisa desplazamiento borde eje estaca', go: 't:replantear',
+    p: ['Replantear → Por abscisa.', 'Escribe la abscisa (5+120 o 5120) y el desplazamiento (izquierda negativo). Los botones −10/+10 m te mueven rápido.', 'Abajo en "¿Dónde está el prisma ahora?" pones lo que mide la estación y te dice para dónde mover el prisma.'] },
+  { t: 'Replantear un punto con coordenadas o de un grupo', k: 'replantear coordenadas punto grupo pilote zapata esquina dado columna', go: 'rc',
+    p: ['Replantear → Por coordenadas.', 'Escribe el Este y Norte del punto o escoge un punto de un grupo guardado tocando su número en la figura.', 'Pon lo que mide la estación en "¿Dónde está el prisma ahora?" y la app te guía.'] },
+  { t: 'Línea base: crear, revisar y replantear', k: 'linea base a b alineamiento muro alcantarilla transversal longitudinal fuera de la linea', go: 'lb',
+    p: ['Inicio → Línea base.', '✎ Crear o editar líneas base: nombre, punto A y B (a mano o desde un grupo) y cotas si las tienes. Guardar.', 'Revisar contra la línea: pones lo que mide la estación y te dice cuánto estás fuera de la línea (izquierda/derecha) y a qué distancia de A vas, y si estás arriba o abajo.', 'Replantear un punto: das la distancia desde A y el desplazamiento.'] },
+  { t: 'Grupos de puntos (zapatas, dados, pilotes, bases)', k: 'grupo puntos zapata dado pilote base torre grua esquinas figura', go: 'v:grp',
+    p: ['Proyecto → Grupos de puntos (o Puentes → Grupos de puntos).', 'Ponle nombre, pega los puntos en orden (nombre, Este, Norte, cota) y marca "cerrado" si es una figura cerrada.', 'Para borrar uno: escógelo en la lista y toca Borrar grupo (no pide confirmación).'] },
+  { t: 'Cartera de replanteo y archivos para la estación', k: 'cartera eje bordes puntos estacion excel apesurvey tabla generar', go: 't:cartera',
+    p: ['Vías → Cartera.', 'Escoge desde y hasta qué abscisa y cada cuántos metros, y toca Generar.', 'Puedes ver eje, bordes o puntos para la estación, descargar Excel o copiar para ApeSurvey.'] },
+  { t: 'Taludes y chaflanes', k: 'talud taludes chaflan corte lleno berma banqueta corona pie', go: 'v:tal',
+    p: ['Vías → Taludes: arma el talud de corte y de lleno desde el borde hacia afuera (ej. talud 1,5 = 1,5H:1V; berma ancho pendiente).', 'En ¿Dónde estoy? y en Terreno y volúmenes la app te da el chaflán donde el talud toca el terreno.'] },
+  { t: 'Cambiar el ancho de la vía (ensanches)', k: 'ancho ensanche ensanchar bahia sobreancho abscisa', go: 'v:ens',
+    p: ['Vías → Ensanches / anchos.', 'Escribe la abscisa y el ancho izquierdo y/o derecho y toca Agregar. Puedes poner una o varias abscisas, cada una con su ancho.', 'Con la casilla marcada, entre dos abscisas seguidas el ancho cambia en línea recta; sin marcar, solo en cada abscisa.'] },
+  { t: 'Llegar a algo ya construido (empalmes)', k: 'empalme forzado losa placa pavimento existente subir bajar rasante', go: 'v:emp',
+    p: ['Vías → Empalmes forzados: pones la abscisa y lo que mediste allá y la app sube o baja la rasante para llegar.'] },
+  { t: 'Etiquetas por abscisa', k: 'etiqueta abscisa inicio fin puente muro marcar', go: 'v:etq',
+    p: ['Vías → Etiquetas por abscisa: marca abscisas importantes ("Fin del puente"). Salen en Medir y Replantear.'] },
+  { t: 'Levantamiento y dibujo para AutoCAD', k: 'levantamiento levantar codigo dxf autocad civil exportar puntos', go: 't:levantar',
+    p: ['Inicio → Levantamiento.', 'Guarda cada punto con número y código (puedes llenarlo con el GPS o con la estación por Bluetooth).', 'Exporta a Excel o a DXF: cada código en su capa y una polilínea 3D por código.'] },
+  { t: 'Terreno y volúmenes', k: 'terreno volumen volumenes corte lleno masas secciones landxml dron dtm nube las comparar', go: 't:terreno',
+    p: ['Inicio → Terreno y volúmenes.', 'Carga el terreno (LandXML de Civil 3D, GeoTIFF del dron, puntos CSV/Excel o nube LAS).', 'Calcula corte y lleno, secciones, chaflanes y masas sobre el proyecto abierto.'] },
+  { t: 'Puentes, dovelas y formaleta', k: 'puente dovela dovelas formaleta carro voladizo apoyos', go: 't:puentes',
+    p: ['Inicio → Puentes: dovelas con su sección, voladizo, abscisas, coordenadas y quiebres de formaleta.', 'Puentes → Crear o editar dovelas para cambiar nombre, abscisas, altura y puntos.'] },
+  { t: 'Túneles', k: 'tunel tuneles roca concreto lanzado revestimiento viga base eje hidraulico', go: 't:tunel',
+    p: ['Inicio → Túneles: mides la roca, el concreto lanzado o el revestimiento y la app te dice qué tan afuera o adentro está de cada contorno.'] },
+  { t: 'Centro de pilote', k: 'pilote centro borde camisa caisson', go: 't:pilote',
+    p: ['Inicio → Centro de pilote: escribe el centro y mide en cualquier parte del borde; te dice a cuánto estás del centro.'] },
+  { t: 'Mapa, KML y ortofotos', k: 'mapa kml kmz ortofoto satelite ubicacion gps capas', go: 't:mapa',
+    p: ['Inicio → Mapa: carga KML/KMZ u ortofotos, ve el proyecto sobre satélite y tu ubicación con ◎.'] },
+  { t: 'Planos DXF de AutoCAD', k: 'plano planos dxf autocad capas medir', go: 't:plano',
+    p: ['Inicio → Planos DXF: en AutoCAD guarda como DXF y ábrelo aquí para ver, medir y replantear con las coordenadas del plano.'] },
+  { t: 'GPS del celular o receptor RTK', k: 'gps rtk receptor navegar ir a un punto coordenadas en vivo', go: 't:gps',
+    p: ['Inicio → GPS y navegación: coordenadas y cota en vivo, ir a un punto y levantar con GPS (2 a 10 m de precisión con el celular, centímetros con RTK).'] },
+  { t: 'Convertir coordenadas, distancia y azimut', k: 'coordenadas convertir magna sirgas wgs84 distancia azimut angulo herramientas calculadora', go: 't:herr',
+    p: ['Inicio → Coordenadas: convierte entre sistemas, calcula distancia y azimut entre dos puntos, o un punto por ángulo y distancia.', 'La calculadora está en el botón de abajo a la izquierda.'] },
+  { t: 'Conectar la estación total por Bluetooth', k: 'bluetooth estacion geomax zoom leica gsi conectar', go: 't:ajustes',
+    p: ['Ajustes → Estación total por Bluetooth (Chrome en Android).', 'En la GeoMax: Comunicación por Bluetooth, salida GSI 16, Mask2. En CaTop: Conectar estación y escógela.', 'Mide con ALL: el punto llega a la pantalla donde estés.'] },
+  { t: 'Copia de seguridad y pasar a otro celular', k: 'copia seguridad respaldo restaurar otro celular borrar navegador', go: 't:archivos',
+    p: ['Archivos → Guardar copia de todo: un solo archivo con proyectos, levantamientos y ajustes.', 'En el otro celular: Restaurar una copia.'] },
+  { t: 'Actualizar CaTop', k: 'actualizar version nueva', go: 't:ajustes',
+    p: ['Ajustes → Buscar actualización. Si hay una versión nueva la instala y recarga sin tocar tus proyectos.'] },
+  { t: 'Usar el asistente con Claude (IA)', k: 'claude ia inteligencia artificial clave api chat foto tabla', go: 'asis:claude',
+    p: ['Pestaña Claude de este asistente. Necesitas una clave de la API de Claude (console.anthropic.com); se guarda solo en este celular.', 'Puedes preguntarle, mandarle foto de una tabla de coordenadas o pedirle "crea una línea base de TG-3 E1 a E2". Antes de guardar algo te pide confirmar.'] },
+];
+const TIPS = [
+  'Arma el proyecto una sola vez y compártelo por WhatsApp: todo el equipo trabaja con los mismos datos.',
+  'Usa Línea base para muros, alcantarillas y zapatas: te dice cuánto estás fuera de la línea sin calcular a mano.',
+  'Guarda zapatas, dados y bases como grupos de puntos y luego crea líneas base desde sus esquinas.',
+  'Con la estación por Bluetooth el punto llega solo a la pantalla donde estés: menos errores al digitar.',
+  'Haz Archivos → Guardar copia de todo de vez en cuando: si se borra el navegador no pierdes nada.',
+  'Deja la cota vacía cuando no la sepas: un 0,000 se toma como cota real.',
+];
+const sinTilde = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function buscarTemas(q) {
+  const w = sinTilde(q).split(/[^a-z0-9ñ+]+/).filter(x => x.length > 2);
+  if (!w.length) return TEMAS;
+  return TEMAS.map(t => { const h = sinTilde(t.t + ' ' + t.k + ' ' + t.p.join(' ')); let sc = 0; w.forEach(x => { if (sinTilde(t.t).includes(x)) sc += 3; if (h.includes(x)) sc += 1; else if (x.length > 4 && h.includes(x.slice(0, -1))) sc += 0.5; }); return { t, sc }; })
+    .filter(r => r.sc > 0).sort((a, b) => b.sc - a.sc).map(r => r.t);
+}
+function irA(go) {
+  cerrarAsis();
+  if (go === 'lb') return irLineaBase();
+  if (go === 'rc') { ir('replantear'); $('modoC').click(); return; }
+  if (go.startsWith('t:')) return ir(go.slice(2));
+  if (go.startsWith('v:')) return abrirVentana(go.slice(2));
+}
+
+/* ---------- revisión de datos ---------- */
+function revisarDatos() {
+  const av = [], ok = [];
+  if (!def) return ['No hay un proyecto abierto.'];
+  const gs = grupos(), ls = lineas();
+  const todos = gs.flatMap(g => (g.pts || []).map(p => ({ g, p })));
+  if (todos.length) {
+    const E = todos.map(x => x.p.E).sort((a, b) => a - b), N = todos.map(x => x.p.N).sort((a, b) => a - b), mE = E[E.length >> 1], mN = N[N.length >> 1];
+    todos.forEach(({ g, p }) => { if (Math.hypot(p.E - mE, p.N - mN) > 5000) av.push(`El punto ${p.n} del grupo "${g.nombre}" está a más de 5 km de los demás: revisa si cambiaste Norte por Este o le falta un dígito.`); });
+    if (P && P.eje && P.ubicar) todos.forEach(({ g, p }) => { try { const u = P.ubicar(p.E, p.N); if (Math.abs(u.d) > 2000) av.push(`El punto ${p.n} de "${g.nombre}" queda a ${fx(Math.abs(u.d), 0)} m del eje del proyecto: ¿será de otro proyecto?`); } catch (e) {} });
+  }
+  gs.forEach(g => {
+    const z0 = (g.pts || []).filter(p => p.z === 0).length;
+    if (z0) av.push(`"${g.nombre}" tiene ${z0} punto(s) con cota 0,000. Si no tienes la cota, déjala vacía.`);
+    const vistos = {}; (g.pts || []).forEach(p => { const k = p.E.toFixed(3) + ',' + p.N.toFixed(3); if (vistos[k]) av.push(`En "${g.nombre}" los puntos ${vistos[k]} y ${p.n} tienen las mismas coordenadas.`); else vistos[k] = p.n; });
+    const nn = {}; (g.pts || []).forEach(p => { nn[p.n] = (nn[p.n] || 0) + 1; }); Object.entries(nn).filter(([, c]) => c > 1).forEach(([n]) => av.push(`En "${g.nombre}" el nombre ${n} está repetido.`));
+  });
+  ls.forEach(l => {
+    const L = Math.hypot(l.B.E - l.A.E, l.B.N - l.A.N);
+    if (L < 0.05) av.push(`La línea "${l.nombre}" mide ${fx(L, 3)} m: A y B casi son el mismo punto.`);
+    // nombre de grupo en el nombre de la línea, pero los puntos no son de ese grupo
+    const g = gs.filter(g => g.nombre && sinTilde(l.nombre).includes(sinTilde(g.nombre))).sort((a, b) => b.nombre.length - a.nombre.length)[0];
+    if (g) {
+      const esDe = q => (g.pts || []).some(p => Math.hypot(p.E - q.E, p.N - q.N) < 0.005);
+      if (!esDe(l.A) || !esDe(l.B)) {
+        const otro = gs.find(o => o !== g && (o.pts || []).some(p => Math.hypot(p.E - l.A.E, p.N - l.A.N) < 0.005));
+        av.push(`La línea "${l.nombre}" dice ${g.nombre}, pero ${!esDe(l.A) ? 'su punto A' : 'su punto B'} no es de ese grupo${otro ? ` (es de "${otro.nombre}")` : ''}.`);
+      }
+    }
+  });
+  (def.anchosAbs || []).forEach(a => { if (P && P.eje && (a.s < P.eje.s0 || a.s > P.eje.s1)) av.push(`Hay un ancho en ${fK(a.s)}, fuera del proyecto (${fK(P.eje.s0)} a ${fK(P.eje.s1)}).`); });
+  if (!av.length) ok.push(`Todo en orden: ${gs.length} grupo(s), ${todos.length} punto(s), ${ls.length} línea(s) base revisados.`);
+  return av.length ? av : ok;
+}
+
+/* ---------- interfaz ---------- */
+let asisTab = 'ayuda';
+function abrirAsis(tab) { $('asis').classList.remove('hide'); document.body.style.overflow = 'hidden'; asisTab = tab || asisTab; pintarAsis(); }
+function cerrarAsis() { $('asis').classList.add('hide'); document.body.style.overflow = ''; }
+function pintarAsis() {
+  $('asisTabA').className = 'btn' + (asisTab === 'ayuda' ? '' : ' sec'); $('asisTabC').className = 'btn' + (asisTab === 'claude' ? '' : ' sec');
+  $('asisAyuda').classList.toggle('hide', asisTab !== 'ayuda'); $('asisClaude').classList.toggle('hide', asisTab !== 'claude');
+  if (asisTab === 'ayuda') pintarAyuda(); else pintarClaude();
+}
+function pintarAyuda() {
+  const q = $('asisQ').value, l = buscarTemas(q);
+  $('asisTemas').innerHTML = (q && !l.length ? '<p class="note">No encontré ese tema. Prueba con otras palabras, o pregúntale a Claude en la otra pestaña.</p>' : '')
+    + l.map(t => `<details class="asisTema"${q && l.length <= 3 ? ' open' : ''}><summary><b>${esc(t.t)}</b></summary><ol>${t.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol><button class="btn sec" data-asisgo="${t.go}" type="button">Llévame allá ›</button></details>`).join('');
+  $('asisTips').innerHTML = q ? '' : '<div class="lbl" style="margin-top:14px">Sácale provecho</div><ul class="asisTips">' + TIPS.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>';
+}
+$('asisQ').addEventListener('input', pintarAyuda);
+$('asis').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-asisgo]'); if (!b) return;
+  const g = b.dataset.asisgo; if (g === 'asis:claude') { asisTab = 'claude'; pintarAsis(); } else irA(g);
+});
+$('asisRev').addEventListener('click', () => { const r = revisarDatos(); $('asisRevRes').innerHTML = `<div class="msg ${r.length === 1 && r[0].startsWith('Todo en orden') ? 'ok' : 'err'}"><ul style="margin:0;padding-left:18px">${r.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`; });
+$('asisTabA').addEventListener('click', () => { asisTab = 'ayuda'; pintarAsis(); });
+$('asisTabC').addEventListener('click', () => { asisTab = 'claude'; pintarAsis(); });
+$('asisCerrar').addEventListener('click', cerrarAsis);
+$('bAsis').addEventListener('click', () => abrirAsis());
+
+/* ---------- Claude ---------- */
+const IAK = 'catop.ia';
+let ia = (() => { try { return JSON.parse(localStorage.getItem(IAK)) || {}; } catch (e) { return {}; } })();
+const guardarIA = () => { try { localStorage.setItem(IAK, JSON.stringify({ clave: ia.clave || '', modelo: ia.modelo || 'claude-haiku-5-5' })); } catch (e) {} };
+let chat = [], fotoIA = null, propuestas = [];
+function pintarClaude() {
+  const hay = !!ia.clave;
+  $('iaConfig').classList.toggle('hide', hay); $('iaChat').classList.toggle('hide', !hay);
+  $('iaModelo').value = ia.modelo || 'claude-haiku-5-5';
+  pintarChat();
+}
+$('iaGuardar').addEventListener('click', () => {
+  const k = $('iaClave').value.trim();
+  if (!/^sk-ant-/.test(k)) { $('iaCfgMsg').innerHTML = '<div class="msg err">Esa no parece una clave de Claude (empieza por sk-ant-).</div>'; return; }
+  ia.clave = k; ia.modelo = $('iaModeloCfg').value; guardarIA(); $('iaClave').value = ''; $('iaCfgMsg').innerHTML = ''; pintarClaude();
+});
+$('iaModelo').addEventListener('change', () => { ia.modelo = $('iaModelo').value; guardarIA(); });
+$('iaQuitar').addEventListener('click', () => { if (!confirm('¿Quitar la clave de Claude de este celular?')) return; ia.clave = ''; guardarIA(); chat = []; pintarClaude(); });
+$('iaNuevo').addEventListener('click', () => { chat = []; propuestas = []; pintarChat(); });
+$('iaFoto').addEventListener('change', async () => {
+  const f = $('iaFoto').files[0]; if (!f) return;
+  fotoIA = await reducirFoto(f, 1600); $('iaFotoPrev').innerHTML = `<img src="data:image/jpeg;base64,${fotoIA}" alt="foto"><button class="btn sec" type="button" id="iaFotoX">Quitar</button>`;
+  $('iaFotoX').onclick = () => { fotoIA = null; $('iaFotoPrev').innerHTML = ''; $('iaFoto').value = ''; };
+});
+function reducirFoto(f, lado) {
+  return new Promise((res, rej) => { const im = new Image(), u = URL.createObjectURL(f); im.onload = () => { const k = Math.min(1, lado / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.85).split(',')[1]); }; im.onerror = rej; im.src = u; });
+}
+function resumenProyecto() {
+  if (!def) return 'No hay proyecto abierto.';
+  const r = [`Proyecto abierto: "${def.nombre}".`];
+  if (P && P.eje) r.push(`Eje de ${fK(P.eje.s0)} a ${fK(P.eje.s1)}.`); else r.push('El proyecto no tiene eje de vía.');
+  const gs = grupos(); let n = 0;
+  if (gs.length) { r.push('Grupos de puntos (nombre: punto Este Norte Cota):'); gs.forEach(g => { r.push(`- ${g.nombre}${g.cerrado ? ' (cerrado)' : ''}: ` + (g.pts || []).map(p => { n++; return n > 400 ? '' : `${p.n} ${p.E} ${p.N}${Number.isFinite(p.z) ? ' ' + p.z : ''}`; }).filter(Boolean).join('; ')); }); }
+  const ls = lineas(); if (ls.length) { r.push('Líneas base:'); ls.forEach(l => r.push(`- ${l.nombre}: A ${l.A.E} ${l.A.N}${Number.isFinite(l.A.z) ? ' ' + l.A.z : ''} → B ${l.B.E} ${l.B.N}${Number.isFinite(l.B.z) ? ' ' + l.B.z : ''}`)); }
+  if ((def.anchosAbs || []).length) r.push('Anchos por abscisa: ' + def.anchosAbs.map(a => `${fK(a.s)} izq ${a.wI ?? '-'} der ${a.wD ?? '-'}`).join('; '));
+  r.push(`Tolerancia configurada: ${Number.isFinite(cfg.tol) ? cfg.tol : 0.01} m.`);
+  return r.join('\n');
+}
+const PANTALLAS = { 'v:menu': 'Proyecto', 't:replantear': 'Replantear', lb: 'Línea base', rc: 'Replantear por coordenadas', 't:levantar': 'Levantamiento', 't:vias': 'Vías', 't:puentes': 'Puentes', 't:mapa': 'Mapa', 't:plano': 'Planos DXF', 't:tunel': 'Túneles', 't:pilote': 'Centro de pilote', 't:gps': 'GPS', 't:terreno': 'Terreno y volúmenes', 't:herr': 'Coordenadas', 't:medir': '¿Dónde estoy?', 't:cartera': 'Cartera', 'v:eje': 'Eje, rasante y peraltes', 'v:man': 'Vía por coordenadas', 'v:tal': 'Taludes', 'v:etq': 'Etiquetas', 'v:ens': 'Ensanches / anchos', 'v:emp': 'Empalmes', 'v:grp': 'Grupos de puntos', 't:ajustes': 'Ajustes', 't:archivos': 'Archivos' };
+const HERR_IA = [
+  { name: 'crear_grupo_puntos', description: 'Propone crear un grupo de puntos (zapata, dado, base de torre, pilotes…). El usuario confirma antes de guardar.',
+    input_schema: { type: 'object', properties: { nombre: { type: 'string' }, cerrado: { type: 'boolean', description: 'true si es una figura cerrada (zapata, base)' },
+      puntos: { type: 'array', items: { type: 'object', properties: { n: { type: 'string', description: 'nombre del punto, ej. E1' }, E: { type: 'number', description: 'Este en metros' }, N: { type: 'number', description: 'Norte en metros' }, z: { type: 'number', description: 'cota; omitir si no se sabe (nunca poner 0 si no se sabe)' } }, required: ['n', 'E', 'N'] } } }, required: ['nombre', 'puntos'] } },
+  { name: 'crear_linea_base', description: 'Propone crear una línea base de A a B. El usuario confirma antes de guardar.',
+    input_schema: { type: 'object', properties: { nombre: { type: 'string' }, A: { type: 'object', properties: { E: { type: 'number' }, N: { type: 'number' }, z: { type: 'number' } }, required: ['E', 'N'] }, B: { type: 'object', properties: { E: { type: 'number' }, N: { type: 'number' }, z: { type: 'number' } }, required: ['E', 'N'] } }, required: ['nombre', 'A', 'B'] } },
+  { name: 'agregar_ancho', description: 'Propone poner el ancho de la vía en una abscisa (metros desde el inicio del abscisado, ej. 5+120 = 5120). El usuario confirma.',
+    input_schema: { type: 'object', properties: { abscisa: { type: 'number' }, ancho_izq: { type: 'number' }, ancho_der: { type: 'number' } }, required: ['abscisa'] } },
+  { name: 'ir_a_pantalla', description: 'Lleva al usuario a una pantalla de CaTop.', input_schema: { type: 'object', properties: { pantalla: { type: 'string', enum: Object.keys(PANTALLAS) } }, required: ['pantalla'] } },
+];
+function sistemaIA() {
+  return `Eres el asistente de CaTop, una app web de topografía para replanteo en obra (vías, puentes, túneles) que usa un equipo de topografía en Colombia. Respondes en español de Colombia, tuteando, corto y claro, sin tecnicismos innecesarios; muchos usuarios son topógrafos y cadeneros en campo. Las diferencias y distancias van en metros con 3 decimales (0,004), no en cm ni mm. Coordenadas: MAGNA-SIRGAS / CTM12 (Este ≈ 4.7 millones, Norte ≈ 2.2 millones); si ves Este y Norte cruzados o con dígitos de menos, avisa.
+Cuando el usuario mande una foto de una tabla de coordenadas, léela con cuidado, transcribe exacto cada número (no redondees) y usa la herramienta crear_grupo_puntos; si algún número no se lee bien, dilo en vez de inventarlo. Nunca pongas cota 0 si no está en la tabla. Antes de cualquier cambio usa las herramientas: el usuario siempre confirma en pantalla. Si te piden algo que la app no hace, dilo y sugiere la forma más cercana.
+GUÍA DE LA APP:
+${TEMAS.map(t => `## ${t.t}\n${t.p.map(x => '- ' + x).join('\n')}`).join('\n')}
+GLOSARIO: abscisa = distancia sobre el eje (K5+120 = 5120 m); desplazamiento = distancia al eje (izquierda negativo, mirando hacia donde aumenta el abscisado); rasante = cota de diseño en el eje; corte = terreno más alto que el diseño; lleno = terreno más bajo; chaflán = donde el talud toca el terreno; talud 1,5 = 1,5H:1V.
+DATOS DEL PROYECTO ABIERTO:
+${resumenProyecto()}`;
+}
+function pintarChat() {
+  const c = $('iaMsgs');
+  c.innerHTML = chat.length ? chat.map((m, i) => {
+    if (m.role === 'user') { const t = typeof m.content === 'string' ? m.content : m.content.filter(b => b.type === 'text').map(b => b.text).join(' '); const img = typeof m.content !== 'string' && m.content.some(b => b.type === 'image'); if (m.oculto) return ''; return `<div class="iaU">${img ? '📷 ' : ''}${esc(t)}</div>`; }
+    if (m.role === 'assistant') return (Array.isArray(m.content) ? m.content : [{ type: 'text', text: m.content }]).map(b => b.type === 'text' && b.text.trim() ? `<div class="iaA">${fmtIA(b.text)}</div>` : '').join('');
+    return '';
+  }).join('') + propuestas.map((p, k) => p.hecha ? '' : `<div class="iaProp"><b>${esc(p.titulo)}</b><div class="note">${esc(p.detalle)}</div><div class="btns"><button class="btn" data-pok="${k}" type="button">Aplicar</button><button class="btn sec" data-pno="${k}" type="button">Descartar</button></div></div>`).join('')
+    : '<p class="note">Pregúntame cómo usar CaTop, mándame foto de una tabla de coordenadas, o pídeme cosas como "crea una línea base de TG-3 E1 a E2" o "ancho izquierdo 5 m en la 5+100". Antes de guardar algo te muestro qué voy a hacer.</p>';
+  c.scrollTop = c.scrollHeight;
+}
+const fmtIA = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+async function llamarClaude() {
+  const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': ia.clave, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify({ model: ia.modelo || 'claude-haiku-5-5', max_tokens: 4000, system: sistemaIA(), tools: HERR_IA, messages: chat.map(m => ({ role: m.role, content: m.content })) }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = (j.error && j.error.message) || r.statusText; throw new Error(r.status === 401 ? 'La clave no es válida. Quítala y pon una nueva.' : r.status === 429 ? 'Demasiadas consultas o sin saldo en la cuenta de Claude. Espera un momento o revisa tu saldo.' : e); }
+  return j;
+}
+async function enviarIA() {
+  const t = $('iaTxt').value.trim(); if (!t && !fotoIA) return;
+  if (!navigator.onLine) { $('iaEstado').textContent = 'Sin internet: Claude necesita señal. Mientras tanto usa la pestaña Ayuda.'; return; }
+  const content = []; if (fotoIA) content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: fotoIA } }); content.push({ type: 'text', text: t || 'Lee esta tabla y crea el grupo de puntos.' });
+  chat.push({ role: 'user', content }); $('iaTxt').value = ''; fotoIA = null; $('iaFotoPrev').innerHTML = ''; $('iaFoto').value = '';
+  pintarChat(); await turnoIA();
+}
+async function turnoIA() {
+  $('iaEstado').textContent = 'Pensando…'; $('iaEnviar').disabled = true;
+  try {
+    for (let vuelta = 0; vuelta < 4; vuelta++) {
+      const j = await llamarClaude();
+      chat.push({ role: 'assistant', content: j.content });
+      const usos = j.content.filter(b => b.type === 'tool_use');
+      if (!usos.length) break;
+      chat.push({ role: 'user', oculto: true, content: usos.map(u => ({ type: 'tool_result', tool_use_id: u.id, content: proponer(u.name, u.input) })) });
+      pintarChat();
+      if (j.stop_reason !== 'tool_use') break;
+    }
+    $('iaEstado').textContent = '';
+  } catch (e) { $('iaEstado').textContent = 'No se pudo hablar con Claude: ' + (e.message || e); }
+  $('iaEnviar').disabled = false; pintarChat();
+}
+function proponer(nombre, x) {
+  try {
+    if (nombre === 'ir_a_pantalla') { if (!PANTALLAS[x.pantalla]) return 'Pantalla desconocida.'; propuestas.push({ titulo: `Ir a ${PANTALLAS[x.pantalla]}`, detalle: 'Toca Aplicar para abrir esa pantalla.', f: () => irA(x.pantalla) }); return 'Mostré el botón para ir a esa pantalla.'; }
+    if (nombre === 'crear_grupo_puntos') {
+      const pts = (x.puntos || []).map((p, i) => ({ n: String(p.n || 'P' + (i + 1)), E: +p.E, N: +p.N, ...(Number.isFinite(+p.z) && p.z !== null && p.z !== undefined ? { z: +p.z } : {}) }));
+      if (!pts.length || pts.some(p => !Number.isFinite(p.E) || !Number.isFinite(p.N))) return 'Error: faltan coordenadas en algún punto.';
+      propuestas.push({ titulo: `Crear grupo "${x.nombre}" con ${pts.length} puntos`, detalle: pts.map(p => `${p.n}: E ${p.E} · N ${p.N}${'z' in p ? ' · Z ' + p.z : ''}`).join('\n'),
+        f: () => { grupos().push({ nombre: x.nombre, cerrado: !!x.cerrado, pts }); guardar(); if (typeof pintarGrupos === 'function') pintarGrupos(); if (typeof llenarPtsGrupoLinea === 'function') llenarPtsGrupoLinea(); return `Grupo "${x.nombre}" guardado.`; } });
+      return 'Propuesta mostrada; el usuario debe tocar Aplicar para guardarla.';
+    }
+    if (nombre === 'crear_linea_base') {
+      const A = { E: +x.A.E, N: +x.A.N }, B = { E: +x.B.E, N: +x.B.N }; if (Number.isFinite(+x.A.z) && x.A.z != null) A.z = +x.A.z; if (Number.isFinite(+x.B.z) && x.B.z != null) B.z = +x.B.z;
+      if (![A.E, A.N, B.E, B.N].every(Number.isFinite)) return 'Error: faltan coordenadas de A o B.';
+      const L = Math.hypot(B.E - A.E, B.N - A.N); if (L < 0.01) return 'Error: A y B son el mismo punto.';
+      propuestas.push({ titulo: `Crear línea base "${x.nombre}"`, detalle: `A: E ${A.E} · N ${A.N}${'z' in A ? ' · Z ' + A.z : ''}\nB: E ${B.E} · N ${B.N}${'z' in B ? ' · Z ' + B.z : ''}\nLargo ${fx(L, 3)} m`,
+        f: () => { lineas().push({ nombre: x.nombre, A, B }); guardar(); pintarLineas(); return `Línea "${x.nombre}" guardada. Está en Inicio → Línea base.`; } });
+      return 'Propuesta mostrada; el usuario debe tocar Aplicar.';
+    }
+    if (nombre === 'agregar_ancho') {
+      if (!P || !P.eje) return 'Error: el proyecto no tiene eje.';
+      const s = +x.abscisa, wI = +x.ancho_izq, wD = +x.ancho_der;
+      if (!Number.isFinite(s) || s < P.eje.s0 - 1e-6 || s > P.eje.s1 + 1e-6) return `Error: la abscisa está fuera del proyecto (${fK(P.eje.s0)} a ${fK(P.eje.s1)}).`;
+      if (!Number.isFinite(wI) && !Number.isFinite(wD)) return 'Error: falta el ancho.';
+      propuestas.push({ titulo: `Ancho en ${fK(s)}`, detalle: [Number.isFinite(wI) ? `izquierdo ${fx(wI, 3)} m` : '', Number.isFinite(wD) ? `derecho ${fx(wD, 3)} m` : ''].filter(Boolean).join(' · '),
+        f: () => { const d = clon(def), l = (d.anchosAbs || []).filter(a => Math.abs(a.s - s) > 1e-4), n = { s }; if (Number.isFinite(wI)) n.wI = wI; if (Number.isFinite(wD)) n.wD = wD; d.anchosAbs = [...l, n].sort((a, b) => a.s - b.s); if (d.anchosUnir === undefined) d.anchosUnir = true; if (!aplicar(d)) throw new Error('no se pudo aplicar'); if (typeof pintarAnchosAbs === 'function') pintarAnchosAbs(); return `Ancho guardado en ${fK(s)}.`; } });
+      return 'Propuesta mostrada; el usuario debe tocar Aplicar.';
+    }
+    return 'Herramienta desconocida.';
+  } catch (e) { return 'Error: ' + e.message; }
+}
+$('iaMsgs').addEventListener('click', ev => {
+  const a = ev.target.closest('[data-pok]'), b = ev.target.closest('[data-pno]');
+  if (a) { const p = propuestas[+a.dataset.pok]; try { const m = p.f(); p.hecha = true; if (m) chat.push({ role: 'assistant', content: [{ type: 'text', text: '✅ ' + m }] }); } catch (e) { chat.push({ role: 'assistant', content: [{ type: 'text', text: 'No se pudo aplicar: ' + e.message }] }); } pintarChat(); }
+  if (b) { propuestas[+b.dataset.pno].hecha = true; pintarChat(); }
+});
+$('iaEnviar').addEventListener('click', enviarIA);
+$('iaTxt').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviarIA(); } });
 }
 
 </script>
