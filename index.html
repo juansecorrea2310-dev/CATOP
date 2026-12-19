@@ -501,6 +501,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <h3>Punto medido en el borde</h3>
    <p class="note" style="margin:0">Mide en cualquier parte del borde: la app te dice a cuánto estás del centro.</p>
    <div class="row"><div><label for="piE">Este medido</label><input id="piE" inputmode="decimal"></div><div><label for="piN">Norte medido</label><input id="piN" inputmode="decimal"></div></div>
+   <label for="piZm">Cota medida (opcional, para comparar con las cotas del grupo)</label><input id="piZm" inputmode="decimal">
    <div class="btns"><button class="btn" id="piOk">Calcular</button><button class="btn sec" id="piAdd">+ Guardar este punto del borde</button><button class="btn sec" id="piLimpiar">Borrar puntos del borde</button></div>
   </div>
   <div>
@@ -2143,6 +2144,7 @@ function replantear() {
   const zp = gc ? gc.z : gp && Number.isFinite(gp.p.z) ? gp.p.z : ext ? ext.z : NaN, zNom = gc ? gc.n : gp ? (gp.g.zNombre || 'Cota del punto (plano)') : ext ? ext.n : '';
   const zd = modo === 'L' ? vista.cotaL : Number.isFinite(zp) ? zp : P.eje ? P.cotaDiseno(s, d) : NaN;
   if (modo !== 'L') h += `<div class="facts"><div><span class="lbl">Este (E)</span><b>${fx(p.E)}</b></div><div><span class="lbl">Norte (N)</span><b>${fx(p.N)}</b></div>${Number.isFinite(zd) ? `<div><span class="lbl">${Number.isFinite(zp) ? esc(zNom) : 'Cota de diseño (vía)'}</span><b>${fx(zd)}</b></div>` : ''}${P.eje ? `<div><span class="lbl">Azimut del eje</span><b>${fx(((p.az * 180 / Math.PI) + 360) % 360, 4)}°</b></div>` : ''}</div>`;
+  if (gp) h += htmlCotas(cotasGrupo(gp.g, gp.p), num($('pZ').value), 'Cotas de ' + gp.g.nombre + ' · ' + gp.p.n);
   if (modo === 'C' && P.eje && !Number.isFinite(zp)) h += '<p class="note">La cota es la de la superficie de la vía en ese punto. Si es una estructura (pilote, zapata), pon la cota del plano en el grupo de puntos.</p>';
   if (fuera) h += `<div class="warn">El punto está por fuera del tramo del proyecto (${esc(fK(P.eje.s0))} a ${esc(fK(P.eje.s1))}).</div>`;
   // instrucciones para mover el prisma
@@ -2346,6 +2348,21 @@ function zAcero(g, p) {
   const a = aceroDe(g); if (a.modo === 'mano') return Number.isFinite(a.z) ? a.z : NaN;
   if (a.modo === 'auto') { const z = zSupGrupo(g, p); return Number.isFinite(z) ? Math.round((z - (a.rec || 0)) * 10000) / 10000 : NaN; }
   return NaN;
+}
+function cotasGrupo(g, p) { // todas las cotas útiles de un punto del grupo
+  const L = (g.cotas || []).filter(c => Number.isFinite(c.z)).map(c => ({ n: c.n, z: c.z }));
+  if (p && Number.isFinite(p.z)) L.push({ n: g.zNombre || 'Cota del punto', z: p.z });
+  const za = zAcero(g, p); if (Number.isFinite(za)) L.push({ n: 'Terminado de acero', z: za, acero: true });
+  return L;
+}
+function htmlCotas(L, zMed, titulo) {
+  if (!L.length) return '';
+  const filas = L.map(c => {
+    let d = '';
+    if (Number.isFinite(zMed)) { const dz = zMed - c.z; d = Math.abs(dz) < 0.0005 ? '<span style="color:#2f8f5b;font-weight:700">en la cota</span>' : `<span style="font-weight:700;color:${dz > 0 ? 'var(--brown)' : '#2b6cb0'}">${dz > 0 ? '▲ ' + fx(dz, 3) + ' arriba' : '▼ ' + fx(-dz, 3) + ' abajo'}</span>`; }
+    return `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><span>${esc(c.n)}${c.acero ? ' 🔩' : ''}</span><span style="text-align:right"><b style="font-size:18px">${fx(c.z)}</b>${d ? '<br>' + d : ''}</span></div>`;
+  }).join('');
+  return `<div class="card" style="margin-top:12px;padding:10px 14px"><div class="lbl">${esc(titulo || 'Cotas del elemento')}${Number.isFinite(zMed) ? ' · cota medida ' + fx(zMed) : ''}</div>${filas}</div>`;
 }
 function chipAcero(g) { // texto del botón, o '' si el grupo no tiene nivel de acero
   const vals = (g.pts.length ? g.pts : [null]).map(p => zAcero(g, p)).filter(Number.isFinite);
@@ -3400,7 +3417,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.75 · 19-dic-2026';
+const VERSION_APP = '2.76 · 19-dic-2026';
 /* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
 (() => {
   const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
@@ -4035,7 +4052,7 @@ function estRuta(g) {
   }
   if (sec === 'tunel' && !$('tuBox').classList.contains('hide')) { $('tuE').value = fC(g.E); $('tuN').value = fC(g.N); $('tuZ').value = Number.isFinite(Z) ? fC(Z) : ''; pintarMed(); estAvisar(txt); return; }
   if (sec === 'plano') { plPuntoEst(g); estAvisar(txt); return; }
-  if (sec === 'pilote') { $('piE').value = fC(g.E); $('piN').value = fC(g.N); piZ = Number.isFinite(Z) ? Z : NaN; piCalc(); estAvisar(txt); return; }
+  if (sec === 'pilote') { $('piE').value = fC(g.E); $('piN').value = fC(g.N); piZ = Number.isFinite(Z) ? Z : NaN; $('piZm').value = Number.isFinite(Z) ? fC(Z) : ''; piCalc(); estAvisar(txt); return; }
   if (sec === 'replantear') { $('pE').value = fC(g.E); $('pN').value = fC(g.N); $('pZ').value = Number.isFinite(Z) ? fC(Z) : ''; $('bRep').click(); estAvisar(txt); return; }
   // por defecto: ¿Dónde estoy?
   if (sec !== 'medir') ir('medir');
@@ -5268,11 +5285,12 @@ history.replaceState({ catop: 'base' }, ''); history.pushState({ catop: 'app' },
 
 /* ---------- centro de pilote ---------- */
 let piZ = NaN, PIL = { pts: [] }; try { PIL = JSON.parse(localStorage.getItem('catop.pilote')) || PIL; if (!Array.isArray(PIL.pts)) PIL.pts = []; } catch (e) {}
-const piGuardar = () => { PIL.cE = $('piCE').value; PIL.cN = $('piCN').value; PIL.d = $('piD').value; try { localStorage.setItem('catop.pilote', JSON.stringify(PIL)); } catch (e) {} };
+const piGuardar = () => { PIL.cE = $('piCE').value; PIL.cN = $('piCN').value; PIL.d = $('piD').value; PIL.g = $('piGrp').value; try { localStorage.setItem('catop.pilote', JSON.stringify(PIL)); } catch (e) {} };
 function piAbrir() {
   const gs = grupos(), ops = []; gs.forEach((g, gi) => g.pts.forEach((p, pi) => ops.push(`<option value="${gi}:${pi}">${esc(g.nombre)} · ${esc(p.n)}</option>`)));
   $('piGrp').innerHTML = '<option value="">— escribir el centro a mano —</option>' + ops.join(''); $('piGrpBox').classList.toggle('hide', !ops.length);
   if (PIL.cE != null && !$('piCE').value) { $('piCE').value = PIL.cE; $('piCN').value = PIL.cN; $('piD').value = PIL.d || ''; }
+  if (PIL.g && [...$('piGrp').options].some(o => o.value === PIL.g)) { const [gi, pi] = PIL.g.split(':').map(Number), p = grupos()[gi].pts[pi]; if (fC(p.E) === $('piCE').value || num($('piCE').value) === p.E) $('piGrp').value = PIL.g; }
   piCalc();
 }
 // círculo por mínimos cuadrados (Kasa)
@@ -5304,6 +5322,8 @@ function piCalc() {
       h += `<div class="mov">Centro real del pilote (con ${PIL.pts.length} puntos del borde)<small>E ${fx(aj.E)} · N ${fx(aj.N)} · diámetro medido ${fx(aj.R * 2, 3)} m${Number.isFinite(D) && D > 0 ? ' (diseño ' + fx(D, 3) + ' m)' : ''}.<br><b>Desfase del centro: ${fx(dc, 3)} m</b>${dc >= 0.001 ? ' hacia el ' + piRumbo(azc) + ' (ΔE ' + fx(aj.E - cE, 3) + ' · ΔN ' + fx(aj.N - cN, 3) + ')' : ''}.</small></div>`; }
     else h += '<p class="note">Con 3 o más puntos del borde te calculo el centro real del pilote y cuánto quedó corrido.</p>';
   }
+  const sg = $('piGrp').value;
+  if (sg) { const [gi, pi] = sg.split(':').map(Number), g = grupos()[gi], p = g && g.pts[pi]; if (p) h += htmlCotas(cotasGrupo(g, p), Number.isFinite(piZ) ? piZ : num($('piZm').value), 'Cotas de ' + g.nombre + ' · ' + p.n); }
   r.innerHTML = h; dibPil();
 }
 function dibPil(el0) {
@@ -5326,7 +5346,7 @@ function dibPil(el0) {
   });
 }
 $('piGrp').addEventListener('change', () => { const v = $('piGrp').value; if (!v) return; const [gi, pi] = v.split(':').map(Number), p = grupos()[gi].pts[pi]; $('piCE').value = fC(p.E); $('piCN').value = fC(p.N); if (/pilote/i.test(grupos()[gi].nombre) && !$('piD').value) {} piCalc(); });
-['piCE', 'piCN', 'piD'].forEach(k => $(k).addEventListener('input', piCalc)); ['piE', 'piN'].forEach(k => $(k).addEventListener('input', () => { piZ = NaN; piCalc(); }));
+['piCE', 'piCN'].forEach(k => $(k).addEventListener('input', () => { $('piGrp').value = ''; piCalc(); })); $('piD').addEventListener('input', piCalc); $('piZm').addEventListener('input', () => { piZ = NaN; piCalc(); }); ['piE', 'piN'].forEach(k => $(k).addEventListener('input', () => { piZ = NaN; piCalc(); }));
 $('piOk').addEventListener('click', piCalc);
 $('piAdd').addEventListener('click', () => { const E = num($('piE').value), N = num($('piN').value); if (!Number.isFinite(E) || !Number.isFinite(N)) { $('piRes').insertAdjacentHTML('afterbegin', '<div class="msg err">Primero escribe o mide el punto del borde.</div>'); return; } PIL.pts.push({ E, N }); piGuardar(); $('piE').value = ''; $('piN').value = ''; piZ = NaN; piCalc(); });
 $('piLimpiar').addEventListener('click', () => { PIL.pts = []; piGuardar(); piCalc(); });
