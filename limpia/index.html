@@ -3394,7 +3394,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.77 · 19-dic-2026';
+const VERSION_APP = '2.78 · 19-dic-2026';
 /* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
 (() => {
   const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
@@ -5267,7 +5267,8 @@ function piAbrir() {
   const gs = grupos(), ops = []; gs.forEach((g, gi) => g.pts.forEach((p, pi) => ops.push(`<option value="${gi}:${pi}">${esc(g.nombre)} · ${esc(p.n)}</option>`)));
   $('piGrp').innerHTML = '<option value="">— escribir el centro a mano —</option>' + ops.join(''); $('piGrpBox').classList.toggle('hide', !ops.length);
   if (PIL.cE != null && !$('piCE').value) { $('piCE').value = PIL.cE; $('piCN').value = PIL.cN; $('piD').value = PIL.d || ''; }
-  if (PIL.g && [...$('piGrp').options].some(o => o.value === PIL.g)) { const [gi, pi] = PIL.g.split(':').map(Number), p = grupos()[gi].pts[pi]; if (fC(p.E) === $('piCE').value || num($('piCE').value) === p.E) $('piGrp').value = PIL.g; }
+  if (!$('piD').value && PIL.d) $('piD').value = PIL.d;
+  if (PIL.g && [...$('piGrp').options].some(o => o.value === PIL.g)) { const [gi, pi] = PIL.g.split(':').map(Number), p = grupos()[gi].pts[pi]; if (fC(p.E) === $('piCE').value || num($('piCE').value) === p.E) { $('piGrp').value = PIL.g; const D = piDiamGrupo(grupos()[gi]); if (!$('piD').value && Number.isFinite(D) && D > 0) $('piD').value = fx(D, 2); } }
   piCalc();
 }
 // círculo por mínimos cuadrados (Kasa)
@@ -5322,7 +5323,8 @@ function dibPil(el0) {
     return o;
   });
 }
-$('piGrp').addEventListener('change', () => { const v = $('piGrp').value; if (!v) return; const [gi, pi] = v.split(':').map(Number), p = grupos()[gi].pts[pi]; $('piCE').value = fC(p.E); $('piCN').value = fC(p.N); if (/pilote/i.test(grupos()[gi].nombre) && !$('piD').value) {} piCalc(); });
+const piDiamGrupo = g => { const m = ((g.nombre || '') + ' ' + (g.nota || '') + ' ' + (g.info || '')).match(/[ØøΦφ⌀]\s*(\d+(?:[.,]\d+)?)/); return m ? num(m[1]) : NaN; };
+$('piGrp').addEventListener('change', () => { const v = $('piGrp').value; if (!v) return; const [gi, pi] = v.split(':').map(Number), g = grupos()[gi], p = g.pts[pi]; $('piCE').value = fC(p.E); $('piCN').value = fC(p.N); const D = piDiamGrupo(g); if (Number.isFinite(D) && D > 0) $('piD').value = fx(D, 2); piCalc(); });
 ['piCE', 'piCN'].forEach(k => $(k).addEventListener('input', () => { $('piGrp').value = ''; piCalc(); })); $('piD').addEventListener('input', piCalc); $('piZm').addEventListener('input', () => { piZ = NaN; piCalc(); }); ['piE', 'piN'].forEach(k => $(k).addEventListener('input', () => { piZ = NaN; piCalc(); }));
 $('piOk').addEventListener('click', piCalc);
 $('piAdd').addEventListener('click', () => { const E = num($('piE').value), N = num($('piN').value); if (!Number.isFinite(E) || !Number.isFinite(N)) { $('piRes').insertAdjacentHTML('afterbegin', '<div class="msg err">Primero escribe o mide el punto del borde.</div>'); return; } PIL.pts.push({ E, N }); piGuardar(); $('piE').value = ''; $('piN').value = ''; piZ = NaN; piCalc(); });
