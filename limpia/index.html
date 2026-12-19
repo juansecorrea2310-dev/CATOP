@@ -2336,10 +2336,10 @@ function htmlCotas(L, zMed, titulo) {
   if (!L.length) return '';
   const filas = L.map(c => {
     let d = '';
-    if (Number.isFinite(zMed)) { const dz = zMed - c.z; d = Math.abs(dz) < 0.0005 ? '<span style="color:#2f8f5b;font-weight:700">en la cota</span>' : `<span style="font-weight:700;color:${dz > 0 ? 'var(--brown)' : '#2b6cb0'}">${dz > 0 ? '▲ ' + fx(dz, 3) + ' arriba' : '▼ ' + fx(-dz, 3) + ' abajo'}</span>`; }
+    if (Number.isFinite(zMed)) { const dz = zMed - c.z; d = Math.abs(dz) < 0.0005 ? '<span style="color:#2f8f5b;font-weight:700">en la cota</span>' : `<span style="font-weight:700;color:${dz > 0 ? 'var(--brown)' : '#2b6cb0'}">${dz > 0 ? '▼ Baja ' + fx(dz, 3) : '▲ Sube ' + fx(-dz, 3)}</span>`; }
     return `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><span>${esc(c.n)}${c.acero ? ' 🔩' : ''}</span><span style="text-align:right"><b style="font-size:18px">${fx(c.z)}</b>${d ? '<br>' + d : ''}</span></div>`;
   }).join('');
-  return `<div class="card" style="margin-top:12px;padding:10px 14px"><div class="lbl">${esc(titulo || 'Cotas del elemento')}${Number.isFinite(zMed) ? ' · cota medida ' + fx(zMed) : ''}</div>${filas}</div>`;
+  return `<div class="card" style="margin-top:12px;padding:10px 14px"><div class="lbl">${esc(titulo || 'Cotas del elemento')}${Number.isFinite(zMed) ? ' · cota medida ' + fx(zMed) : ''}</div>${Number.isFinite(zMed) ? '<div class="note" style="margin:2px 0 0">Sube o baja: lo que hay que subir o bajar desde lo medido para llegar a cada cota.</div>' : ''}${filas}</div>`;
 }
 function chipAcero(g) { // texto del botón, o '' si el grupo no tiene nivel de acero
   const vals = (g.pts.length ? g.pts : [null]).map(p => zAcero(g, p)).filter(Number.isFinite);
@@ -3394,7 +3394,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.76 · 19-dic-2026';
+const VERSION_APP = '2.77 · 19-dic-2026';
 /* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
 (() => {
   const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
