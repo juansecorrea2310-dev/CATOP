@@ -3395,7 +3395,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.79 · 19-dic-2026';
+const VERSION_APP = '2.80 · 19-dic-2026';
 /* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
 (() => {
   const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
@@ -3965,7 +3965,9 @@ async function estMedir(prueba) { // pide una medida a la estación; devuelve {E
     if (a) {
       const rc0 = +(a.match(/:(-?\d+)/) || [0, 0])[1];
       await estEnviar('%R1Q,2082:3000,1\r\n'); const l = await esperar(l => /^%R1P/.test(l), 6000), c = l && leerGeoCOMCoord(l);
-      if (c) { estProto = 'geocom'; if (c.rc !== 0) throw new Error(GCERR[c.rc] || `La estación no pudo medir (código ${c.rc}${rc0 ? ', ' + rc0 : ''}). Revisa que vea el prisma.`); return c; }
+      if (c) { estProto = 'geocom'; if (c.rc !== 0) throw new Error(GCERR[c.rc] || `La estación no pudo medir (código ${c.rc}${rc0 ? ', ' + rc0 : ''}). Revisa que vea el prisma.`);
+        try { await estEnviar('%R1Q,2009:\r\n'); const ls = await esperar(l => /^%R1P/.test(l), 2500), st = ls && leerGeoCOMCoord(ls); if (st && st.rc === 0 && (st.E || st.N)) { c.E0 = st.E; c.N0 = st.N; } } catch (e) {}
+        return c; }
       if (estProto === 'geocom') throw new Error('La estación no devolvió coordenadas.');
     } else if (estProto === 'geocom') throw new Error('La estación no respondió. Revisa la conexión.');
   }
