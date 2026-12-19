@@ -376,6 +376,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
    <label for="pZ">Cota prisma (opcional)</label><input id="pZ" inputmode="decimal" autocomplete="off">
    <p class="note" style="margin:10px 0 0">Si pones dónde está armada la estación, las indicaciones salen como las ve el cadenero: acercarse o alejarse del equipo y a qué lado.</p>
    <div class="row"><div><label for="sE">Este estación</label><input id="sE" inputmode="decimal" autocomplete="off"></div><div><label for="sN">Norte estación</label><input id="sN" inputmode="decimal" autocomplete="off"></div></div>
+   <p class="note" id="sAuto" style="margin:6px 0 0">Con la estación conectada se llena sola con cada medida (sale de la distancia y el ángulo medidos).</p>
    </details>
    <div class="btns"><button class="btn" id="bRep">Calcular</button></div>
    <div id="rGiroBox" class="hide" style="margin-top:12px"><div class="lbl">Estación motorizada</div>
@@ -3394,7 +3395,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.78 · 19-dic-2026';
+const VERSION_APP = '2.79 · 19-dic-2026';
 /* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
 (() => {
   const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
@@ -4016,7 +4017,23 @@ function estRecibir(linea) {
   const g = leerGSI(linea); if (!g) { estAvisar('Llegó algo de la estación que no entiendo. Copia el registro en Ajustes y mándamelo.', false); return; }
   estRuta(g);
 }
+// posición de la estación a partir de la medida (coordenadas del punto menos el vector medido), o de las palabras 84/85
+function estPosicion(g) {
+  let E = NaN, N = NaN;
+  if (Number.isFinite(g.E0) && Number.isFinite(g.N0) && (g.E0 || g.N0)) { E = g.E0; N = g.N0; }
+  else if ([g.E, g.N, g.hz].every(Number.isFinite)) {
+    const hd = Number.isFinite(g.hd) ? g.hd : Number.isFinite(g.sd) && Number.isFinite(g.v) ? g.sd * Math.sin(g.v * Math.PI / 180) : NaN;
+    if (!(hd > 0.2)) return null;
+    const a = g.hz * Math.PI / 180; E = g.E - hd * Math.sin(a); N = g.N - hd * Math.cos(a);
+  }
+  if (!Number.isFinite(E) || !Number.isFinite(N)) return null;
+  const st = { E, N, t: Date.now() }; try { localStorage.setItem('catop.estacionPos', JSON.stringify(st)); } catch (e) {}
+  if ($('sE') && $('sN')) { $('sE').value = fC(E); $('sN').value = fC(N); }
+  if ($('sAuto')) $('sAuto').textContent = `Estación tomada sola de la última medida: E ${fx(E)} · N ${fx(N)}.`;
+  return st;
+}
 function estRuta(g) {
+  estPosicion(g);
   if (![g.E, g.N].every(Number.isFinite)) { estAvisar(`Llegó el punto ${g.pt || ''} pero sin coordenadas. En la estación pon la máscara Mask2 (con E, N, Z).`, false); return; }
   const Z = Number.isFinite(g.Z) ? g.Z : NaN, txt = `${g.pt ? 'Punto ' + g.pt : 'Medido'}: E ${fx(g.E)} · N ${fx(g.N)}${Number.isFinite(Z) ? ' · Z ' + fx(Z) : ''}`;
   const sec = secActual();
@@ -4106,6 +4123,7 @@ $('estSimB').addEventListener('click', () => { const l = $('estSim').value.trim(
 if ('serial' in navigator) navigator.serial.addEventListener('disconnect', ev => { if (ev.target === estPort || ev.port === estPort) { estPort = null; estLog('La estación se desconectó.'); estEstado(); } });
 $('estFab').addEventListener('click', estBotonMedir);
 estEstado(); window.estRecibir = estRecibir; window.estConectar = estConectar;
+try { const st = JSON.parse(localStorage.getItem('catop.estacionPos')); if (st && !$('sE').value && Date.now() - st.t < 12 * 3600e3) { $('sE').value = fC(st.E); $('sN').value = fC(st.N); $('sAuto').textContent = `Estación de la última medida: E ${fx(st.E)} · N ${fx(st.N)}.`; } } catch (e) {}
 
 /* ---------- MAPA KML / KMZ + GPS ---------- */
 // coordenadas: lon/lat WGS84 -> Web Mercator (m)
