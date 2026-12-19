@@ -269,6 +269,8 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
     <div class="lbl">Equipo</div>
     <select id="estModelo"><option value="gsi">GeoMax Zoom / Leica (formato GSI)</option></select>
     <div class="btns"><button class="btn" id="estCon">Conectar estación</button><button class="btn sec" id="estDes">Desconectar</button></div>
+    <div class="btns"><button class="btn sec" id="estConPuente">Conectar con la app CaTop Bluetooth</button></div>
+    <p class="note" style="margin:4px 0 0">Para celulares donde la lista sale vacía (Android Go, algunos ZTE, Leica…): instala <a href="CaTop-Bluetooth.apk" download>la app CaTop Bluetooth</a>, escoge allí la estación y luego toca este botón.</p>
     <div id="estEstado" class="note" style="margin-top:8px"></div>
     <div class="btns"><button class="btn sec" id="estTest">Probar comunicación</button><button class="btn sec" id="estTestMed">Medir de prueba (no guarda nada)</button></div>
     <div id="estPrueba" class="note"></div>
@@ -513,6 +515,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
   <div class="card">
    <div class="seg" role="radiogroup" aria-label="Fuente del GPS"><button class="btn" id="gpsFCel" aria-pressed="true">GPS del celular</button><button class="btn sec" id="gpsFExt" aria-pressed="false">Receptor GNSS (Bluetooth)</button></div>
    <div class="btns"><button class="btn" id="gpsOn" style="flex:1">Prender GPS</button><button class="btn sec" id="gpsOff" disabled>Apagar</button></div>
+   <div class="btns hide" id="gpsPuenteBox"><button class="btn sec" id="gpsOnPuente" style="flex:1">Receptor por la app CaTop Bluetooth</button></div>
    <p class="note" id="gpsFuenteNota" style="margin:6px 0 0">Usa el GPS del celular: sirve para ubicarse y levantamientos aproximados (2 a 10 m en planta, más en cota). Si en Android tienes un receptor RTK con "ubicación simulada", también entra por aquí con su precisión.</p>
    <div id="gpsLect" style="margin-top:12px"><p class="note" style="margin:0">GPS apagado.</p></div>
    <label for="gpsSis">Coordenadas</label><select id="gpsSis"></select>
@@ -3374,7 +3377,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.74 · 19-dic-2026';
+const VERSION_APP = '2.75 · 19-dic-2026';
 /* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
 (() => {
   const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
@@ -3983,7 +3986,8 @@ function estLog(t) { estLogL.push(new Date().toLocaleTimeString('es-CO') + '  ' 
 function estEstado() {
   const ok = !!estPort, soporta = 'serial' in navigator;
   $('estEstado').innerHTML = !soporta ? '<span style="color:var(--brown);font-weight:700">Este navegador no puede conectarse a la estación.</span> Usa Chrome en un celular Android (en iPhone no se puede).' : ok ? '<b style="color:#2f8f5b">Conectada.</b> En ¿Dónde estoy?, Levantamiento, Replantear o Túnel aparece el botón <b>Medir</b>.' : 'Sin conectar.';
-  $('estChip').classList.toggle('hide', !ok); estFab(); $('estCon').disabled = !soporta || ok; $('estDes').disabled = !ok;
+  $('estChip').classList.toggle('hide', !ok); estFab(); $('estCon').disabled = !soporta || ok; $('estDes').disabled = !ok; $('estConPuente').disabled = ok;
+  if (ok && estPort.puente) $('estEstado').innerHTML = '<b style="color:#2f8f5b">Conectada por la app CaTop Bluetooth' + (estPort.info && estPort.info.nombre ? ' (' + esc(estPort.info.nombre) + ')' : '') + '.</b> En ¿Dónde estoy?, Levantamiento, Replantear o Túnel aparece el botón <b>Medir</b>.' + (estPort.info && !estPort.info.conectado ? ' <span style="color:var(--brown)">Ojo: la app dice «' + esc(estPort.info.estado || 'sin equipo') + '». Ábrela y toca la estación.</span>' : '');
 }
 function estAvisar(t, ok = true) { const id = { medir: 'rMedir', levantar: 'lvMsg', tunel: 'tuRes', replantear: 'rRep' }[secActual()]; estLog(t); const d = document.createElement('div'); d.className = 'msg ' + (ok ? 'ok' : 'err'); d.textContent = '📡 ' + t; const box = $('estUlt'); box.textContent = t; if (id && $(id)) { const v = $(id).querySelector('.estAviso'); if (v) v.remove(); d.classList.add('estAviso'); $(id).prepend(d); } }
 const secActual = () => (SECS.find(x => !$('t-' + x).classList.contains('hide')) || '');
@@ -4044,6 +4048,38 @@ $('estCon').addEventListener('click', async () => {
       <li>Ajustes › Apps › Chrome › Permisos: <b>Dispositivos cercanos = Permitir</b> (y Ubicación activada).</li>
       <li>Si otro celular está conectado a la estación, <b>desconéctalo</b>: la estación atiende a uno solo a la vez.</li>
       <li>Actualiza Chrome (Play Store) y vuelve a tocar Conectar estación.</li></ol></div>`);
+  }
+});
+/* Puente: la app Android «CaTop Bluetooth» conecta el equipo por Bluetooth y lo pasa por ws://127.0.0.1:47800 */
+function puertoPuente(onEstado) {
+  return new Promise((res, rej) => {
+    let ws, ctrl, listo = false;
+    try { ws = new WebSocket('ws://127.0.0.1:47800/'); } catch (e) { rej(new Error('No se pudo abrir la conexión con la app CaTop Bluetooth.')); return; }
+    ws.binaryType = 'arraybuffer';
+    const port = { puente: true, info: null, readable: null, writable: null,
+      open: async () => {}, getInfo: () => ({ puente: true }),
+      close: async () => { try { ws.close(); } catch (e) {} port.readable = null; port.writable = null; } };
+    port.readable = new ReadableStream({ start(c) { ctrl = c; } });
+    port.writable = new WritableStream({ write(ch) { if (ws.readyState !== 1) throw new Error('la app CaTop Bluetooth se desconectó'); ws.send(ch); } });
+    const t = setTimeout(() => { if (!listo) { try { ws.close(); } catch (e) {} rej(new Error('La app CaTop Bluetooth no responde.')); } }, 5000);
+    ws.onopen = () => { listo = true; clearTimeout(t); res(port); };
+    ws.onerror = () => { if (!listo) { clearTimeout(t); rej(new Error('No se encontró la app CaTop Bluetooth. Ábrela, toca la estación en su lista y vuelve aquí.')); } };
+    ws.onmessage = ev => {
+      if (typeof ev.data === 'string') { try { port.info = JSON.parse(ev.data); if (onEstado) onEstado(port.info); } catch (e) {} return; }
+      try { ctrl.enqueue(new Uint8Array(ev.data)); } catch (e) {}
+    };
+    ws.onclose = () => { try { ctrl.close(); } catch (e) {} port.readable = null; port.writable = null; };
+  });
+}
+window.puertoPuente = puertoPuente;
+$('estConPuente').addEventListener('click', async () => {
+  $('estEstado').innerHTML = 'Buscando la app CaTop Bluetooth…';
+  try {
+    let primero = true;
+    const port = await puertoPuente(info => { if (estPort === port) { if (!primero) estLog('App CaTop Bluetooth: ' + (info.estado || '') + (info.nombre ? ' · ' + info.nombre : '')); primero = false; estEstado(); } });
+    await estConectar(port);
+  } catch (e) {
+    $('estEstado').innerHTML = `<span style="color:var(--brown);font-weight:700">${esc(e.message)}</span><br>Si no la tienes: <a href="CaTop-Bluetooth.apk" download>descarga la app CaTop Bluetooth</a>, instálala, ábrela y toca la estación. Si Chrome pregunta por «dispositivos de la red local», toca Permitir.`;
   }
 });
 $('estDes').addEventListener('click', async () => { const p = estPort; estPort = null; try { if (estReader) await estReader.cancel(); } catch (e) {} try { await p.close(); } catch (e) {} estLog('Desconectada.'); estEstado(); });
@@ -5552,6 +5588,7 @@ const SOLN = { 0: 'Sin posición', 1: 'Autónomo', 2: 'DGPS', 3: 'PPS', 4: 'RTK 
 const gpsSisK = () => $('gpsSis').value || cfg.gps_sis || sisAct() || 'ctm12';
 function gpsFuenteUI() {
   const ext = GPS.fuente === 'ext'; $('gpsFCel').className = 'btn' + (ext ? ' sec' : ''); $('gpsFExt').className = 'btn' + (ext ? '' : ' sec'); $('gpsFCel').setAttribute('aria-pressed', !ext); $('gpsFExt').setAttribute('aria-pressed', ext);
+  $('gpsPuenteBox').classList.toggle('hide', !ext);
   $('gpsFuenteNota').innerHTML = ext ? 'Receptor GNSS por Bluetooth que mande NMEA (GGA): Emlid, ArduSimple, Trimble, CHC, etc. Si tiene correcciones RTK (NTRIP o base), aquí verás "RTK fijo" y precisión de centímetros. Empareja el receptor en el Bluetooth del celular antes de conectarlo.' : 'Usa el GPS del celular: sirve para ubicarse y levantamientos aproximados (2 a 10 m en planta, más en cota). Si en Android tienes un receptor RTK con "ubicación simulada", también entra por aquí con su precisión.';
 }
 function gpsNuevaLectura(L) { // L: {lat, lon, h (elipsoidal) | H (ortométrica), acc, accV, sol, sats, hdop}
@@ -5676,6 +5713,11 @@ async function gpsLeerNMEA(port) {
     catch (e) { break; } finally { try { GPS.reader.releaseLock(); } catch (e) {} } }
   if (GPS.port === port) { GPS.port = null; $('gpsOn').disabled = false; $('gpsOff').disabled = true; $('gpsLect').innerHTML = '<div class="msg err">Se perdió la conexión con el receptor.</div>'; }
 }
+$('gpsOnPuente').addEventListener('click', async () => {
+  if (GPS.port) return;
+  try { const port = await puertoPuente(); GPS.port = port; gpsLeerNMEA(port); $('gpsOn').disabled = true; $('gpsOff').disabled = false; $('gpsLect').innerHTML = '<p class="note" style="margin:0">Conectado por la app CaTop Bluetooth' + (port.info && port.info.nombre ? ' (' + esc(port.info.nombre) + ')' : '') + '. Esperando posición…</p>'; }
+  catch (e) { $('gpsLect').innerHTML = `<div class="msg err">${esc(e.message)} <a href="CaTop-Bluetooth.apk" download>Descargar la app</a>.</div>`; }
+});
 $('gpsNum').addEventListener('input', () => { $('gpsNum').dataset.manual = '1'; });
 $('gpsGuardar').addEventListener('click', async () => {
   const m = $('gpsMsg'), L = levAct(); let n = $('gpsNum').value.trim() || gpsSigNum(); const c = $('gpsCod').value.trim().toUpperCase();
