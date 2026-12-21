@@ -3446,7 +3446,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.82 · 21-dic-2026';
+const VERSION_APP = '2.83 · 21-dic-2026';
 /* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
 (() => {
   const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
@@ -6154,7 +6154,7 @@ function esPintarCarpetas() {
   if (esCarpeta(a)) $('esCarp').value = a; else if (cfg.esCarp && esCarpeta(cfg.esCarp)) $('esCarp').value = cfg.esCarp;
   if (esCarpeta(b)) $('esCSel').value = b; else $('esCSel').value = $('esCarp').value;
   const c = esCarpeta($('esCSel').value); $('esCNom').value = c ? c.nombre : '';
-  $('esCLista').innerHTML = c ? (c.pts.length ? `<div class="note">${c.pts.length} puntos en «${esc(c.nombre)}»</div>` + c.pts.map((p, i) => !esCoincide(p, $('esCBus').value.trim()) ? '' : `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><b style="min-width:70px">${esc(p.n)}</b><span style="flex:1;font-size:14px">E ${fx(p.E)} · N ${fx(p.N)}${Number.isFinite(p.Z) ? ' · Z ' + fx(p.Z) : ''}</span><button class="btn sec" style="min-height:34px;padding:4px 10px" data-esbor="${i}">✕</button></div>`).join('') : '<p class="note">Esta carpeta está vacía.</p>') : '';
+  $('esCLista').innerHTML = c ? (c.pts.length ? `<div class="note">${c.pts.length} puntos en «${esc(c.nombre)}»</div>` + c.pts.map((p, i) => !esCoincide(p, $('esCBus').value.trim()) ? '' : `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><b style="min-width:70px">${esc(p.n)}</b><span style="flex:1;font-size:14px">E ${fx(p.E)} · N ${fx(p.N)}${Number.isFinite(p.Z) ? ' · Z ' + fx(p.Z) : ''}</span><button class="btn sec" style="min-height:34px;padding:4px 10px" data-esed="${i}" title="Editar">✎</button><button class="btn sec" style="min-height:34px;padding:4px 10px" data-esbor="${i}">✕</button></div>`).join('') : '<p class="note">Esta carpeta está vacía.</p>') : '';
   esPintarPuntos();
 }
 const esCoincide = (p, q) => !q || String(p.n).toLowerCase().replace(/\s+/g, '').includes(q.toLowerCase().replace(/\s+/g, ''));
@@ -6349,16 +6349,28 @@ $('esRes').addEventListener('click', e => { const b = e.target.closest('[data-es
 $('esLimpiar').addEventListener('click', () => { esObs = []; $('esApMsg').innerHTML = ''; $('esMsg').innerHTML = ''; esCalcular(); });
 $('esAplicar').addEventListener('click', esAplicar);
 // carpetas
-$('esCSel').addEventListener('change', () => { $('esCarp').value = $('esCSel').value; cfg.esCarp = $('esCarp').value; guardarCfg(); esPintarCarpetas(); });
+$('esCSel').addEventListener('change', () => { esEditando = null; $('esPAdd').textContent = '+ Agregar punto'; $('esCarp').value = $('esCSel').value; cfg.esCarp = $('esCarp').value; guardarCfg(); esPintarCarpetas(); });
 $('esCNueva').addEventListener('click', () => { const n = ($('esCNom').value.trim() && !esCarpeta($('esCSel').value)) ? $('esCNom').value.trim() : prompt('Nombre de la carpeta nueva (ej. Estación Bocaná):'); if (!n) return; const c = { id: 'c' + Date.now().toString(36), nombre: n.trim(), pts: [] }; ESC.carpetas.push(c); esGuardarC(); $('esCSel').innerHTML += `<option value="${c.id}"></option>`; $('esCSel').value = c.id; $('esCarp').innerHTML += `<option value="${c.id}"></option>`; $('esCarp').value = c.id; cfg.esCarp = c.id; guardarCfg(); esPintarCarpetas(); $('esCMsg').innerHTML = `<div class="msg ok">Carpeta «${esc(c.nombre)}» creada. Agrega puntos a mano o desde un archivo.</div>`; });
 $('esCRen').addEventListener('click', () => { const c = esCarpeta($('esCSel').value), n = $('esCNom').value.trim(); if (!c || !n) return; c.nombre = n; esGuardarC(); esPintarCarpetas(); });
 $('esCBor').addEventListener('click', () => { const c = esCarpeta($('esCSel').value); if (!c || !confirm(`¿Borrar la carpeta «${c.nombre}» con sus ${c.pts.length} puntos?`)) return; ESC.carpetas = ESC.carpetas.filter(x => x !== c); esGuardarC(); esPintarCarpetas(); esCalcular(); });
+let esEditando = null; // índice del punto que se está editando en la carpeta
+$('esCLista').addEventListener('click', e => {
+  const ed = e.target.closest('[data-esed]'); if (!ed) return; const c = esCarpeta($('esCSel').value); if (!c) return;
+  const i = +ed.dataset.esed, p = c.pts[i]; esEditando = i;
+  const sv = v => String(v).replace('.', ','); $('esPN').value = p.n; $('esPE').value = sv(p.E); $('esPNo').value = sv(p.N); $('esPZ').value = Number.isFinite(p.Z) ? sv(p.Z) : '';
+  $('esPAdd').textContent = '✔ Guardar cambios del punto ' + p.n; $('esPN').scrollIntoView({ block: 'center' }); $('esPN').focus();
+  $('esCMsg').innerHTML = `<div class="msg ok">Editando ${esc(p.n)}: cambia lo que necesites y toca «Guardar cambios».</div>`;
+});
 $('esCLista').addEventListener('click', e => { const b = e.target.closest('[data-esbor]'); if (!b) return; const c = esCarpeta($('esCSel').value); if (!c) return; const p = c.pts[+b.dataset.esbor]; if (!confirm(`¿Borrar el punto ${p.n}?`)) return; c.pts.splice(+b.dataset.esbor, 1); esGuardarC(); esPintarCarpetas(); });
 $('esPAdd').addEventListener('click', () => {
   const c = esCarpeta($('esCSel').value); if (!c) { $('esCMsg').innerHTML = '<div class="msg err">Primero crea o elige una carpeta.</div>'; return; }
   const p = { n: $('esPN').value.trim(), E: num($('esPE').value), N: num($('esPNo').value), Z: num($('esPZ').value) };
   if (!p.n || !Number.isFinite(p.E) || !Number.isFinite(p.N)) { $('esCMsg').innerHTML = '<div class="msg err">Escribe nombre, Este y Norte (la cota es opcional).</div>'; return; }
-  const i = c.pts.findIndex(q => q.n === p.n); if (i >= 0) c.pts[i] = p; else c.pts.push(p); esGuardarC();
+  const viejo = esEditando != null ? c.pts[esEditando] : null; if (viejo && Number.isFinite(viejo.d) === false && viejo.d) p.d = viejo.d;
+  let i = esEditando != null && c.pts[esEditando] ? esEditando : c.pts.findIndex(q => q.n === p.n);
+  const otro = c.pts.findIndex((q, k) => q.n === p.n && k !== i); if (esEditando != null && otro >= 0 && !confirm(`Ya hay otro punto llamado ${p.n}. ¿Reemplazarlo con este?`)) return;
+  if (esEditando != null && otro >= 0) { c.pts.splice(otro, 1); if (otro < i) i--; }
+  if (i >= 0) c.pts[i] = p; else c.pts.push(p); esGuardarC(); esEditando = null; $('esPAdd').textContent = '+ Agregar punto';
   ['esPN', 'esPE', 'esPNo', 'esPZ'].forEach(k => $(k).value = ''); esPintarCarpetas(); $('esCMsg').innerHTML = `<div class="msg ok">Punto ${esc(p.n)} ${i >= 0 ? 'actualizado' : 'agregado'}.</div>`;
 });
 $('esFile').addEventListener('change', async ev => {
