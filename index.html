@@ -2408,7 +2408,7 @@ function cotasGrupo(g, p) { // todas las cotas útiles de un punto del grupo
   return L;
 }
 const tolCfg = () => (Number.isFinite(cfg.tol) ? cfg.tol : 0.01);
-const tolDe = (v) => { const t = Math.abs(num(v)); return Number.isFinite(t) ? t : tolCfg(); };
+const tolDe = (v) => { if (!String(v ?? '').trim()) return 0; /* sin tolerancia: casilla vacía = 0 */ const t = Math.abs(num(v)); return Number.isFinite(t) ? t : tolCfg(); };
 const enTol = (d, tol) => Math.round(Math.abs(d) * 1000) / 1000 <= tol + 1e-9; // al milímetro
 function htmlCotas(L, zMed, titulo) {
   if (!L.length) return '';
@@ -3472,7 +3472,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.85 · 21-dic-2026';
+const VERSION_APP = '2.86 · 21-dic-2026';
 /* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
 (() => {
   const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
@@ -3524,7 +3524,7 @@ $('ajRest').addEventListener('click', () => { cfg.color = '#d6127e'; cfg.cabeza 
 $('ajLetra').addEventListener('input', () => { cfg.letra = +$('ajLetra').value; $('ajLetraV').textContent = cfg.letra + ' %'; });
 $('ajLetra').addEventListener('change', () => { guardarCfg(); aplicarCfg(); });
 $('ajDec').addEventListener('change', () => { cfg.dec = +$('ajDec').value; guardarCfg(); aplicarCfg(); });
-$('ajTol').addEventListener('change', () => { const t = Math.abs(num($('ajTol').value)); if (Number.isFinite(t)) { cfg.tol = t; guardarCfg(); $('tol').value = String(t).replace('.', ','); } });
+$('ajTol').addEventListener('change', () => { const t = String($('ajTol').value).trim() ? Math.abs(num($('ajTol').value)) : 0; if (Number.isFinite(t)) { cfg.tol = t; guardarCfg(); $('tol').value = String(t).replace('.', ','); } });
 $('ajVib').addEventListener('change', () => { cfg.vib = $('ajVib').checked; guardarCfg(); });
 $('ajGuardarCods').addEventListener('click', () => { cfg.cods = $('ajCods').value.trim(); guardarCfg(); pintarLev(); $('ajGuardarCods').textContent = 'Guardado ✓'; setTimeout(() => { $('ajGuardarCods').textContent = 'Guardar códigos'; }, 1500); });
 
