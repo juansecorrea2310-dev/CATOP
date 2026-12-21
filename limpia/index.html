@@ -193,6 +193,7 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
  <button class="dcard" data-go="t:plano"><span class="dic" style="background:#37474f"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 4h18v16H3z M3 9h7v11 M14 4v6h7 M10 14h4" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Planos DXF</b><small>Ver planos de AutoCAD, medir y replantear</small></span></button>
  <button class="dcard" data-go="t:tunel"><span class="dic" style="background:#6d4c41"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 21V11a9 9 0 0 1 18 0v10M7 21v-9a5 5 0 0 1 10 0v9M3 21h18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Túneles</b><small>Secciones, viga base y excavación</small></span></button>
  <button class="dcard" data-go="t:pilote"><span class="dic" style="background:#5e35b1"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 12L18 6" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 1.6"/><path d="M10.5 12h3M12 10.5v3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="18" cy="6" r="2" fill="#fff"/><circle cx="3.5" cy="12" r="1.4" fill="#fff"/><circle cx="14.5" cy="20.1" r="1.4" fill="#fff"/></svg></span><span><b>Centro de pilote</b><small>Mide en cualquier parte del borde y te dice a cuánto estás del centro</small></span></button>
+ <button class="dcard" data-go="t:estacionar"><span class="dic" style="background:#455a64"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3v7M7 21l5-11 5 11M5 21h14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="2" width="6" height="4" rx="1" fill="#fff"/></svg></span><span><b>Estacionar</b><small>Armar y orientar la estación: punto conocido, estación libre o ajustar cota</small></span></button>
  <button class="dcard" data-go="t:gps"><span class="dic" style="background:#00897b"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 22s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg></span><span><b>GPS y navegación</b><small>Coordenadas y cota en vivo, ir a un punto, levantar con GPS o receptor RTK</small></span></button>
  <button class="dcard" data-go="t:terreno"><span class="dic" style="background:#8d6e63"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M2 18l5-7 4 4 4-6 7 9z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M2 21h20" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Terreno y volúmenes</b><small>Corte, lleno, chaflanes y masas sobre tu proyecto</small></span></button>
  <button class="dcard" data-go="t:herr"><span class="dic" style="background:#00897b"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 4h6zM21 12l-4-3v6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.5" fill="#fff"/></svg></span><span><b>Coordenadas</b><small>Convertir, distancia y azimut, punto por ángulo y distancia</small></span></button>
@@ -490,6 +491,53 @@ body{font-family:var(--font,Overpass),system-ui,sans-serif}
   <div class="btns"><button class="btn" id="hrOk">Calcular punto</button><button class="btn sec" id="hrRep">Replantear este punto</button></div>
   <div id="hrRes"></div><div class="fig wide hide" id="fHerrR" style="margin-top:10px;min-height:200px"></div>
  </div>
+</section>
+<section id="t-estacionar" class="hide">
+ <button class="btn sec dback" data-go="t:inicio">‹ Inicio</button><h2 style="margin:10px 0">Estacionar</h2>
+ <div id="esActiva"></div>
+ <div class="grid2">
+  <div class="card">
+   <h3 style="margin-top:0">1. Datos de la estación</h3>
+   <label for="esMet">¿Cómo vas a estacionar?</label>
+   <select id="esMet"><option value="conocido">Punto conocido + vista atrás</option><option value="libre">Estación libre (bisección)</option><option value="cota">Ajustar solo la cota (BM / punto de cota conocida)</option></select>
+   <p class="note" id="esMetNota"></p>
+   <div class="row"><div><label for="esCarp">Carpeta de puntos</label><select id="esCarp"></select></div><div><label for="esBus">Buscar punto por nombre</label><input id="esBus" type="search" placeholder="Ej. GPS-3, BM…" autocomplete="off"></div></div>
+   <div id="esStBox">
+    <label for="esSt">Punto de estación (donde está armado el equipo)</label><select id="esSt"></select>
+    <div class="row hide" id="esStMano"><div><label for="esStE">Este</label><input id="esStE" inputmode="decimal"></div><div><label for="esStN">Norte</label><input id="esStN" inputmode="decimal"></div><div><label for="esStZ">Cota</label><input id="esStZ" inputmode="decimal"></div></div>
+   </div>
+   <div class="row"><div><label for="esHi">Altura del instrumento (m)</label><input id="esHi" inputmode="decimal" value="0"></div><div><label for="esHr">Altura del prisma (m)</label><input id="esHr" inputmode="decimal" value="0"></div></div>
+   <div id="esVaBox">
+    <label for="esVa">Vista atrás (punto al que orientas)</label><select id="esVa"></select>
+    <div class="row hide" id="esVaMano"><div><label for="esVaE">Este</label><input id="esVaE" inputmode="decimal"></div><div><label for="esVaN">Norte</label><input id="esVaN" inputmode="decimal"></div><div><label for="esVaZ">Cota (opcional)</label><input id="esVaZ" inputmode="decimal"></div></div>
+    <div class="hide" id="esVaAzBox"><label for="esVaAz">Azimut a la vista atrás (grados, ej. 123,4530 o 123°45'30")</label><input id="esVaAz"></div>
+   </div>
+   <div id="esObsBox" class="hide">
+    <label for="esObsP">Punto conocido a medir</label><select id="esObsP"></select>
+   </div>
+   <div class="btns" style="margin-top:12px"><button class="btn" id="esMedir">📡 Medir</button><button class="btn sec" id="esMano">Escribir la medida a mano</button></div>
+   <div class="hide" id="esManoBox"><div class="row"><div><label for="esMHz">Ángulo Hz (grados)</label><input id="esMHz"></div><div><label for="esMV">Cenital V (grados)</label><input id="esMV" value="90"></div><div><label for="esMSd">Distancia inclinada (m)</label><input id="esMSd" inputmode="decimal"></div></div><button class="btn sec" id="esManoOk" style="margin-top:8px">Agregar esta medida</button></div>
+   <div id="esMsg"></div>
+  </div>
+  <div class="card">
+   <h3 style="margin-top:0">2. Resultado</h3>
+   <div id="esRes"><p class="note">Elige el método y mide.</p></div>
+   <div class="btns" style="margin-top:12px"><button class="btn" id="esAplicar" disabled>✔ Estacionar</button><button class="btn sec" id="esLimpiar">Empezar de nuevo</button></div>
+   <div id="esApMsg"></div>
+  </div>
+ </div>
+ <details class="card" id="esCarpBox" style="margin-top:12px"><summary><b>Carpetas de puntos</b> <small class="note">(puntos de armado y de control: Bocaná, Chivo…)</small></summary>
+  <div class="row" style="margin-top:10px"><div><label for="esCSel">Carpeta</label><select id="esCSel"></select></div><div><label for="esCNom">Nombre de la carpeta</label><input id="esCNom" placeholder="Ej. Estación Bocaná"></div></div>
+  <div class="btns" style="margin-top:8px"><button class="btn sec" id="esCNueva">+ Carpeta nueva</button><button class="btn sec" id="esCRen">Renombrar</button><button class="btn sec" id="esCBor">Borrar carpeta</button></div>
+  <div class="lbl" style="margin-top:14px">Agregar un punto a mano</div>
+  <div class="row"><div><label for="esPN">Nombre</label><input id="esPN" placeholder="Ej. GPS-3"></div><div><label for="esPE">Este</label><input id="esPE" inputmode="decimal"></div><div><label for="esPNo">Norte</label><input id="esPNo" inputmode="decimal"></div><div><label for="esPZ">Cota</label><input id="esPZ" inputmode="decimal"></div></div>
+  <button class="btn sec" id="esPAdd" style="margin-top:8px">+ Agregar punto</button>
+  <div class="lbl" style="margin-top:14px">O cargarlos de un archivo (TXT, CSV o Excel)</div>
+  <div class="row"><div><label for="esFOrd">Orden de las columnas</label><select id="esFOrd"><option value="PNEZ">Punto, Norte, Este, Cota (PNEZD, Civil 3D)</option><option value="PENZ">Punto, Este, Norte, Cota (PENZD)</option><option value="NEZ">Norte, Este, Cota (sin nombre)</option><option value="ENZ">Este, Norte, Cota (sin nombre)</option></select></div><div><label for="esFile">Archivo</label><input type="file" id="esFile" accept=".txt,.csv,.xlsx,.xls,.pnezd,.penzd"></div></div>
+  <div id="esCMsg"></div>
+  <label for="esCBus" style="margin-top:12px">Buscar en la carpeta</label><input id="esCBus" type="search" placeholder="Nombre del punto" autocomplete="off">
+  <div id="esCLista" style="margin-top:10px"></div>
+ </details>
 </section>
 <section id="t-pilote" class="hide">
  <button class="btn sec dback" data-go="t:inicio">‹ Inicio</button><h2 style="margin:10px 0">Centro de pilote</h2>
@@ -3398,7 +3446,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.81 · 21-dic-2026';
+const VERSION_APP = '2.82 · 21-dic-2026';
 /* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
 (() => {
   const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
@@ -3455,9 +3503,9 @@ $('ajVib').addEventListener('change', () => { cfg.vib = $('ajVib').checked; guar
 $('ajGuardarCods').addEventListener('click', () => { cfg.cods = $('ajCods').value.trim(); guardarCfg(); pintarLev(); $('ajGuardarCods').textContent = 'Guardado ✓'; setTimeout(() => { $('ajGuardarCods').textContent = 'Guardar códigos'; }, 1500); });
 
 /* navegación */
-const SECS = ['inicio', 'vias', 'puentes', 'medir', 'replantear', 'cartera', 'dovelas', 'tunel', 'mapa', 'plano', 'herr', 'pilote', 'terreno', 'gps', 'levantar', 'archivos', 'ajustes'];
+const SECS = ['inicio', 'vias', 'puentes', 'medir', 'replantear', 'cartera', 'dovelas', 'tunel', 'mapa', 'plano', 'herr', 'pilote', 'estacionar', 'terreno', 'gps', 'levantar', 'archivos', 'ajustes'];
 const BNAV = { medir: 'medir', levantar: 'levantar', archivos: 'archivos', ajustes: 'ajustes' };
-const NOMT = { lb: 'Línea base', gps: 'GPS y navegación', terreno: 'Terreno y volúmenes', pilote: 'Centro de pilote', medir: '¿Dónde estoy?', replantear: 'Replantear', cartera: 'Cartera', dovelas: 'Dovelas', tunel: 'Túnel', levantar: 'Levantamiento' };
+const NOMT = { estacionar: 'Estacionar', lb: 'Línea base', gps: 'GPS y navegación', terreno: 'Terreno y volúmenes', pilote: 'Centro de pilote', medir: '¿Dónde estoy?', replantear: 'Replantear', cartera: 'Cartera', dovelas: 'Dovelas', tunel: 'Túnel', levantar: 'Levantamiento' };
 ir = t => {
   salirLB();
   if (navListo && !navBloq) { const a = SECS.find(x => !$('t-' + x).classList.contains('hide')); if (a && a !== t) { NAVP.push(a); if (NAVP.length > 30) NAVP.shift(); } if (t === 'inicio') NAVP.length = 0; navGuardia(); }
@@ -3472,6 +3520,7 @@ ir = t => {
   if (t === 'mapa') abrirMapa();
   if (t === 'plano') abrirPlano();
   if (t === 'pilote') piAbrir();
+  if (t === 'estacionar') esInit();
   if (t === 'terreno') trAbrir();
   if (t === 'gps') gpsAbrir();
   if (t === 'herr') abrirHerr();
@@ -3958,7 +4007,7 @@ function estPruebaMsg(h) { $('estPrueba').innerHTML = h; }
 function esperar(f, ms) { return new Promise(res => { const t = setTimeout(() => { estEspera = null; res(null); }, ms); estEspera = l => { if (f(l)) { clearTimeout(t); estEspera = null; res(l); return true; } return false; }; }); }
 function leerGeoCOMCoord(l) { const m = l.match(/^%R1P,\d+,\d+(?:,\d+)?:(-?\d+),([-\d.eE+]+),([-\d.eE+]+),([-\d.eE+]+)/); if (!m) return null; return { rc: +m[1], E: +m[2], N: +m[3], Z: +m[4] }; }
 
-const ESTSEC = ['medir', 'levantar', 'replantear', 'tunel', 'plano', 'pilote'];
+const ESTSEC = ['medir', 'levantar', 'replantear', 'tunel', 'plano', 'pilote'];  // (Estacionar tiene su propio botón)
 function estFab() { const b = $('estFab'); if (b) b.classList.toggle('hide', !(estPort && ESTSEC.includes(secActual()))); const g = $('rGiroBox'); if (g) g.classList.toggle('hide', !estPort); }
 let estMidiendo = false;
 async function estMedir(prueba) { // pide una medida a la estación; devuelve {E,N,Z,sd?} o lanza error
@@ -3967,6 +4016,7 @@ async function estMedir(prueba) { // pide una medida a la estación; devuelve {E
     await estEnviar('%R1Q,2008:1,1\r\n'); const a = await esperar(l => /^%R1P/.test(l), 10000);
     if (a) {
       const rc0 = +(a.match(/:(-?\d+)/) || [0, 0])[1];
+      if (EST && !EST.enEquipo) { const r = await gcPedir('2108:5000,1', 9000); if (r[0] && r[0] !== 1283) throw new Error(GCERR[r[0]] || `La estación no pudo medir (código ${r[0]}). Revisa que vea el prisma.`); estProto = 'geocom'; return esCoord(r[1], r[2], r[3]); }
       await estEnviar('%R1Q,2082:3000,1\r\n'); const l = await esperar(l => /^%R1P/.test(l), 6000), c = l && leerGeoCOMCoord(l);
       if (c) { estProto = 'geocom'; if (c.rc !== 0) throw new Error(GCERR[c.rc] || `La estación no pudo medir (código ${c.rc}${rc0 ? ', ' + rc0 : ''}). Revisa que vea el prisma.`);
         try { await estEnviar('%R1Q,2009:\r\n'); const ls = await esperar(l => /^%R1P/.test(l), 2500), st = ls && leerGeoCOMCoord(ls); if (st && st.rc === 0 && (st.E || st.N)) { c.E0 = st.E; c.N0 = st.N; } } catch (e) {}
@@ -3977,7 +4027,9 @@ async function estMedir(prueba) { // pide una medida a la estación; devuelve {E
   await estEnviar('GET/M/WI11/WI21/WI22/WI31/WI81/WI82/WI83\r\n'); const l = await esperar(l => /^\*?11|^\*?21|^@/.test(l.trim()), 10000);
   if (!l) throw new Error('La estación no respondió a la orden de medir.');
   if (/^@/.test(l.trim())) throw new Error(`La estación respondió con error ${l.trim()}.`);
-  const g = leerGSI(l); if (!g || !Number.isFinite(g.E)) throw new Error('Llegó la medida pero sin coordenadas. Revisa que la estación esté orientada.');
+  const g = leerGSI(l);
+  if (g && EST && !EST.enEquipo && Number.isFinite(g.hz) && Number.isFinite(g.sd)) { estProto = 'gsi'; return { ...esCoord(g.hz * RAD, Number.isFinite(g.v) ? g.v * RAD : Math.PI / 2, g.sd), pt: g.pt, cod: g.cod }; }
+  if (!g || !Number.isFinite(g.E)) throw new Error('Llegó la medida pero sin coordenadas. Revisa que la estación esté orientada.');
   estProto = 'gsi'; return g;
 }
 const GCERR = { 1283: 'Medida con precisión no garantizada.', 1284: 'Ángulos medidos pero sin distancia.', 1285: 'No midió distancia: revisa que el prisma esté a la vista.', 1288: 'No midió distancia: revisa el prisma.', 1290: 'Sin distancia válida: vuelve a medir.', 1292: 'Sin distancia válida: vuelve a medir.' };
@@ -4019,7 +4071,8 @@ function estRecibir(linea) {
   estLog('← ' + linea.trim());
   if (estEspera && estEspera(linea)) return;
   if (/^%R1P|^@/.test(linea.trim()) || enPrueba()) return;
-  const g = leerGSI(linea); if (!g) { estAvisar('Llegó algo de la estación que no entiendo. Copia el registro en Ajustes y mándamelo.', false); return; }
+  let g = leerGSI(linea); if (!g) { estAvisar('Llegó algo de la estación que no entiendo. Copia el registro en Ajustes y mándamelo.', false); return; }
+  if (EST && !EST.enEquipo && Number.isFinite(g.hz) && Number.isFinite(g.sd)) g = { ...g, ...esCoord(g.hz * RAD, Number.isFinite(g.v) ? g.v * RAD : Math.PI / 2, g.sd) };
   estRuta(g);
 }
 // posición de la estación a partir de la medida (coordenadas del punto menos el vector medido), o de las palabras 84/85
@@ -6075,6 +6128,253 @@ $('iaMsgs').addEventListener('click', ev => {
 });
 $('iaEnviar').addEventListener('click', enviarIA);
 $('iaTxt').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviarIA(); } });
+
+/* ---------- ESTACIONAR: carpetas de puntos, punto conocido + vista atrás, estación libre y ajuste de cota ---------- */
+const ESK = 'catop.carpetasPts', ESTK = 'catop.estacionApp';
+let ESC = (() => { try { return JSON.parse(localStorage.getItem(ESK)) || { carpetas: [] }; } catch (e) { return { carpetas: [] }; } })();
+let EST = (() => { try { return JSON.parse(localStorage.getItem(ESTK)) || null; } catch (e) { return null; } })(); // estación que usa CaTop para calcular
+let esObs = [];          // medidas de la sesión: { p (punto conocido o null), hz, v, sd } en radianes y metros
+const esGuardarC = () => { try { localStorage.setItem(ESK, JSON.stringify(ESC)); } catch (e) {} };
+const esGuardarE = () => { try { if (EST) localStorage.setItem(ESTK, JSON.stringify(EST)); else localStorage.removeItem(ESTK); } catch (e) {} };
+const RAD = Math.PI / 180, DOSPI = 2 * Math.PI;
+const norm2pi = a => ((a % DOSPI) + DOSPI) % DOSPI;
+const gms = r => { let d = norm2pi(r) / RAD, g = Math.floor(d), m = Math.floor((d - g) * 60), s = ((d - g) * 60 - m) * 60; if (s >= 59.95) { s = 0; m++; } if (m >= 60) { m = 0; g++; } return `${g}° ${String(m).padStart(2, '0')}' ${s.toFixed(1).padStart(4, '0').replace('.', ',')}"`; };
+function leerAngulo(t) { // "123,4530" grados decimales o 123°45'30"
+  t = String(t || '').trim(); if (!t) return NaN;
+  const m = t.match(/^(-?\d+)\s*[°ºd]\s*(\d+(?:[.,]\d+)?)?\s*['′m]?\s*(\d+(?:[.,]\d+)?)?/);
+  if (m && /[°ºd]/.test(t)) return (+m[1] + (m[2] ? num(m[2]) / 60 : 0) + (m[3] ? num(m[3]) / 3600 : 0)) * RAD;
+  return num(t) * RAD;
+}
+const esCarpeta = id => ESC.carpetas.find(c => c.id === id);
+function esPuntosCarp() { const c = esCarpeta($('esCarp').value); return c ? c.pts : []; }
+function esPintarCarpetas() {
+  const ops = ESC.carpetas.map(c => `<option value="${c.id}">${esc(c.nombre)} (${c.pts.length})</option>`).join('');
+  const a = $('esCarp').value, b = $('esCSel').value;
+  $('esCarp').innerHTML = ops || '<option value="">— crea una carpeta abajo —</option>'; $('esCSel').innerHTML = ops || '<option value="">— sin carpetas —</option>';
+  if (esCarpeta(a)) $('esCarp').value = a; else if (cfg.esCarp && esCarpeta(cfg.esCarp)) $('esCarp').value = cfg.esCarp;
+  if (esCarpeta(b)) $('esCSel').value = b; else $('esCSel').value = $('esCarp').value;
+  const c = esCarpeta($('esCSel').value); $('esCNom').value = c ? c.nombre : '';
+  $('esCLista').innerHTML = c ? (c.pts.length ? `<div class="note">${c.pts.length} puntos en «${esc(c.nombre)}»</div>` + c.pts.map((p, i) => !esCoincide(p, $('esCBus').value.trim()) ? '' : `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><b style="min-width:70px">${esc(p.n)}</b><span style="flex:1;font-size:14px">E ${fx(p.E)} · N ${fx(p.N)}${Number.isFinite(p.Z) ? ' · Z ' + fx(p.Z) : ''}</span><button class="btn sec" style="min-height:34px;padding:4px 10px" data-esbor="${i}">✕</button></div>`).join('') : '<p class="note">Esta carpeta está vacía.</p>') : '';
+  esPintarPuntos();
+}
+const esCoincide = (p, q) => !q || String(p.n).toLowerCase().replace(/\s+/g, '').includes(q.toLowerCase().replace(/\s+/g, ''));
+function esOpciones(sel, conMano, conAz) {
+  const v = sel.value, pts = esPuntosCarp(), q = $('esBus').value.trim();
+  sel.innerHTML = pts.map((p, i) => [p, i]).filter(([p]) => esCoincide(p, q)).map(([p, i]) => `<option value="${i}">${esc(p.n)} · E ${fx(p.E, 3)} · N ${fx(p.N, 3)}${Number.isFinite(p.Z) ? ' · Z ' + fx(p.Z, 3) : ''}</option>`).join('')
+    + (conMano ? '<option value="mano">✎ Escribir coordenadas a mano</option>' : '') + (conAz ? '<option value="az">∠ Orientar con un azimut</option>' : '');
+  if ([...sel.options].some(o => o.value === v)) sel.value = v;
+  else if (q && sel.options.length && sel.options[0].value !== 'mano') sel.value = sel.options[0].value; // el primero que coincide
+}
+function esPintarPuntos() {
+  esOpciones($('esSt'), true, false); esOpciones($('esVa'), true, true); esOpciones($('esObsP'), false, false);
+  $('esStMano').classList.toggle('hide', $('esSt').value !== 'mano');
+  $('esVaMano').classList.toggle('hide', $('esVa').value !== 'mano'); $('esVaAzBox').classList.toggle('hide', $('esVa').value !== 'az');
+}
+function esPunto(sel, pre) { // {n,E,N,Z} del select (o de los campos a mano)
+  const v = $(sel).value; if (v === 'mano') return { n: 'a mano', E: num($(pre + 'E').value), N: num($(pre + 'N').value), Z: num($(pre + 'Z').value) };
+  if (v === 'az') return null; return esPuntosCarp()[+v] || null;
+}
+const NOTAS_MET = {
+  conocido: 'Armas sobre un punto de la carpeta y mides a la vista atrás. CaTop calcula el azimut, compara la distancia (y la cota si la tiene) y orienta el equipo.',
+  libre: 'Armas donde quieras y mides 2 o más puntos conocidos de la carpeta. CaTop calcula dónde estás y te muestra el error de cada punto. Mejor 3 o más, bien repartidos.',
+  cota: 'Con el equipo ya estacionado y orientado, mide uno o varios puntos de cota conocida (BM). CaTop corrige solo la cota de la estación; no toca el Este, el Norte ni la orientación.',
+};
+function esMetodo() {
+  const m = $('esMet').value; $('esMetNota').textContent = NOTAS_MET[m];
+  $('esStBox').classList.toggle('hide', m !== 'conocido'); $('esVaBox').classList.toggle('hide', m !== 'conocido');
+  $('esObsBox').classList.toggle('hide', m === 'conocido');
+  $('esMedir').textContent = m === 'conocido' ? '📡 Medir la vista atrás' : '📡 Medir este punto';
+  esCalcular();
+}
+// medida cruda: Hz, V (rad) y distancia inclinada
+async function estMedirCrudo() {
+  if (!estPort) throw new Error('La estación no está conectada (Ajustes → Estación total).');
+  if (estProto !== 'gsi') {
+    try {
+      await gcPedir('2008:1,1', 12000);
+      const r = await gcPedir('2108:5000,1', 9000);
+      if (r[0] && r[0] !== 1283) throw new Error(GCERR[r[0]] || `La estación no pudo medir (código ${r[0]}). Revisa que vea el prisma.`);
+      estProto = 'geocom'; return { hz: r[1], v: r[2], sd: r[3] };
+    } catch (e) { if (estProto === 'geocom' || !/no respondió/.test(e.message)) throw e; }
+  }
+  await estEnviar('GET/M/WI21/WI22/WI31\r\n'); const l = await esperar(x => /^\*?21|^@/.test(x.trim()), 12000);
+  if (!l) throw new Error('La estación no respondió a la orden de medir.');
+  if (/^@/.test(l.trim())) throw new Error(`La estación respondió con error ${l.trim()}.`);
+  const g = leerGSI(l); if (!g || !Number.isFinite(g.hz) || !Number.isFinite(g.sd)) throw new Error('Llegó la medida pero sin ángulo o sin distancia.');
+  estProto = 'gsi'; return { hz: g.hz * RAD, v: Number.isFinite(g.v) ? g.v * RAD : Math.PI / 2, sd: g.sd };
+}
+const esHi = () => num($('esHi').value) || 0, esHr = () => num($('esHr').value) || 0;
+function esAgregar(o) {
+  const m = $('esMet').value;
+  if (m === 'conocido') esObs = [{ ...o, p: null }];
+  else { const p = esPuntosCarp()[+$('esObsP').value]; if (!p) throw new Error('Elige el punto conocido que mediste.'); if (m === 'cota' && !Number.isFinite(p.Z)) throw new Error(`El punto ${p.n} no tiene cota.`); esObs = esObs.filter(x => x.p.n !== p.n); esObs.push({ ...o, p }); const s = $('esObsP'); if (s.selectedIndex < s.options.length - 1) s.selectedIndex++; }
+  esCalcular();
+}
+let esCalc = null;
+function esCalcular() {
+  const m = $('esMet').value, r = $('esRes'), hi = esHi(), hr = esHr(); esCalc = null; $('esAplicar').disabled = true;
+  const fila = (a, b) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)"><span>${a}</span><b style="text-align:right">${b}</b></div>`;
+  const hdDe = o => o.sd * Math.sin(o.v), dzDe = o => o.sd * Math.cos(o.v);
+  if (m === 'conocido') {
+    const st = esPunto('esSt', 'esSt'), va = esPunto('esVa', 'esVa');
+    if (!st || !Number.isFinite(st.E) || !Number.isFinite(st.N)) { r.innerHTML = '<p class="note">Elige o escribe el punto de estación.</p>'; return; }
+    let az = NaN, hdC = NaN; if ($('esVa').value === 'az') az = leerAngulo($('esVaAz').value); else if (va && Number.isFinite(va.E)) { az = norm2pi(Math.atan2(va.E - st.E, va.N - st.N)); hdC = Math.hypot(va.E - st.E, va.N - st.N); }
+    if (!Number.isFinite(az)) { r.innerHTML = '<p class="note">Elige la vista atrás (punto o azimut).</p>'; return; }
+    let h = fila('Estación', `${esc(st.n)} · E ${fx(st.E)} · N ${fx(st.N)}${Number.isFinite(st.Z) ? ' · Z ' + fx(st.Z) : ''}`) + fila('Azimut a la vista atrás', gms(az)) + (Number.isFinite(hdC) ? fila('Distancia horizontal de coordenadas', fx(hdC, 3) + ' m') : '');
+    const o = esObs[0]; let Z = st.Z;
+    if (o) {
+      const hd = hdDe(o); h += fila('Hz leído en la vista atrás', gms(o.hz)) + fila('Distancia horizontal medida', fx(hd, 3) + ' m');
+      if (Number.isFinite(hdC)) { const d = hd - hdC; h += `<div class="verd ${Math.abs(d) <= 0.02 ? 'v-nivel' : 'v-corte'}" style="margin-top:8px">${Math.abs(d) <= 0.02 ? 'DISTANCIA OK' : 'REVISA'} ${d >= 0 ? '+' : ''}${fx(d, 3)} m<small>Diferencia entre la distancia medida y la de coordenadas.${Math.abs(d) > 0.02 ? ' Revisa que sea el punto correcto, la altura y el prisma.' : ''}</small></div>`; }
+      if (va && Number.isFinite(va.Z)) {
+        if (Number.isFinite(st.Z)) { const zc = st.Z + hi + dzDe(o) - hr, d = zc - va.Z; h += fila('Cota calculada de la vista atrás', `${fx(zc, 3)} (dif. ${d >= 0 ? '+' : ''}${fx(d, 3)} m)`); }
+        else { Z = va.Z - hi - dzDe(o) + hr; h += fila('Cota de la estación (sacada de la vista atrás)', fx(Z, 3)); }
+      }
+      esCalc = { E: st.E, N: st.N, Z, hi, hr, w: norm2pi(az - o.hz), hzVa: o.hz, metodo: 'Punto ' + st.n };
+      h += fila('Corrección de orientación', gms(esCalc.w)); $('esAplicar').disabled = false;
+    } else h += '<p class="note" style="margin-top:8px">Apunta a la vista atrás y toca <b>Medir la vista atrás</b>.</p>';
+    r.innerHTML = h; return;
+  }
+  const lista = esObs.filter(o => o.p);
+  let h = lista.length ? lista.map((o, i) => fila(`${esc(o.p.n)} <button class="btn sec" style="min-height:28px;padding:2px 8px" data-esq="${i}">✕</button>`, `Hz ${gms(o.hz)} · dist. ${fx(o.sd, 3)} m`)).join('') : '<p class="note">Todavía no has medido puntos.</p>';
+  if (m === 'libre') {
+    const ok = lista.filter(o => Number.isFinite(o.p.E) && Number.isFinite(o.p.N) && o.sd > 0.3);
+    if (ok.length >= 2) {
+      // ajuste rígido (giro + traslado) por mínimos cuadrados en números complejos: N + iE
+      const loc = ok.map(o => { const hd = hdDe(o); return [hd * Math.cos(o.hz), hd * Math.sin(o.hz)]; }), con = ok.map(o => [o.p.N, o.p.E]);
+      const mL = [0, 1].map(k => loc.reduce((s, q) => s + q[k], 0) / loc.length), mC = [0, 1].map(k => con.reduce((s, q) => s + q[k], 0) / con.length);
+      let sr = 0, si = 0, ss = 0;
+      loc.forEach((q, i) => { const a = [q[0] - mL[0], q[1] - mL[1]], b = [con[i][0] - mC[0], con[i][1] - mC[1]]; sr += b[0] * a[0] + b[1] * a[1]; si += b[1] * a[0] - b[0] * a[1]; ss += a[0] * a[0] + a[1] * a[1]; });
+      const w = Math.atan2(si, sr), esc_ = Math.hypot(sr, si) / ss, c = Math.cos(w), s = Math.sin(w);
+      const N0 = mC[0] - (c * mL[0] - s * mL[1]), E0 = mC[1] - (s * mL[0] + c * mL[1]);
+      const res = loc.map((q, i) => { const n = N0 + c * q[0] - s * q[1], e = E0 + s * q[0] + c * q[1]; return { n: ok[i].p.n, dE: e - ok[i].p.E, dN: n - ok[i].p.N }; });
+      const zs = ok.filter(o => Number.isFinite(o.p.Z)).map(o => o.p.Z - hi - dzDe(o) + hr), Z = zs.length ? zs.reduce((a, b) => a + b, 0) / zs.length : NaN;
+      const peor = Math.max(...res.map(x => Math.hypot(x.dE, x.dN)));
+      h += `<div class="verd ${peor <= 0.02 ? 'v-nivel' : 'v-corte'}" style="margin-top:8px">${peor <= 0.02 ? 'ESTACIÓN LIBRE OK' : 'REVISA'} · error máx. ${fx(peor, 3)} m<small>${ok.length === 2 ? 'Con 2 puntos el error solo muestra la diferencia de distancias: mide un tercero para comprobar.' : 'Error de cada punto frente a su coordenada conocida.'}</small></div>`;
+      h += fila('Estación calculada', `E ${fx(E0, 3)} · N ${fx(N0, 3)}${Number.isFinite(Z) ? ' · Z ' + fx(Z, 3) : ''}`) + fila('Escala (informativa)', fx(esc_, 6));
+      h += res.map(x => fila('Error en ' + esc(x.n), `E ${x.dE >= 0 ? '+' : ''}${fx(x.dE, 3)} · N ${x.dN >= 0 ? '+' : ''}${fx(x.dN, 3)}`)).join('');
+      if (zs.length > 1) h += fila('Cotas: diferencia máx. entre puntos', fx(Math.max(...zs) - Math.min(...zs), 3) + ' m');
+      esCalc = { E: E0, N: N0, Z, hi, hr, w: norm2pi(w), metodo: `Estación libre (${ok.length} puntos)` }; $('esAplicar').disabled = false;
+    } else h += '<p class="note" style="margin-top:8px">Mide al menos 2 puntos conocidos (mejor 3).</p>';
+  } else { // cota
+    const zs = lista.map(o => o.p.Z - hi - dzDe(o) + hr);
+    if (zs.length) {
+      const Z = zs.reduce((a, b) => a + b, 0) / zs.length;
+      h += lista.map((o, i) => fila(`Cota de estación según ${esc(o.p.n)}`, fx(zs[i], 3) + (zs.length > 1 ? ` (${zs[i] - Z >= 0 ? '+' : ''}${fx(zs[i] - Z, 3)})` : ''))).join('');
+      h += `<div class="verd v-nivel" style="margin-top:8px">COTA DE ESTACIÓN ${fx(Z, 3)}<small>${zs.length > 1 ? 'Promedio de ' + zs.length + ' puntos.' : 'Con un solo punto; mide otro para comprobar.'} Altura instrumento ${fx(hi, 3)} m · prisma ${fx(hr, 3)} m.</small></div>`;
+      esCalc = { soloZ: true, Z, hi, hr, metodo: 'Cota con ' + zs.length + ' punto(s)' }; $('esAplicar').disabled = false;
+    }
+  }
+  r.innerHTML = h;
+}
+async function esAplicar() {
+  const c = esCalc, out = $('esApMsg'), msg = (t, ok) => { out.innerHTML = `<div class="msg ${ok ? 'ok' : 'err'}">${t}</div>`; };
+  if (!c) return; $('esAplicar').disabled = true;
+  let enEquipo = false, nota = '';
+  try {
+    if (estPort && estProto !== 'gsi') {
+      msg('Enviando la estación al equipo…', true);
+      await gcPedir('2008:3,1', 6000);                                   // borrar la distancia (lo pide el equipo)
+      if (c.soloZ) {
+        const s = await gcPedir('2009:'); if (s[0]) throw new Error(`no entregó su estación (código ${s[0]})`);
+        const r = await gcPedir(`2010:${s[1]},${s[2]},${c.Z.toFixed(4)},${c.hi.toFixed(4)}`); if (r[0]) throw new Error(`no aceptó la cota (código ${r[0]})`);
+      } else {
+        const r = await gcPedir(`2010:${c.E.toFixed(4)},${c.N.toFixed(4)},${(Number.isFinite(c.Z) ? c.Z : 0).toFixed(4)},${c.hi.toFixed(4)}`); if (r[0]) throw new Error(`no aceptó la estación (código ${r[0]})`);
+        const a = await gcPedir('2107:1'); if (a[0] && a[0] !== 1283 && a[0] !== 1284) throw new Error(`no entregó su ángulo (código ${a[0]})`);
+        const hzNuevo = norm2pi(a[1] + c.w);                              // el anteojo sigue donde se midió: su Hz pasa a ser azimut
+        const o = await gcPedir(`2113:${hzNuevo.toFixed(7)}`); if (o[0]) throw new Error(`no aceptó la orientación (código ${o[0]})`);
+      }
+      try { const h = await gcPedir(`2012:${c.hr.toFixed(4)}`); if (h[0]) nota = ' (la altura de prisma ponla en el equipo)'; } catch (e) { nota = ' (la altura de prisma ponla en el equipo)'; }
+      try { const s = await gcPedir('2009:'); if (!s[0]) nota += `<br>El equipo quedó en E ${fx(s[1])} · N ${fx(s[2])} · Z ${fx(s[3])}.`; } catch (e) {}
+      enEquipo = true;
+    }
+  } catch (e) { nota = `<br>⚠ El equipo ${esc(e.message)}; CaTop calculará las coordenadas con los ángulos y distancias que mida.`; }
+  if (c.soloZ) { EST = EST ? { ...EST, Z: c.Z, hi: c.hi, hr: c.hr } : (enEquipo ? null : null); }
+  else EST = { E: c.E, N: c.N, Z: c.Z, hi: c.hi, hr: c.hr, w: c.w, metodo: c.metodo };
+  if (EST) { EST.enEquipo = enEquipo; EST.t = Date.now(); EST.carpeta = $('esCarp').value; }
+  esGuardarE(); esPintarActiva();
+  if (enEquipo) msg(`✅ Listo: estación ${c.soloZ ? 'con la cota corregida' : 'y orientación'} enviadas al equipo${nota}`, true);
+  else if (c.soloZ && !EST) msg('No hay una estación activa en CaTop ni se pudo enviar al equipo. Estaciona primero.' + nota, false);
+  else msg(`✅ Estación activa en CaTop: ${estPort ? 'cada medida se calcula con ella' : 'conecta la estación y cada medida se calculará con ella'}.${nota}`, true);
+  $('esAplicar').disabled = false;
+  if (!c.soloZ) { try { localStorage.setItem('catop.estacionPos', JSON.stringify({ E: c.E, N: c.N, t: Date.now() })); } catch (e) {} if ($('sE') && $('sN')) { $('sE').value = fC(c.E); $('sN').value = fC(c.N); } }
+}
+function esPintarActiva() {
+  const b = $('esActiva'); if (!EST) { b.innerHTML = ''; return; }
+  b.innerHTML = `<div class="msg ok" style="margin:0 0 12px">📍 <b>Estación activa</b> (${esc(EST.metodo || '')}${EST.enEquipo ? ', también en el equipo' : ', calculada por CaTop'}): E ${fx(EST.E)} · N ${fx(EST.N)}${Number.isFinite(EST.Z) ? ' · Z ' + fx(EST.Z) : ''} · hi ${fx(EST.hi, 3)} · prisma ${fx(EST.hr, 3)} <button class="btn sec" id="esQuitar" style="min-height:30px;padding:2px 10px;margin-left:6px">Quitar</button></div>`;
+  $('esQuitar').onclick = () => { if (!confirm('¿Quitar la estación activa de CaTop? (no cambia nada en el equipo)')) return; EST = null; esGuardarE(); esPintarActiva(); };
+}
+// convierte una medida cruda en coordenadas con la estación activa de CaTop (cuando el equipo no la tiene)
+function esCoord(hz, v, sd) {
+  if (!EST || !Number.isFinite(hz) || !Number.isFinite(sd)) return null;
+  const az = hz + (EST.w || 0), hd = sd * Math.sin(v), dz = sd * Math.cos(v);
+  return { E: EST.E + hd * Math.sin(az), N: EST.N + hd * Math.cos(az), Z: Number.isFinite(EST.Z) ? EST.Z + EST.hi + dz - EST.hr : NaN, sd, E0: EST.E, N0: EST.N };
+}
+function esLeerArchivo(filas) { // filas: arreglos de celdas → puntos
+  const ord = $('esFOrd').value, out = []; let malos = 0;
+  for (const f of filas) {
+    const c = f.map(x => (x == null ? '' : String(x).trim())).filter(x => x !== '');
+    if (!c.length) continue;
+    const conNom = ord.startsWith('P'), nums = c.slice(conNom ? 1 : 0).map(num);
+    if (nums.length < 2 || !Number.isFinite(nums[0]) || !Number.isFinite(nums[1])) { malos++; continue; }
+    const k = ord.replace('P', ''), p = { n: conNom ? c[0] : 'P' + (out.length + 1) };
+    p[k[0]] = nums[0]; p[k[1]] = nums[1]; p.Z = Number.isFinite(nums[2]) ? nums[2] : NaN;
+    if (c.length > (conNom ? 4 : 3)) p.d = c.slice(conNom ? 4 : 3).join(' ');
+    out.push(p);
+  }
+  return { pts: out, malos };
+}
+function esInit() {
+  esPintarCarpetas(); esMetodo(); esPintarActiva();
+  if (cfg.esHi != null) $('esHi').value = String(cfg.esHi).replace('.', ','); if (cfg.esHr != null) $('esHr').value = String(cfg.esHr).replace('.', ',');
+}
+$('esMet').addEventListener('change', () => { esObs = []; esMetodo(); });
+$('esBus').addEventListener('input', () => { esPintarPuntos(); esCalcular(); });
+$('esCBus').addEventListener('input', esPintarCarpetas);
+$('esCarp').addEventListener('change', () => { cfg.esCarp = $('esCarp').value; guardarCfg(); esObs = []; $('esCSel').value = $('esCarp').value; esPintarCarpetas(); esCalcular(); });
+['esSt', 'esVa'].forEach(i => $(i).addEventListener('change', () => { esPintarPuntos(); esCalcular(); }));
+['esStE', 'esStN', 'esStZ', 'esVaE', 'esVaN', 'esVaZ', 'esVaAz'].forEach(i => $(i).addEventListener('input', esCalcular));
+['esHi', 'esHr'].forEach(i => $(i).addEventListener('input', () => { cfg.esHi = esHi(); cfg.esHr = esHr(); guardarCfg(); esCalcular(); }));
+$('esMedir').addEventListener('click', async () => {
+  const b = $('esMedir'), t = b.textContent; b.disabled = true; b.textContent = 'Midiendo…'; $('esMsg').innerHTML = '';
+  try { const o = await estMedirCrudo(); esAgregar(o); $('esMsg').innerHTML = `<div class="msg ok">Medido: Hz ${gms(o.hz)} · V ${gms(o.v)} · dist. ${fx(o.sd, 3)} m</div>`; }
+  catch (e) { $('esMsg').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+  finally { b.disabled = false; b.textContent = t; }
+});
+$('esMano').addEventListener('click', () => $('esManoBox').classList.toggle('hide'));
+$('esManoOk').addEventListener('click', () => {
+  try { const o = { hz: leerAngulo($('esMHz').value), v: leerAngulo($('esMV').value), sd: num($('esMSd').value) }; if (![o.hz, o.v, o.sd].every(Number.isFinite)) throw new Error('Escribe el ángulo Hz, el cenital y la distancia.'); esAgregar(o); $('esMsg').innerHTML = '<div class="msg ok">Medida agregada.</div>'; }
+  catch (e) { $('esMsg').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+});
+$('esRes').addEventListener('click', e => { const b = e.target.closest('[data-esq]'); if (!b) return; const lista = esObs.filter(o => o.p); esObs = esObs.filter(o => o !== lista[+b.dataset.esq]); esCalcular(); });
+$('esLimpiar').addEventListener('click', () => { esObs = []; $('esApMsg').innerHTML = ''; $('esMsg').innerHTML = ''; esCalcular(); });
+$('esAplicar').addEventListener('click', esAplicar);
+// carpetas
+$('esCSel').addEventListener('change', () => { $('esCarp').value = $('esCSel').value; cfg.esCarp = $('esCarp').value; guardarCfg(); esPintarCarpetas(); });
+$('esCNueva').addEventListener('click', () => { const n = ($('esCNom').value.trim() && !esCarpeta($('esCSel').value)) ? $('esCNom').value.trim() : prompt('Nombre de la carpeta nueva (ej. Estación Bocaná):'); if (!n) return; const c = { id: 'c' + Date.now().toString(36), nombre: n.trim(), pts: [] }; ESC.carpetas.push(c); esGuardarC(); $('esCSel').innerHTML += `<option value="${c.id}"></option>`; $('esCSel').value = c.id; $('esCarp').innerHTML += `<option value="${c.id}"></option>`; $('esCarp').value = c.id; cfg.esCarp = c.id; guardarCfg(); esPintarCarpetas(); $('esCMsg').innerHTML = `<div class="msg ok">Carpeta «${esc(c.nombre)}» creada. Agrega puntos a mano o desde un archivo.</div>`; });
+$('esCRen').addEventListener('click', () => { const c = esCarpeta($('esCSel').value), n = $('esCNom').value.trim(); if (!c || !n) return; c.nombre = n; esGuardarC(); esPintarCarpetas(); });
+$('esCBor').addEventListener('click', () => { const c = esCarpeta($('esCSel').value); if (!c || !confirm(`¿Borrar la carpeta «${c.nombre}» con sus ${c.pts.length} puntos?`)) return; ESC.carpetas = ESC.carpetas.filter(x => x !== c); esGuardarC(); esPintarCarpetas(); esCalcular(); });
+$('esCLista').addEventListener('click', e => { const b = e.target.closest('[data-esbor]'); if (!b) return; const c = esCarpeta($('esCSel').value); if (!c) return; const p = c.pts[+b.dataset.esbor]; if (!confirm(`¿Borrar el punto ${p.n}?`)) return; c.pts.splice(+b.dataset.esbor, 1); esGuardarC(); esPintarCarpetas(); });
+$('esPAdd').addEventListener('click', () => {
+  const c = esCarpeta($('esCSel').value); if (!c) { $('esCMsg').innerHTML = '<div class="msg err">Primero crea o elige una carpeta.</div>'; return; }
+  const p = { n: $('esPN').value.trim(), E: num($('esPE').value), N: num($('esPNo').value), Z: num($('esPZ').value) };
+  if (!p.n || !Number.isFinite(p.E) || !Number.isFinite(p.N)) { $('esCMsg').innerHTML = '<div class="msg err">Escribe nombre, Este y Norte (la cota es opcional).</div>'; return; }
+  const i = c.pts.findIndex(q => q.n === p.n); if (i >= 0) c.pts[i] = p; else c.pts.push(p); esGuardarC();
+  ['esPN', 'esPE', 'esPNo', 'esPZ'].forEach(k => $(k).value = ''); esPintarCarpetas(); $('esCMsg').innerHTML = `<div class="msg ok">Punto ${esc(p.n)} ${i >= 0 ? 'actualizado' : 'agregado'}.</div>`;
+});
+$('esFile').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; const c = esCarpeta($('esCSel').value);
+  if (!c) { $('esCMsg').innerHTML = '<div class="msg err">Primero crea o elige la carpeta donde van los puntos.</div>'; return; }
+  try {
+    let filas;
+    if (/\.xlsx?$/i.test(f.name)) filas = leerHoja(await f.arrayBuffer())[0].filas;
+    else filas = (await f.text()).split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => l.includes(';') || l.includes('\t') ? l.split(/[;\t]/) : (l.match(/,/g) || []).length >= 2 ? l.split(',') : l.split(/\s+/));
+    const { pts, malos } = esLeerArchivo(filas); if (!pts.length) throw new Error('No encontré puntos. Revisa el orden de las columnas.');
+    let nuevos = 0; for (const p of pts) { const i = c.pts.findIndex(q => q.n === p.n); if (i >= 0) c.pts[i] = p; else { c.pts.push(p); nuevos++; } }
+    esGuardarC(); esPintarCarpetas();
+    const e0 = pts[0]; $('esCMsg').innerHTML = `<div class="msg ok">${pts.length} puntos cargados en «${esc(c.nombre)}» (${nuevos} nuevos)${malos ? `, ${malos} filas sin números (encabezados) se saltaron` : ''}. Revisa el primero: ${esc(e0.n)} → E ${fx(e0.E)} · N ${fx(e0.N)}. Si E y N quedaron al revés, bórralos y cambia el orden de las columnas.</div>`;
+  } catch (e) { $('esCMsg').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+});
+
 }
 
 </script>
