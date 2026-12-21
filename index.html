@@ -1891,7 +1891,7 @@ function dibSeccion(el, v) {
     let labV = null;
     if (Number.isFinite(v.zm) || v.marca) {
       const zd = ta ? ta.zTal : P.cotaDiseno(v.s, v.d) - esp, zp = Number.isFinite(v.zm) ? v.zm : zd, dif = zp - zd;
-      const col = !Number.isFinite(v.zm) || Math.abs(dif) <= v.tol ? ink : dif > 0 ? br : bl;
+      const col = !Number.isFinite(v.zm) || enTol(dif, v.tol) ? ink : dif > 0 ? br : bl;
       if (ta && Number.isFinite(ta.xc) && Number.isFinite(v.zm)) {
         const xs = (ta.lado === 'izq' ? -1 : 1) * (ta.w + ta.xc), zc = Motor.zEn(ta.pts, ta.xc), ok = Math.abs(ta.mover) < 0.05, colT = ta.tipo === 'corte' ? br : bl;
         o += `<defs><marker id="ahC${uid}" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${mag}"/></marker><marker id="ahV${uid}" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${colT}"/></marker></defs>`;
@@ -1907,7 +1907,7 @@ function dibSeccion(el, v) {
           }
         }
       }
-      else if (Number.isFinite(v.zm) && Math.abs(dif) > v.tol) o += `<line x1="${X(v.d)}" y1="${Y(zp)}" x2="${X(v.d)}" y2="${Y(zd) + (Y(zd) > Y(zp) ? -2 : 2)}" stroke="${col}" stroke-width="2" marker-end="url(#ah${uid})"/><defs><marker id="ah${uid}" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${col}"/></marker></defs><circle cx="${X(v.d)}" cy="${Y(zd)}" r="2.5" fill="${col}"/>`;
+      else if (Number.isFinite(v.zm) && !enTol(dif, v.tol)) o += `<line x1="${X(v.d)}" y1="${Y(zp)}" x2="${X(v.d)}" y2="${Y(zd) + (Y(zd) > Y(zp) ? -2 : 2)}" stroke="${col}" stroke-width="2" marker-end="url(#ah${uid})"/><defs><marker id="ah${uid}" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${col}"/></marker></defs><circle cx="${X(v.d)}" cy="${Y(zd)}" r="2.5" fill="${col}"/>`;
       o += `<circle cx="${X(v.d)}" cy="${Y(zp)}" r="${ta ? 5 : 7}" fill="${mag}" stroke="${css('--panel')}" stroke-width="2"/>`;
       const lx = X(v.d) + (v.d > (x0 + x1) / 2 ? -12 : 12), an = v.d > (x0 + x1) / 2 ? 'end' : 'start';
       const y0 = ta ? Math.min(Math.max(Y(zp), labP ? labP.y : 0) + 22, B - (labP && labV ? 30 : 14)) : Y(zp) + (Y(zp) < Y(zd) ? -12 : 22);
@@ -2028,7 +2028,7 @@ function etqSvgPerfil(X, a, b, T, B, ink) { let o = '', fila = 0; const br = css
     o += `<line x1="${X(e.s)}" y1="${T - 4}" x2="${X(e.s)}" y2="${B}" stroke="${br}" stroke-width="1.5" stroke-dasharray="2 3"/><text x="${X(e.s) + (e.a === 'atras' ? -4 : 4)}" y="${T + 8 + 14 * (fila++ % 3)}" text-anchor="${e.a === 'atras' ? 'end' : 'start'}" fill="${br}" font-size="11" font-weight="700" paint-order="stroke" stroke="${css('--panel')}" stroke-width="3">${esc(etqFlecha(e.a === 'atras' ? 'atras' : '') + e.t + etqFlecha(e.a === 'adelante' ? 'adelante' : ''))}</text>`;
   } return o; }
 function medir() {
-  const E = num($('mE').value), N = num($('mN').value), zm = num($('mZ').value), esp = num($('esp').value) || 0, tol = Math.abs(num($('tol').value)) || 0.01;
+  const E = num($('mE').value), N = num($('mN').value), zm = num($('mZ').value), esp = num($('esp').value) || 0, tol = tolDe($('tol').value);
   const r = $('rMedir');
   if (!P.eje) { r.innerHTML = '<p class="note">Este proyecto todavía no tiene eje. Cárgalo en el menú Proyecto (ícono de arriba) para saber abscisas, corte y lleno. Mientras tanto puedes replantear por coordenadas.</p>'; vista.medir = null; redibujar(); return; }
   if (!Number.isFinite(E) || !Number.isFinite(N)) { r.innerHTML = '<p class="note">Escribe el Este y el Norte de tu punto.</p>'; vista.medir = null; redibujar(); return; }
@@ -2039,8 +2039,8 @@ function medir() {
   h += `<div class="facts"><div><span class="lbl">${ta && !ta.falta ? 'Cota del talud de diseño en tu punto' : 'Cota de diseño' + (esp ? ' (capa)' : '') + ' en tu punto'}</span><b>${fx(zd)}</b></div><div><span class="lbl">Rasante en el eje</span><b>${fx(P.ras.z(u.s).z)}</b></div><div><span class="lbl">Ancho a ese lado</span><b>${fx(u.d < 0 ? c.wI : c.wD, 2)} m</b></div></div>`;
   if (Number.isFinite(zm)) {
     const dif = zm - zd;
-    if (Math.abs(dif) <= tol && cfg.vib && !medir.nivel && navigator.vibrate) navigator.vibrate(180); medir.nivel = Math.abs(dif) <= tol;
-    if (Math.abs(dif) <= tol) h += `<div class="verd v-nivel">A NIVEL<small>Diferencia de ${fx(dif, 3)} m, dentro de la tolerancia.</small></div>`;
+    if (enTol(dif, tol) && cfg.vib && !medir.nivel && navigator.vibrate) navigator.vibrate(180); medir.nivel = enTol(dif, tol);
+    if (enTol(dif, tol)) h += `<div class="verd v-nivel">A NIVEL<small>Diferencia de ${fx(dif, 3)} m, dentro de la tolerancia.</small></div>`;
     else if (dif > 0) h += `<div class="verd v-corte">CORTE ${fx(dif, 3)} m<small>El terreno está más alto que el diseño: hay que bajar ${fx(dif, 3)} m.</small></div>`;
     else h += `<div class="verd v-lleno">LLENO ${fx(-dif, 3)} m<small>El terreno está más bajo que el diseño: hay que subir ${fx(-dif, 3)} m.</small></div>`;
   }
@@ -2051,7 +2051,7 @@ function medir() {
     const dv = zm - ta.zTal;
     h += `<div class="mov" style="margin-top:10px">${Math.abs(dv) < 0.01 ? 'El terreno está sobre el talud de diseño' : `El talud de diseño pasa ${fx(Math.abs(dv), 2)} m ${dv > 0 ? 'por debajo' : 'por encima'} del terreno aquí`}<small>${ta.tipo === 'lleno' ? (dv > 0 ? 'Aquí no hay que llenar: el chaflán está más hacia el eje.' : `Aquí habría que llenar ${fx(-dv, 2)} m: el chaflán está más hacia afuera.`) : (dv > 0 ? `Aquí habría que cortar ${fx(dv, 2)} m: el chaflán está más hacia afuera.` : 'Aquí no hay que cortar: el chaflán está más hacia el eje.')} A medida que te acercas al chaflán esta diferencia llega a cero.</small></div>`;
     { const zp = P.cotaDiseno(u.s, u.d) - esp, dp = zm - zp;
-      h += `<div class="mov" style="margin-top:10px">Rasante prolongada aquí: ${fx(zp)}<small>Es la calzada${esp ? ' (capa)' : ''} con su mismo peralte (${fx(u.d < 0 ? c.pI : c.pD, 1)} %) prolongada hasta tu punto, por si va un muro o una modificación. ${Math.abs(dp) <= tol ? 'El terreno está a nivel con esa prolongación.' : dp > 0 ? `Respecto a ella hay <b>CORTE ${fx(dp, 3)} m</b>.` : `Respecto a ella hay <b>LLENO ${fx(-dp, 3)} m</b>.`}</small></div>`; }
+      h += `<div class="mov" style="margin-top:10px">Rasante prolongada aquí: ${fx(zp)}<small>Es la calzada${esp ? ' (capa)' : ''} con su mismo peralte (${fx(u.d < 0 ? c.pI : c.pD, 1)} %) prolongada hasta tu punto, por si va un muro o una modificación. ${enTol(dp, tol) ? 'El terreno está a nivel con esa prolongación.' : dp > 0 ? `Respecto a ella hay <b>CORTE ${fx(dp, 3)} m</b>.` : `Respecto a ella hay <b>LLENO ${fx(-dp, 3)} m</b>.`}</small></div>`; }
     h += `<div class="facts"><div><span class="lbl">Chaflán a</span><b>${Number.isFinite(ta.xc) ? fx(ta.w + ta.xc, 2) + ' m del eje' : '—'}</b></div><div><span class="lbl">Alto del ${ta.tipo} en el chaflán (para la estaca)</span><b>${fx(ta.altura, 2)} m</b></div><div><span class="lbl">Cota del borde de calzada</span><b>${fx(ta.z0)}</b></div></div>`;
   } else if (ta && ta.falta) h += `<div class="warn">Estás ${fx(Math.abs(u.d) - lim, 2)} m por fuera de la calzada y no hay talud de ${ta.tipo} para este lado y abscisa: la cota de diseño se calculó prolongando el mismo peralte de la vía.</div>`;
   else if (Math.abs(u.d) > lim + 0.01) h += `<div class="warn">Estás ${fx(Math.abs(u.d) - lim, 2)} m por fuera del borde de la calzada. La cota de diseño se calculó prolongando el mismo peralte de la vía${Number.isFinite(zm) ? '' : '; pon la cota medida para saber si es corte o lleno'}.</div>`;
@@ -2091,7 +2091,7 @@ function revisarLinea() {
   const tr = (pE - l.A.E) * uN - (pN - l.A.N) * uE;             // + derecha, − izquierda (mirando de A hacia B)
   const pie = { E: l.A.E + lon * uE, N: l.A.N + lon * uN };
   const zl = hayZ ? l.A.z + (l.B.z - l.A.z) * lon / Ll : NaN;
-  const sobre = Math.abs(tr) <= tol;
+  const sobre = enTol(tr, tol);
   h += sobre ? `<div class="verd v-nivel">SOBRE LA LÍNEA<small>Fuera de la línea: ${fx(Math.abs(tr), 3)} m (tolerancia ${fx(tol, 3)} m).</small></div>`
     : `<div class="lbl">Fuera de la línea (transversal)</div><div class="big">${fx(Math.abs(tr), 3)} m a la ${tr < 0 ? 'izquierda' : 'derecha'}</div>`;
   h += `<div class="lbl" style="margin-top:8px">A lo largo de la línea (longitudinal)</div><div style="font-size:24px;font-weight:700">${fx(lon, 3)} m desde A</div>`;
@@ -2102,7 +2102,7 @@ function revisarLinea() {
   if (lon < -1e-6) h += `<div class="warn">Estás ${fx(-lon, 3)} m <b>antes de A</b> (en la prolongación de la línea).</div>`;
   else if (lon > Ll + 1e-6) h += `<div class="warn">Estás ${fx(lon - Ll, 3)} m <b>después de B</b> (en la prolongación de la línea).</div>`;
   if (!sobre) h += `<div class="mov">Para quedar sobre la línea: mueve el prisma ${fx(Math.abs(tr), 3)} m a la ${tr < 0 ? 'derecha' : 'izquierda'}<small>Perpendicular a la línea. Izquierda y derecha mirando de A hacia B.</small></div>`;
-  if (Number.isFinite(pZ) && hayZ) { const dz = pZ - zl; h += Math.abs(dz) <= tol ? `<div class="verd v-nivel">A NIVEL<small>Diferencia de ${fx(dz, 3)} m con la cota de la línea.</small></div>` : `<div class="verd ${dz > 0 ? 'v-corte' : 'v-lleno'}">${dz > 0 ? 'ARRIBA' : 'ABAJO'} ${fx(Math.abs(dz), 3)} m<small>El prisma está ${dz > 0 ? 'por encima' : 'por debajo'} de la cota de la línea (${fx(zl, 3)}).</small></div>`; }
+  if (Number.isFinite(pZ) && hayZ) { const dz = pZ - zl; h += enTol(dz, tol) ? `<div class="verd v-nivel">A NIVEL<small>Diferencia de ${fx(dz, 3)} m con la cota de la línea.</small></div>` : `<div class="verd ${dz > 0 ? 'v-corte' : 'v-lleno'}">${dz > 0 ? 'ARRIBA' : 'ABAJO'} ${fx(Math.abs(dz), 3)} m<small>El prisma está ${dz > 0 ? 'por encima' : 'por debajo'} de la cota de la línea (${fx(zl, 3)}).</small></div>`; }
   else if (Number.isFinite(pZ) && !hayZ) h += '<p class="note">La línea no tiene cotas en A y B: no puedo comparar la cota.</p>';
   r.innerHTML = h; vista.prismaEN = { E: pE, N: pN }; vista.objetivo = { E: pie.E, N: pie.N, Z: zl }; vista.cotaL = zl; vista.replantear = null; redibujar();
 }
@@ -2172,12 +2172,12 @@ function replantear() {
       }
       h += `<div class="mov">Mueve el prisma: ${partes.join(' y ')}<small>${nota} Distancia total al punto: ${fx(dist, 3)} m.</small></div>`;
     }
-    if (Number.isFinite(pZ) && Number.isFinite(zd)) { const dz = pZ - zd; h += Math.abs(dz) <= 0.01 ? `<div class="verd v-nivel">A NIVEL<small>Diferencia de ${fx(dz, 3)} m.</small></div>` : dz > 0 ? `<div class="verd v-corte">CORTE ${fx(dz, 3)} m<small>Hay que bajar ${fx(dz, 3)} m en ese punto.</small></div>` : `<div class="verd v-lleno">LLENO ${fx(-dz, 3)} m<small>Hay que subir ${fx(-dz, 3)} m en ese punto.</small></div>`; }
+    if (Number.isFinite(pZ) && Number.isFinite(zd)) { const dz = pZ - zd; h += enTol(dz, tolCfg()) ? `<div class="verd v-nivel">A NIVEL<small>Diferencia de ${fx(dz, 3)} m.</small></div>` : dz > 0 ? `<div class="verd v-corte">CORTE ${fx(dz, 3)} m<small>Hay que bajar ${fx(dz, 3)} m en ese punto.</small></div>` : `<div class="verd v-lleno">LLENO ${fx(-dz, 3)} m<small>Hay que subir ${fx(-dz, 3)} m en ese punto.</small></div>`; }
     if (P.eje && modo !== 'L') { const up = P.ubicar(pE, pN); prisma = { s: up.s, d: up.d, z: pZ }; }
     if (modo === 'L') { const l = lineas()[+$('lSel').value], Ll = Math.hypot(l.B.E - l.A.E, l.B.N - l.A.N), uE = (l.B.E - l.A.E) / Ll, uN = (l.B.N - l.A.N) / Ll, a1 = (pE - l.A.E) * uE + (pN - l.A.N) * uN, o1 = (pE - l.A.E) * uN - (pN - l.A.N) * uE; h += `<p class="note">El prisma está a ${fx(a1, 2)} m desde A y ${fx(Math.abs(o1), 2)} m a la ${o1 < 0 ? 'izquierda' : 'derecha'} de la línea.</p>`; }
     vista.prismaEN = { E: pE, N: pN };
   } else vista.prismaEN = null;
-  r.innerHTML = h; vista.objetivo = { E: p.E, N: p.N, Z: zd }; vista.replantear = P.eje && modo !== 'L' ? { s, d, marca: true, tol: 0.01, prisma } : null; redibujar();
+  r.innerHTML = h; vista.objetivo = { E: p.E, N: p.N, Z: zd }; vista.replantear = P.eje && modo !== 'L' ? { s, d, marca: true, tol: tolCfg(), prisma } : null; redibujar();
 }
 ['rS', 'rD', 'pE', 'pN', 'pZ', 'sE', 'sN'].forEach(i => $(i).addEventListener('input', replantear));
 ['cE', 'cN'].forEach(i => $(i).addEventListener('input', () => { selP = null; pintarChips(); replantear(); }));
@@ -2356,6 +2356,9 @@ function cotasGrupo(g, p) { // todas las cotas útiles de un punto del grupo
   const za = zAcero(g, p); if (Number.isFinite(za)) L.push({ n: 'Terminado de acero', z: za, acero: true });
   return L;
 }
+const tolCfg = () => (Number.isFinite(cfg.tol) ? cfg.tol : 0.01);
+const tolDe = (v) => { const t = Math.abs(num(v)); return Number.isFinite(t) ? t : tolCfg(); };
+const enTol = (d, tol) => Math.round(Math.abs(d) * 1000) / 1000 <= tol + 1e-9; // al milímetro
 function htmlCotas(L, zMed, titulo) {
   if (!L.length) return '';
   const filas = L.map(c => {
@@ -3418,7 +3421,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.80 · 19-dic-2026';
+const VERSION_APP = '2.81 · 21-dic-2026';
 /* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
 (() => {
   const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
