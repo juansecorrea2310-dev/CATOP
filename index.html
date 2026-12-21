@@ -2332,8 +2332,11 @@ async function leerCodigo(t) {
   if (t.startsWith('{')) return JSON.parse(t);
   throw 0;
 }
-async function cargarRecibido(t, origen) {
-  try { const d = await leerCodigo(t); if (!d || !('eje' in d)) throw 0; if (nuevoProy(d, `Proyecto "${d.nombre}" agregado a tu lista y abierto. Ya puedes ir a replantear.`)) $('shTxt').value = ''; return true; }
+async function cargarRecibido(t, origen, nomArch) {
+  try { const d = await leerCodigo(t); if (!d || !('eje' in d)) throw 0;
+    // si el archivo trae otro nombre (lo renombraron), el proyecto toma el nombre del archivo
+    if (nomArch) { const base = String(nomArch).replace(/\.(catop|json|txt)$/i, '').replace(/\s*\(\d+\)$/, '').trim(), limpio = (d.nombre || '').replace(/[\\/:*?"<>|]+/g, '-').trim(); if (base && base !== limpio && base !== limpio.slice(0, 60)) d.nombre = base; }
+    if (nuevoProy(d, `Proyecto "${d.nombre}" agregado a tu lista y abierto. Ya puedes ir a replantear.`)) $('shTxt').value = ''; return true; }
   catch (e) { $('pMsg').innerHTML = `<div class="msg err">${origen === 'archivo' ? 'Ese archivo no es un proyecto de CaTop.' : origen === 'qr' ? 'Ese código QR no es un proyecto de CaTop.' : 'Ese código no es un proyecto válido. Pégalo completo: empieza por RV2: (o RV1:)'}</div>`; return false; }
 }
 const nomCatop = () => (def.nombre || 'proyecto').replace(/[\\/:*?"<>|]+/g, '-').slice(0, 60) + '.catop';
@@ -2379,7 +2382,7 @@ $('shEsc').addEventListener('click', async () => {
   paso();
 });
 $('shAbrir').addEventListener('click', () => $('shFile').click());
-$('shFile').addEventListener('change', async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) await cargarRecibido(await f.text(), 'archivo'); });
+$('shFile').addEventListener('change', async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) await cargarRecibido(await f.text(), 'archivo', f.name); });
 $('shCargar').addEventListener('click', () => cargarRecibido($('shTxt').value, 'texto'));
 /* ---------- letra grande ---------- */
 const setGrande = g => { document.body.classList.toggle('grande', g); $('bGrande').setAttribute('aria-pressed', g); $('bGrande').className = 'btn' + (g ? '' : ' sec'); try { localStorage.setItem('replanteo.grande', g ? '1' : ''); } catch (e) {} redibujar(); };
@@ -3469,7 +3472,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.84 · 21-dic-2026';
+const VERSION_APP = '2.85 · 21-dic-2026';
 /* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
 (() => {
   const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
