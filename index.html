@@ -3472,7 +3472,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.87 · 22-dic-2026';
+const VERSION_APP = '2.88 · 22-dic-2026';
 /* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
 (() => {
   const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
@@ -5399,7 +5399,11 @@ function piCalc() {
     const k = PIL.pts.length, b = PIL.pts[k - 1], fE = 2 * cE - b.E, fN = 2 * cN - b.N;
     h += `<div class="mov" style="border-color:#5e35b1">Punto de enfrente de B${k} (al otro lado del centro)<small><b>E ${fx(fE)} · N ${fx(fN)}</b> · a ${fx(Math.hypot(b.E - cE, b.N - cN) * 2, 3)} m de B${k}, pasando por el centro.`;
     if (hayP && !(Math.abs(E - b.E) < 1e-4 && Math.abs(N - b.N) < 1e-4)) { const dE = fE - E, dN = fN - N, d = Math.hypot(dE, dN);
-      h += `<br>Desde tu punto te faltan <b>${fx(d, 3)} m</b> hacia el ${piRumbo(hAzim(dE, dN))} (ΔE ${fx(dE, 3)} · ΔN ${fx(dN, 3)}).`; }
+      h += `<br>Desde tu punto te faltan <b>${fx(d, 3)} m</b> hacia el ${piRumbo(hAzim(dE, dN))} (ΔE ${fx(dE, 3)} · ΔN ${fx(dN, 3)}).`;
+      // qué tan afuera estás de la línea B → centro → F (mirando de B hacia F)
+      const L = Math.hypot(fE - b.E, fN - b.N);
+      if (L > 1e-6) { const ux = (fE - b.E) / L, uy = (fN - b.N) / L, rx = E - b.E, ry = N - b.N, off = rx * uy - ry * ux, al = rx * ux + ry * uy, rest = L - al;
+        h += `</small></div><div class="verd ${Math.abs(off) <= 0.005 ? 'v-nivel' : 'v-lleno'}">${Math.abs(off) <= 0.005 ? 'SOBRE LA LÍNEA' : 'FUERA DE LA LÍNEA ' + fx(Math.abs(off), 3) + ' m'}<small>${Math.abs(off) <= 0.005 ? 'Estás sobre la línea de B' + k + ' a F' + k + ' (' + fx(off, 3) + ' m).' : 'Corrido ' + fx(Math.abs(off), 3) + ' m a la ' + (off > 0 ? 'derecha' : 'izquierda') + ' de la línea, mirando de B' + k + ' hacia F' + k + '. Muévete ' + fx(Math.abs(off), 3) + ' m a la ' + (off > 0 ? 'izquierda' : 'derecha') + '.'}<br>Sobre la línea ${rest >= 0 ? 'te faltan <b>' + fx(rest, 3) + ' m</b> para llegar a F' + k : 'te pasaste <b>' + fx(-rest, 3) + ' m</b> de F' + k} (estás a ${fx(al, 3)} m de B${k}).`; } }
     h += `</small></div>`;
   }
   if (PIL.pts.length) {
