@@ -3449,7 +3449,7 @@ async function buscarActualizacion() {
   } catch (e) { dice('No se pudo buscar la actualización: ' + esc(e.message || e), 'err'); }
 }
 $('ajActualizar').addEventListener('click', buscarActualizacion);
-const VERSION_APP = '2.86 · 21-dic-2026';
+const VERSION_APP = '2.87 · 22-dic-2026';
 /* sin zoom de la página: solo los visores (figura ampliada, mapa, plano) se acercan con sus propios gestos */
 (() => {
   const visor = el => el && el.closest && el.closest('.zfig, .mapwrap');
@@ -5372,6 +5372,13 @@ function piCalc() {
     if (Number.isFinite(R0)) { const dif = d - R0; h += Math.abs(dif) <= 0.01 ? `<div class="verd v-nivel">SOBRE EL BORDE<small>Radio de diseño ${fx(R0, 3)} m · diferencia ${fx(dif, 3)} m.</small></div>` : `<div class="verd ${dif > 0 ? 'v-lleno' : 'v-corte'}">${dif > 0 ? 'AFUERA' : 'ADENTRO'} ${fx(Math.abs(dif), 3)} m<small>Radio de diseño ${fx(R0, 3)} m: estás ${fx(Math.abs(dif), 3)} m ${dif > 0 ? 'por fuera del' : 'por dentro del'} borde. ${dif > 0 ? 'Acércate' : 'Aléjate'} ${fx(Math.abs(dif), 3)} m ${dif > 0 ? 'hacia' : 'desde'} el centro.</small></div>`; }
     h += `<div class="facts">${hFila('ΔEste desde el centro', fx(dE, 3) + ' m')}${hFila('ΔNorte desde el centro', fx(dN, 3) + ' m')}</div>`;
   } else h += '<p class="note">Escribe o mide un punto en el borde del pilote.</p>';
+  if (PIL.pts.length) { // punto de enfrente: al otro lado del centro, a la misma distancia
+    const k = PIL.pts.length, b = PIL.pts[k - 1], fE = 2 * cE - b.E, fN = 2 * cN - b.N;
+    h += `<div class="mov" style="border-color:#5e35b1">Punto de enfrente de B${k} (al otro lado del centro)<small><b>E ${fx(fE)} · N ${fx(fN)}</b> · a ${fx(Math.hypot(b.E - cE, b.N - cN) * 2, 3)} m de B${k}, pasando por el centro.`;
+    if (hayP && !(Math.abs(E - b.E) < 1e-4 && Math.abs(N - b.N) < 1e-4)) { const dE = fE - E, dN = fN - N, d = Math.hypot(dE, dN);
+      h += `<br>Desde tu punto te faltan <b>${fx(d, 3)} m</b> hacia el ${piRumbo(hAzim(dE, dN))} (ΔE ${fx(dE, 3)} · ΔN ${fx(dN, 3)}).`; }
+    h += `</small></div>`;
+  }
   if (PIL.pts.length) {
     const ds = PIL.pts.map(p => Math.hypot(p.E - cE, p.N - cN)), aj = piAjuste(PIL.pts);
     h += `<div class="lbl" style="margin-top:14px">Puntos del borde guardados (${PIL.pts.length})</div><div class="plist" style="margin-top:6px">${PIL.pts.map((p, i) => `<div class="pitem" style="padding:6px 10px"><div class="pn"><b>B${i + 1} · ${fx(ds[i], 3)} m del centro</b><span>E ${fx(p.E)} · N ${fx(p.N)}${Number.isFinite(R0) ? ' · ' + (ds[i] - R0 >= 0 ? 'afuera ' : 'adentro ') + fx(Math.abs(ds[i] - R0), 3) + ' m' : ''}</span></div><button class="btn sec" data-pib="${i}">Quitar</button></div>`).join('')}</div>`;
@@ -5396,6 +5403,9 @@ function dibPil(el0) {
     if (D > 0) o += `<circle cx="${X(cE)}" cy="${Y(cN)}" r="${D / 2 * sc}" fill="${sea}" fill-opacity=".45" stroke="${ink}" stroke-width="2"/>`;
     if (aj) o += `<circle cx="${X(aj.E)}" cy="${Y(aj.N)}" r="${aj.R * sc}" fill="none" stroke="${br}" stroke-width="2" stroke-dasharray="6 4"/><path d="M${X(aj.E) - 6},${Y(aj.N) - 6}l12,12M${X(aj.E) + 6},${Y(aj.N) - 6}l-12,12" stroke="${br}" stroke-width="2"/><text x="${X(aj.E) + 8}" y="${Y(aj.N) + 18}" fill="${br}" font-size="11" font-weight="700">Centro real</text>`;
     o += `<path d="M${X(cE) - 9},${Y(cN)}h18M${X(cE)},${Y(cN) - 9}v18" stroke="${ink}" stroke-width="2"/><text x="${X(cE) + 8}" y="${Y(cN) - 8}" fill="${ink}" font-size="11" font-weight="700">Centro</text>`;
+    const vio = '#5e35b1';
+    PIL.pts.forEach((p, i) => { const fE = 2 * cE - p.E, fN = 2 * cN - p.N, ult = i === PIL.pts.length - 1;
+      o += `<line x1="${X(p.E)}" y1="${Y(p.N)}" x2="${X(fE)}" y2="${Y(fN)}" stroke="${vio}" stroke-width="${ult ? 2 : 1}" stroke-dasharray="7 5" opacity="${ult ? 1 : .45}"/><circle cx="${X(fE)}" cy="${Y(fN)}" r="${ult ? 7 : 5}" fill="none" stroke="${vio}" stroke-width="2" opacity="${ult ? 1 : .5}"/><text x="${X(fE) + 9}" y="${Y(fN) + 4}" fill="${vio}" font-size="11" font-weight="700" opacity="${ult ? 1 : .6}">F${i + 1}</text>`; });
     PIL.pts.forEach((p, i) => { o += `<circle cx="${X(p.E)}" cy="${Y(p.N)}" r="4" fill="${ink}"/><text x="${X(p.E) + 6}" y="${Y(p.N) - 6}" fill="${ink}" font-size="11">B${i + 1}</text>`; });
     if (Number.isFinite(E) && Number.isFinite(N)) { const d = Math.hypot(E - cE, N - cN); o += `<line x1="${X(cE)}" y1="${Y(cN)}" x2="${X(E)}" y2="${Y(N)}" stroke="${mag}" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${X(E)}" cy="${Y(N)}" r="6" fill="${mag}" stroke="${css('--panel')}" stroke-width="2"/><text x="${(X(cE) + X(E)) / 2 + 6}" y="${(Y(cN) + Y(N)) / 2 - 6}" fill="${mag}" font-size="12" font-weight="800" paint-order="stroke" stroke="${css('--panel')}" stroke-width="4">${fx(d, 3)} m</text>`; }
     o += `<g transform="translate(${W - 26},40)"><path d="M0,-14 L6,6 L0,2 L-6,6z" fill="${ink}"/><text y="20" text-anchor="middle" fill="${mut}" font-size="11">N</text></g>`;
