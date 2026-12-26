@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agenda de Obra</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#16324f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda Obra">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="claude:search" content="Agenda tipo calendario para registrar el día a día de una obra o de un trabajo: cada día se le agregan notas, fotos, informes en PDF y otros archivos, organizados en carpetas de colores. Tiene vista de calendario por años y meses, carpetas ordenadas por año y un buscador por nombre, palabra, fecha, carpeta o tipo de archivo. Parecido a una bitácora o diario de obra digital.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:light;--fondo:#f4f6f8;--tarj:#fff;--borde:#dde3ea;--txt:#1f2a37;--suave:#64748b;--pri:#1f6feb;--pri2:#e8f0fe;--ok:#1a7f37;--mal:#c62828}
+html,body{margin:0;background:var(--fondo);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+header{position:sticky;top:0;z-index:5;background:#16324f;color:#fff;padding:10px 14px 0}
+header h1{margin:0 0 8px;font-size:20px;display:flex;align-items:center;gap:8px}
+header h1 small{font-weight:400;font-size:13px;opacity:.75;margin-left:auto}
+nav{display:flex;gap:4px}
+nav button{flex:1;border:none;background:transparent;color:#cfe0f5;font-size:16px;font-weight:700;padding:10px 6px;border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{color:#fff;border-bottom-color:#7cc4ff}
+main{max-width:980px;margin:0 auto;padding:12px}
+.vista{display:none}.vista.on{display:block}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--borde);background:#fff;color:var(--txt);border-radius:10px;padding:9px 13px;font-size:15px;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.peligro{color:var(--mal);border-color:#f3c2c2}
+.btn:active{transform:translateY(1px)}
+.anios{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:thin}
+.anios button{flex-shrink:0;border:1px solid var(--borde);background:#fff;border-radius:20px;padding:6px 14px;font-weight:700;cursor:pointer;color:var(--txt)}
+.anios button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.anios button .n{font-weight:400;font-size:12px;opacity:.8;margin-left:4px}
+.mesnav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 8px}
+.mesnav h2{margin:0;font-size:22px;text-transform:capitalize}
+.meses{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:10px}
+.meses button{border:1px solid var(--borde);background:#fff;border-radius:8px;padding:6px 0;font-size:13px;cursor:pointer;text-transform:capitalize;color:var(--txt);position:relative}
+.meses button.on{background:var(--pri2);border-color:var(--pri);font-weight:700}
+.meses button.tiene::after{content:"";position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--pri)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dsem{text-align:center;font-size:12px;font-weight:700;color:var(--suave);padding:4px 0}
+.dia{background:#fff;border:1px solid var(--borde);border-radius:10px;min-height:74px;padding:5px;cursor:pointer;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.dia.vacio{background:transparent;border:none;cursor:default}
+.dia.hoy{border:2px solid var(--pri)}
+.dia.sel{background:var(--pri2)}
+.dia .num{font-weight:700;font-size:14px}
+.dia .eti{font-size:11px;border-radius:5px;padding:1px 4px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dia .mas{font-size:11px;color:var(--suave)}
+.panel{background:var(--tarj);border:1px solid var(--borde);border-radius:14px;padding:14px;margin-top:12px}
+.panel h3{margin:0 0 10px;font-size:18px}
+.entrada{border:1px solid var(--borde);border-left:6px solid var(--pri);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}
+.entrada .tit{font-weight:700;font-size:16px}
+.entrada .meta{font-size:13px;color:var(--suave);margin:2px 0 6px;display:flex;gap:8px;flex-wrap:wrap}
+.entrada .nota{white-space:pre-wrap;font-size:15px;margin:4px 0}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;color:#fff}
+.adjs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.adj{width:92px;border:1px solid var(--borde);border-radius:10px;overflow:hidden;background:#f8fafc;cursor:pointer;text-align:center}
+.adj img{width:92px;height:70px;object-fit:cover;display:block}
+.adj .ico{height:70px;display:flex;align-items:center;justify-content:center;font-size:34px}
+.adj .nom{font-size:11px;padding:3px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vacio-msg{color:var(--suave);text-align:center;padding:16px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input[type=text],input[type=date],input[type=search],select,textarea{width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--txt)}
+textarea{min-height:90px;resize:vertical}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.on{display:flex}
+.hoja{background:#fff;width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+@media(min-width:700px){.modal{align-items:center}.hoja{border-radius:18px}}
+.hoja h3{margin:0 0 6px}
+.zona{border:2px dashed #b6c3d1;border-radius:12px;padding:14px;text-align:center;color:var(--suave);cursor:pointer;margin-top:6px}
+.zona.sobre{border-color:var(--pri);background:var(--pri2)}
+.lista-adj{margin-top:8px}
+.lista-adj div{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0;border-bottom:1px solid #eef2f6}
+.lista-adj div span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lista-adj button{border:none;background:none;color:var(--mal);font-size:18px;cursor:pointer}
+.carpetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.carpeta{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:12px;cursor:pointer;border-top:6px solid}
+.carpeta b{display:block;font-size:16px}.carpeta small{color:var(--suave)}
+.carpeta.on{outline:3px solid var(--pri)}
+.grupoAnio{font-weight:800;font-size:17px;margin:16px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--borde)}
+.filtros{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:700px){.filtros{grid-template-columns:repeat(4,1fr)}}
+.res-n{font-size:14px;color:var(--suave);margin:10px 0 4px}
+mark{background:#ffec99;padding:0 1px;border-radius:3px}
+.visor{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;z-index:30}
+.visor.on{display:flex}
+.visor .barra{display:flex;gap:8px;align-items:center;padding:10px;color:#fff}
+.visor .barra span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.visor .cont{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
+.visor img{max-width:100%;max-height:100%}
+.visor iframe{width:100%;height:100%;border:none;background:#fff}
+.aviso{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#16324f;color:#fff;padding:10px 16px;border-radius:12px;z-index:40;display:none;font-weight:600}
+.pie{font-size:12px;color:var(--suave);text-align:center;margin:18px 0 6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>📅 Agenda de Obra <small id="resumen"></small></h1>
+  <nav>
+    <button data-v="vCal" class="on">📆 Calendario</button>
+    <button data-v="vCarp">📁 Carpetas</button>
+    <button data-v="vBus">🔍 Buscar</button>
+    <button data-v="vAjus">⚙️</button>
+  </nav>
+</header>
+<div id="estado" style="display:none;background:#fff4ce;color:#5c4400;font-size:14px;padding:8px 14px;text-align:center"></div>
+<main>
+  <!-- CALENDARIO -->
+  <section class="vista on" id="vCal">
+    <div class="anios" id="aniosCal"></div>
+    <div class="meses" id="meses"></div>
+    <div class="mesnav"><button class="btn" id="mesAnt">◀</button><h2 id="tituloMes"></h2><button class="btn" id="mesSig">▶</button></div>
+    <div class="fila" style="justify-content:space-between;margin-bottom:8px"><button class="btn" id="irHoy">Hoy</button><button class="btn pri" id="nuevaCal">＋ Nueva entrada</button></div>
+    <div class="cal" id="cal"></div>
+    <div class="panel" id="panelDia"></div>
+  </section>
+
+  <!-- CARPETAS -->
+  <section class="vista" id="vCarp">
+    <div class="fila" style="justify-content:space-between;margin-bottom:10px"><b style="font-size:18px">Carpetas</b><button class="btn pri" id="nuevaCarp">＋ Nueva carpeta</button></div>
+    <div class="carpetas" id="listaCarp"></div>
+    <div class="panel" id="panelCarp"><div class="vacio-msg">Toca una carpeta para ver lo que tiene, organizado por años.</div></div>
+  </section>
+
+  <!-- BUSCAR -->
+  <section class="vista" id="vBus">
+    <input type="search" id="q" placeholder="Buscar por nombre, nota, archivo, carpeta o fecha (ej. 2026-12-22)…" autocomplete="off">
+    <div class="filtros" style="margin-top:8px">
+      <div><label>Año</label><select id="fAnio"></select></div>
+      <div><label>Carpeta</label><select id="fCarp"></select></div>
+      <div><label>Desde</label><input type="date" id="fDesde"></div>
+      <div><label>Hasta</label><input type="date" id="fHasta"></div>
+      <div><label>Tipo de archivo</label><select id="fTipo"><option value="">Todos</option><option value="foto">Fotos</option><option value="pdf">PDF / informes</option><option value="doc">Word / Excel / otros</option><option value="sin">Sin archivos</option></select></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn" id="limpiar" style="width:100%">Limpiar filtros</button></div>
+    </div>
+    <div class="res-n" id="resN"></div>
+    <div id="resultados"></div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section class="vista" id="vAjus">
+    <div class="panel">
+      <h3>Copia de seguridad</h3>
+      <p style="font-size:15px;margin-top:0" id="textoCopia"></p>
+      <div class="fila"><button class="btn pri" id="exportar">⬇️ Descargar copia</button><button class="btn" id="importarBtn">⬆️ Cargar copia</button><input type="file" id="importar" accept=".json,application/json" hidden></div>
+      <p class="pie" id="espacio"></p><p class="pie">Versión 1.0 · funciona sin internet</p>
+    </div>
+    <div class="panel">
+      <h3>Borrar todo</h3>
+      <button class="btn peligro" id="borrarTodo">Borrar toda la información</button>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL ENTRADA -->
+<div class="modal" id="mEntrada"><div class="hoja">
+  <h3 id="mTitulo">Nueva entrada</h3>
+  <label>Fecha</label><input type="date" id="eFecha">
+  <label>Nombre / título</label><input type="text" id="eTitulo" placeholder="Ej. Informe semanal, Fundida pila 3, Visita interventoría…">
+  <label>Carpeta</label><div class="fila" style="flex-wrap:nowrap"><select id="eCarp"></select><button class="btn" id="eNuevaCarp" title="Nueva carpeta">＋</button></div>
+  <label>Notas / información</label><textarea id="eNota" placeholder="Escribe lo que pasó, medidas, pendientes…"></textarea>
+  <label>Archivos, fotos e informes</label>
+  <div class="zona" id="zona">📎 Toca aquí o arrastra archivos (fotos, PDF, Word, Excel, planos…)</div>
+  <div class="fila" style="margin-top:6px"><button class="btn" id="eFoto">📷 Tomar foto</button></div>
+  <input type="file" id="eArch" multiple hidden>
+  <input type="file" id="eCam" accept="image/*" capture="environment" hidden>
+  <div class="lista-adj" id="eLista"></div>
+  <div class="fila" style="justify-content:space-between;margin-top:16px">
+    <button class="btn peligro" id="eBorrar">Borrar</button>
+    <div class="fila"><button class="btn" id="eCancelar">Cancelar</button><button class="btn pri" id="eGuardar">Guardar</button></div>
+  </div>
+</div></div>
+
+<!-- MODAL CARPETA -->
+<div class="modal" id="mCarp"><div class="hoja">
+  <h3 id="cTitulo">Nueva carpeta</h3>
+  <label>Nombre</label><input type="text" id="cNombre" placeholder="Ej. Puente Bocaná, Informes, Fotos de campo…">
+  <label>Color</label><div class="fila" id="cColores"></div>
+  <div class="fila" style="justify-content:space-between;margin-top:16px">
+    <button class="btn peligro" id="cBorrar">Borrar carpeta</button>
+    <div class="fila"><button class="btn" id="cCancelar">Cancelar</button><button class="btn pri" id="cGuardar">Guardar</button></div>
+  </div>
+</div></div>
+
+<!-- VISOR -->
+<div class="visor" id="visor"><div class="barra"><span id="vNom"></span><button class="btn" id="vDesc">⬇️ Descargar</button><button class="btn" id="vCerrar">✕</button></div><div class="cont" id="vCont"></div></div>
+<div class="modal" id="mPreg"><div class="hoja" style="max-width:420px"><p id="pTexto" style="font-size:17px;margin:4px 0 16px"></p><div class="fila" style="justify-content:flex-end"><button class="btn" id="pNo">Cancelar</button><button class="btn pri" id="pSi">Sí, seguir</button></div></div></div>
+<div class="aviso" id="aviso"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const COLORES=['#1f6feb','#1a7f37','#bf8700','#cf222e','#8250df','#0a7ea4','#d4691e','#57606a'];
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DSEM=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const hoyStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtFecha=f=>{const [y,m,d]=f.split('-').map(Number);const dt=new Date(y,m-1,d);const t=dt.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1);};
+const tam=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(0)+' KB':(b/1048576).toFixed(1)+' MB';
+const tipoDe=a=>/^image\//.test(a.tipo)?'foto':(/pdf/.test(a.tipo)||/\.pdf$/i.test(a.nombre))?'pdf':'doc';
+const icono=a=>{const n=a.nombre.toLowerCase();if(tipoDe(a)==='pdf')return '📕';if(/\.(xlsx?|csv)$/.test(n))return '📊';if(/\.(docx?|odt|rtf|txt)$/.test(n))return '📝';if(/\.(dwg|dxf)$/.test(n))return '📐';if(/^video\//.test(a.tipo))return '🎬';if(/\.(zip|rar|7z)$/.test(n))return '🗜️';return '📄';};
+function aviso(t){const a=$('aviso');a.textContent=t;a.style.display='block';clearTimeout(a._t);a._t=setTimeout(()=>a.style.display='none',2200);}
+
+/* ---------- Almacenamiento: nube (cuenta de Claude) o local (este navegador) ---------- */
+let db, ENT=[], CARP=[], MODO='local', nube=null, assets=null, descargas=null;
+function abrir(){return new Promise((ok,mal)=>{const r=indexedDB.open('agenda_obra',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('entradas',{keyPath:'id'});d.createObjectStore('carpetas',{keyPath:'id'});d.createObjectStore('archivos',{keyPath:'id'});};r.onsuccess=()=>ok(r.result);r.onerror=()=>mal(r.error);});}
+const tx=(st,modo='readonly')=>db.transaction(st,modo).objectStore(st);
+const todos=st=>new Promise((ok,mal)=>{const r=tx(st).getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>mal(r.error);});
+const lput=(st,v)=>new Promise((ok,mal)=>{const r=tx(st,'readwrite').put(v);r.onsuccess=()=>ok();r.onerror=()=>mal(r.error);});
+const ldel=(st,id)=>new Promise((ok,mal)=>{const r=tx(st,'readwrite').delete(id);r.onsuccess=()=>ok();r.onerror=()=>mal(r.error);});
+const traer=(st,id)=>new Promise((ok,mal)=>{const r=tx(st).get(id);r.onsuccess=()=>ok(r.result);r.onerror=()=>mal(r.error);});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const limpio=o=>JSON.parse(JSON.stringify(o));
+const S={
+  async ponerEntrada(e){if(MODO==='nube'){await nube.ent.doc(e.id).set(limpio(e));upsert(ENT,e);}else{await lput('entradas',e);await cargarLocal();}},
+  async quitarEntrada(id){if(MODO==='nube'){await nube.ent.doc(id).delete();ENT=ENT.filter(x=>x.id!==id);}else{await ldel('entradas',id);await cargarLocal();}},
+  async ponerCarpeta(c){if(MODO==='nube'){await nube.carp.doc(c.id).set(limpio(c));upsert(CARP,c);CARP.sort(ordCarp);}else{await lput('carpetas',c);await cargarLocal();}},
+  async quitarCarpeta(id){if(MODO==='nube'){await nube.carp.doc(id).delete();CARP=CARP.filter(x=>x.id!==id);}else{await ldel('carpetas',id);await cargarLocal();}},
+  async subir(f){if(MODO==='nube'){if(!assets)throw new Error('Tu acceso no permite subir archivos');const r=await assets.upload(f);return r.id;}const id=uid();await lput('archivos',{id,blob:f});return id;},
+  async borrarArchivo(id){try{if(MODO==='nube'){if(assets)await assets.delete(id);}else await ldel('archivos',id);}catch(e){}},
+  async url(id){if(MODO==='nube')return '/_blob/'+encodeURIComponent(id);const r=await traer('archivos',id);return r?URL.createObjectURL(r.blob):null;},
+  async blob(id){if(MODO==='nube'){const r=await fetch('/_blob/'+encodeURIComponent(id));if(!r.ok)throw new Error('No se pudo leer el archivo');return await r.blob();}const r=await traer('archivos',id);return r&&r.blob;}
+};
+const ordCarp=(a,b)=>a.nombre.localeCompare(b.nombre,'es');
+function upsert(arr,o){const i=arr.findIndex(x=>x.id===o.id);if(i>=0)arr[i]=o;else arr.push(o);}
+async function cargarLocal(){ENT=await todos('entradas');CARP=await todos('carpetas');CARP.sort(ordCarp);}
+function estado(t){const e=$('estado');if(!t){e.style.display='none';return;}e.textContent=t;e.style.display='block';}
+async function conNube(){
+  if(!window.claude||!window.claude.use)return false;
+  estado('Conectando con tu cuenta…');
+  const espera=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+  const d=await espera(window.claude.use('db'),20000);if(!d)return false;
+  const u=await espera(window.claude.use('user'),10000);const id=u?await espera(u.id(),10000):null;if(!id)return false;
+  assets=await espera(window.claude.use('assets'),10000);descargas=await espera(window.claude.use('downloads'),10000);
+  const base='data/users/'+id;
+  nube={ent:d.collection(base),carp:d.doc(base+'/ajustes').collection('carpetas')};
+  MODO='nube';
+  let listoE=false,listoC=false;
+  const reloj=setTimeout(()=>{if(!listoE||!listoC)estado('No se ha podido traer tu información todavía. Revisa la conexión; lo que veas puede no estar al día.');},10000);
+  const fin=()=>{if(listoE&&listoC){clearTimeout(reloj);estado(assets?'':'Con tu acceso puedes escribir notas, pero no subir archivos. Pide al dueño que te dé permiso de edición.');}};
+  nube.ent.onSnapshot(sn=>{ENT=sn.docs.map(x=>x.data()).filter(x=>x&&x.fecha).map(x=>({...x}));if(!sn.metadata.fromCache){listoE=true;fin();}refrescar();},err=>{clearTimeout(reloj);estado('No se pudo leer tu información ('+err.code+').');});
+  nube.carp.onSnapshot(sn=>{CARP=sn.docs.map(x=>({...x.data()})).filter(x=>x.nombre).sort(ordCarp);if(!sn.metadata.fromCache){listoC=true;fin();}refrescar();},err=>{clearTimeout(reloj);});
+  return true;
+}
+const carpeta=id=>CARP.find(c=>c.id===id)||{nombre:'Sin carpeta',color:'#94a3b8'};
+
+/* ---------- Estado ---------- */
+let anio=new Date().getFullYear(), mes=new Date().getMonth(), diaSel=hoyStr(), carpSel=null;
+
+function vista(v){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelectorAll('.vista').forEach(s=>s.classList.toggle('on',s.id===v));if(v==='vBus'){llenarFiltros();buscar();}if(v==='vCarp')pintarCarpetas();if(v==='vAjus')espacio();}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>vista(b.dataset.v));
+
+function aniosDisponibles(){const s=new Set(ENT.map(e=>+e.fecha.slice(0,4)));const h=new Date().getFullYear();s.add(h-10);s.add(h+10);s.add(anio-1);s.add(anio+1);const mn=Math.min(...s),mx=Math.max(...s);const r=[];for(let y=mn;y<=mx;y++)r.push(y);return r;}
+function resumen(){const na=ENT.reduce((s,e)=>s+(e.archivos||[]).length,0);$('resumen').textContent=`${ENT.length} entrada${ENT.length===1?'':'s'} · ${na} archivo${na===1?'':'s'}`;}
+
+/* ---------- Calendario ---------- */
+function pintarCal(){
+  resumen();
+  $('aniosCal').innerHTML=aniosDisponibles().map(y=>{const n=ENT.filter(e=>e.fecha.startsWith(y+'-')).length;return `<button class="${y===anio?'on':''}" data-y="${y}">${y}${n?`<span class="n">(${n})</span>`:''}</button>`}).join('');
+  $('aniosCal').querySelectorAll('button').forEach(b=>b.onclick=()=>{anio=+b.dataset.y;pintarCal();});
+  const on=$('aniosCal').querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+  $('meses').innerHTML=MESES.map((m,i)=>{const p=`${anio}-${String(i+1).padStart(2,'0')}`;return `<button class="${i===mes?'on':''} ${ENT.some(e=>e.fecha.startsWith(p))?'tiene':''}" data-m="${i}">${m.slice(0,3)}</button>`}).join('');
+  $('meses').querySelectorAll('button').forEach(b=>b.onclick=()=>{mes=+b.dataset.m;pintarCal();});
+  $('tituloMes').textContent=`${MESES[mes]} ${anio}`;
+  const primero=new Date(anio,mes,1),dias=new Date(anio,mes+1,0).getDate(),off=(primero.getDay()+6)%7;
+  let h=DSEM.map(d=>`<div class="dsem">${d}</div>`).join('');
+  for(let i=0;i<off;i++)h+='<div class="dia vacio"></div>';
+  const hoy=hoyStr();
+  for(let d=1;d<=dias;d++){const f=`${anio}-${String(mes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const es=ENT.filter(e=>e.fecha===f);
+    h+=`<div class="dia ${f===hoy?'hoy':''} ${f===diaSel?'sel':''}" data-f="${f}"><span class="num">${d}</span>${es.slice(0,2).map(e=>`<span class="eti" style="background:${carpeta(e.carpeta).color}">${esc(e.titulo||'(sin título)')}</span>`).join('')}${es.length>2?`<span class="mas">+${es.length-2} más</span>`:''}</div>`;}
+  $('cal').innerHTML=h;
+  $('cal').querySelectorAll('.dia[data-f]').forEach(c=>{c.onclick=()=>{diaSel=c.dataset.f;pintarCal();$('panelDia').scrollIntoView({behavior:'smooth',block:'start'});};c.ondblclick=()=>abrirEntrada(null,c.dataset.f);});
+  pintarDia();
+}
+function pintarDia(){
+  const es=ENT.filter(e=>e.fecha===diaSel).sort((a,b)=>a.creado-b.creado);
+  $('panelDia').innerHTML=`<div class="fila" style="justify-content:space-between"><h3 style="margin:0">${fmtFecha(diaSel)}</h3><button class="btn pri" id="nuevaDia">＋ Agregar</button></div>`+(es.length?es.map(tarjeta).join(''):'<div class="vacio-msg">No hay nada este día. Toca “＋ Agregar” para subir información, fotos o informes.</div>');
+  $('nuevaDia').onclick=()=>abrirEntrada(null,diaSel);
+  activarTarjetas($('panelDia'));
+}
+function tarjeta(e,q){
+  const c=carpeta(e.carpeta),m=t=>q?marcar(esc(t),q):esc(t);
+  return `<div class="entrada" style="border-left-color:${c.color}" data-id="${e.id}">
+    <div class="fila" style="justify-content:space-between;flex-wrap:nowrap"><div class="tit">${m(e.titulo||'(sin título)')}</div><button class="btn" data-editar="${e.id}">✏️</button></div>
+    <div class="meta"><span>📅 ${m(e.fecha)}</span><span class="chip" style="background:${c.color}">📁 ${m(c.nombre)}</span>${(e.archivos||[]).length?`<span>📎 ${e.archivos.length}</span>`:''}</div>
+    ${e.nota?`<div class="nota">${m(e.nota)}</div>`:''}
+    ${(e.archivos||[]).length?`<div class="adjs">${e.archivos.map(a=>`<div class="adj" data-arch="${a.id}" title="${esc(a.nombre)}">${tipoDe(a)==='foto'?`<img data-mini="${a.id}" alt="">`:`<div class="ico">${icono(a)}</div>`}<div class="nom">${m(a.nombre)}</div></div>`).join('')}</div>`:''}
+  </div>`;
+}
+const urls={};
+async function urlDe(id){if(urls[id])return urls[id];const u=await S.url(id);if(u)urls[id]=u;return u;}
+function activarTarjetas(cont){
+  cont.querySelectorAll('[data-editar]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();abrirEntrada(ENT.find(e=>e.id===b.dataset.editar));});
+  cont.querySelectorAll('img[data-mini]').forEach(async im=>{im.src=await urlDe(im.dataset.mini)||'';});
+  cont.querySelectorAll('[data-arch]').forEach(d=>d.onclick=()=>{const e=ENT.find(x=>(x.archivos||[]).some(a=>a.id===d.dataset.arch));verArchivo(e.archivos.find(a=>a.id===d.dataset.arch));});
+}
+$('mesAnt').onclick=()=>{mes--;if(mes<0){mes=11;anio--;}pintarCal();};
+$('mesSig').onclick=()=>{mes++;if(mes>11){mes=0;anio++;}pintarCal();};
+$('irHoy').onclick=()=>{const d=new Date();anio=d.getFullYear();mes=d.getMonth();diaSel=hoyStr();pintarCal();};
+$('nuevaCal').onclick=()=>abrirEntrada(null,diaSel);
+
+/* ---------- Visor ---------- */
+let visorActual=null;
+async function verArchivo(a){
+  const u=await urlDe(a.id);if(!u){aviso('No se encontró el archivo');return;}
+  visorActual={a,u};$('vNom').textContent=a.nombre+' · '+tam(a.tam||0);
+  const t=tipoDe(a);
+  $('vCont').innerHTML=t==='foto'?`<img src="${u}">`:t==='pdf'?`<iframe src="${u}"></iframe>`:/^text\//.test(a.tipo)?`<iframe src="${u}"></iframe>`:`<div style="color:#fff;text-align:center;padding:20px"><div style="font-size:60px">${icono(a)}</div><p>Este tipo de archivo no se puede ver aquí.</p><p>Descárgalo para abrirlo con su programa.</p></div>`;
+  $('visor').classList.add('on');
+}
+$('vCerrar').onclick=()=>{$('visor').classList.remove('on');$('vCont').innerHTML='';};
+$('vDesc').onclick=async()=>{if(!visorActual)return;try{await guardarArchivo(visorActual.a.nombre,await S.blob(visorActual.a.id));}catch(e){aviso('No se pudo descargar');}};
+async function guardarArchivo(nombre,blob){if(descargas){await descargas.save({filename:nombre,data:blob});return;}if(window.claude&&window.claude.use){const d=await window.claude.use('downloads');if(d){descargas=d;await d.save({filename:nombre,data:blob});return;}}const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=nombre;document.body.appendChild(l);l.click();l.remove();}
+function preguntar(t){return new Promise(ok=>{$('pTexto').textContent=t;$('mPreg').classList.add('on');const r=v=>{$('mPreg').classList.remove('on');ok(v);};$('pSi').onclick=()=>r(true);$('pNo').onclick=()=>r(false);});}
+
+/* ---------- Modal entrada ---------- */
+let editando=null, pendientes=[], quitados=[];
+function opcionesCarp(sel,todas){return (todas?'<option value="">Todas</option>':'<option value="">Sin carpeta</option>')+CARP.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.nombre)}</option>`).join('');}
+function abrirEntrada(e,fecha){
+  editando=e||null;pendientes=[];quitados=[];
+  $('mTitulo').textContent=e?'Editar entrada':'Nueva entrada';
+  $('eFecha').value=e?e.fecha:(fecha||hoyStr());$('eTitulo').value=e?e.titulo:'';$('eNota').value=e?e.nota:'';
+  $('eCarp').innerHTML=opcionesCarp(e?e.carpeta:(carpSel||''));
+  $('eBorrar').style.display=e?'inline-block':'none';
+  pintarAdj();$('mEntrada').classList.add('on');setTimeout(()=>$('eTitulo').focus(),50);
+}
+function pintarAdj(){
+  const ex=(editando?.archivos||[]).filter(a=>!quitados.includes(a.id));
+  $('eLista').innerHTML=[...ex.map(a=>`<div>${icono(a)==='📄'&&tipoDe(a)==='foto'?'🖼️':tipoDe(a)==='foto'?'🖼️':icono(a)}<span>${esc(a.nombre)}</span><small>${tam(a.tam||0)}</small><button data-q="${a.id}" title="Quitar">✕</button></div>`),
+    ...pendientes.map((f,i)=>`<div>🆕<span>${esc(f.name)}</span><small>${tam(f.size)}</small><button data-p="${i}" title="Quitar">✕</button></div>`)].join('');
+  $('eLista').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{quitados.push(b.dataset.q);pintarAdj();});
+  $('eLista').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pendientes.splice(+b.dataset.p,1);pintarAdj();});
+}
+$('zona').onclick=()=>$('eArch').click();$('eFoto').onclick=()=>$('eCam').click();
+$('eArch').onchange=ev=>{pendientes.push(...ev.target.files);ev.target.value='';pintarAdj();};
+$('eCam').onchange=ev=>{pendientes.push(...ev.target.files);ev.target.value='';pintarAdj();};
+['dragenter','dragover'].forEach(t=>$('zona').addEventListener(t,ev=>{ev.preventDefault();$('zona').classList.add('sobre');}));
+['dragleave','drop'].forEach(t=>$('zona').addEventListener(t,ev=>{ev.preventDefault();$('zona').classList.remove('sobre');}));
+$('zona').addEventListener('drop',ev=>{pendientes.push(...ev.dataTransfer.files);pintarAdj();});
+$('eCancelar').onclick=()=>$('mEntrada').classList.remove('on');
+$('eGuardar').onclick=async()=>{
+  const fecha=$('eFecha').value;if(!fecha){aviso('Pon una fecha');return;}
+  const titulo=$('eTitulo').value.trim();if(!titulo&&!pendientes.length&&!$('eNota').value.trim()){aviso('Escribe un nombre o agrega algo');return;}
+  $('eGuardar').disabled=true;
+  try{
+    const e=editando?{...editando}:{id:uid(),creado:Date.now()};
+    e.fecha=fecha;e.titulo=titulo;e.nota=$('eNota').value.trim();e.carpeta=$('eCarp').value||'';
+    e.archivos=(e.archivos||[]).filter(a=>!quitados.includes(a.id));
+    for(const f of pendientes){$('eGuardar').textContent='Subiendo '+(e.archivos.length+1)+'…';const id=await S.subir(f);e.archivos.push({id,nombre:f.name||('foto_'+fecha+'.jpg'),tipo:f.type||'',tam:f.size});}
+    e.modificado=Date.now();await S.ponerEntrada(e);
+    for(const id of quitados){await S.borrarArchivo(id);if(urls[id]){if(urls[id].startsWith('blob:'))URL.revokeObjectURL(urls[id]);delete urls[id];}}
+    $('mEntrada').classList.remove('on');diaSel=fecha;anio=+fecha.slice(0,4);mes=+fecha.slice(5,7)-1;refrescar();aviso('Guardado ✔');
+  }catch(err){aviso('No se pudo guardar: '+(err&&err.message||err));}
+  $('eGuardar').disabled=false;$('eGuardar').textContent='Guardar';
+};
+$('eBorrar').onclick=async()=>{if(!editando||!(await preguntar('¿Borrar esta entrada y sus archivos?')))return;await S.quitarEntrada(editando.id);for(const a of editando.archivos||[])await S.borrarArchivo(a.id);$('mEntrada').classList.remove('on');refrescar();aviso('Borrada');};
+$('eNuevaCarp').onclick=()=>abrirCarpeta(null,true);
+
+/* ---------- Carpetas ---------- */
+let editCarp=null,colorSel=COLORES[0],desdeEntrada=false;
+function abrirCarpeta(c,desdeE){editCarp=c||null;desdeEntrada=!!desdeE;$('cTitulo').textContent=c?'Editar carpeta':'Nueva carpeta';$('cNombre').value=c?c.nombre:'';colorSel=c?c.color:COLORES[CARP.length%COLORES.length];pintarColores();$('cBorrar').style.display=c?'inline-block':'none';$('mCarp').classList.add('on');setTimeout(()=>$('cNombre').focus(),50);}
+function pintarColores(){$('cColores').innerHTML=COLORES.map(c=>`<button class="btn" data-c="${c}" style="width:40px;height:40px;padding:0;background:${c};border:${c===colorSel?'4px solid #111':'1px solid #ccc'}"></button>`).join('');$('cColores').querySelectorAll('button').forEach(b=>b.onclick=()=>{colorSel=b.dataset.c;pintarColores();});}
+$('cCancelar').onclick=()=>$('mCarp').classList.remove('on');
+$('cGuardar').onclick=async()=>{const n=$('cNombre').value.trim();if(!n){aviso('Ponle un nombre');return;}const c=editCarp?{...editCarp}:{id:uid()};c.nombre=n;c.color=colorSel;await S.ponerCarpeta(c);$('mCarp').classList.remove('on');if(desdeEntrada){$('eCarp').innerHTML=opcionesCarp(c.id);}refrescar();aviso('Carpeta guardada');};
+$('cBorrar').onclick=async()=>{if(!editCarp)return;const n=ENT.filter(e=>e.carpeta===editCarp.id).length;if(!(await preguntar(n?`La carpeta tiene ${n} entradas. Se borrará la carpeta y las entradas quedarán "Sin carpeta". ¿Seguir?`:'¿Borrar esta carpeta?')))return;for(const e of ENT.filter(e=>e.carpeta===editCarp.id)){await S.ponerEntrada({...e,carpeta:''});}await S.quitarCarpeta(editCarp.id);if(carpSel===editCarp.id)carpSel=null;$('mCarp').classList.remove('on');refrescar();};
+$('nuevaCarp').onclick=()=>abrirCarpeta(null);
+function pintarCarpetas(){
+  const lista=[...CARP,{id:'',nombre:'Sin carpeta',color:'#94a3b8'}].filter(c=>c.id||ENT.some(e=>!e.carpeta));
+  $('listaCarp').innerHTML=lista.length?lista.map(c=>{const es=ENT.filter(e=>(e.carpeta||'')===c.id);const na=es.reduce((s,e)=>s+(e.archivos||[]).length,0);return `<div class="carpeta ${carpSel===c.id?'on':''}" data-c="${c.id}" style="border-top-color:${c.color}"><b>📁 ${esc(c.nombre)}</b><small>${es.length} entrada${es.length===1?'':'s'} · ${na} archivo${na===1?'':'s'}</small></div>`}).join(''):'<div class="vacio-msg">Aún no hay carpetas. Crea una, por ejemplo “Puente Bocaná” o “Informes”.</div>';
+  $('listaCarp').querySelectorAll('.carpeta').forEach(d=>d.onclick=()=>{carpSel=d.dataset.c;pintarCarpetas();});
+  if(carpSel===null){$('panelCarp').innerHTML='<div class="vacio-msg">Toca una carpeta para ver lo que tiene, organizado por años.</div>';return;}
+  const c=carpeta(carpSel),es=ENT.filter(e=>(e.carpeta||'')===carpSel).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const anios=[...new Set(es.map(e=>e.fecha.slice(0,4)))];
+  let h=`<div class="fila" style="justify-content:space-between"><h3 style="margin:0">📁 ${esc(c.nombre)}</h3><div class="fila">${carpSel?'<button class="btn" id="editCarp">✏️ Editar</button>':''}<button class="btn pri" id="nuevaEnCarp">＋ Agregar</button></div></div>`;
+  if(anios.length>1)h+=`<div class="anios" style="margin-top:8px">${anios.map(y=>`<button data-ir="${y}">${y}<span class="n">(${es.filter(e=>e.fecha.startsWith(y)).length})</span></button>`).join('')}</div>`;
+  h+=es.length?anios.map(y=>`<div class="grupoAnio" id="g${y}">${y}</div>`+es.filter(e=>e.fecha.startsWith(y)).map(e=>tarjeta(e)).join('')).join(''):'<div class="vacio-msg">Esta carpeta está vacía.</div>';
+  $('panelCarp').innerHTML=h;
+  $('panelCarp').querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>$('g'+b.dataset.ir).scrollIntoView({behavior:'smooth'}));
+  if($('editCarp'))$('editCarp').onclick=()=>abrirCarpeta(CARP.find(x=>x.id===carpSel));
+  $('nuevaEnCarp').onclick=()=>abrirEntrada(null,hoyStr());
+  activarTarjetas($('panelCarp'));
+}
+
+/* ---------- Buscar ---------- */
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function marcar(html,q){const ps=norm(q).split(/\s+/).filter(Boolean);if(!ps.length)return html;
+  const plano=html;const n=norm(plano);const marcas=new Array(plano.length).fill(false);
+  ps.forEach(p=>{let i=n.indexOf(p);while(i>=0){for(let k=i;k<i+p.length;k++)marcas[k]=true;i=n.indexOf(p,i+p.length);}});
+  let r='',dentro=false;for(let i=0;i<plano.length;i++){if(marcas[i]&&!dentro){r+='<mark>';dentro=true;}if(!marcas[i]&&dentro){r+='</mark>';dentro=false;}r+=plano[i];}if(dentro)r+='</mark>';return r.replace(/<mark>([^<]*?&[a-z#0-9]*)<\/mark>/g,'$1');}
+function llenarFiltros(){const va=$('fAnio').value,vc=$('fCarp').value;const anios=[...new Set(ENT.map(e=>e.fecha.slice(0,4)))].sort().reverse();$('fAnio').innerHTML='<option value="">Todos</option>'+anios.map(y=>`<option ${y===va?'selected':''}>${y}</option>`).join('');$('fCarp').innerHTML=opcionesCarp(vc,true)+'<option value="__sin">Sin carpeta</option>';$('fCarp').value=vc;}
+function buscar(){
+  const q=$('q').value.trim(),ps=norm(q).split(/\s+/).filter(Boolean),fa=$('fAnio').value,fc=$('fCarp').value,fd=$('fDesde').value,fh=$('fHasta').value,ft=$('fTipo').value;
+  let r=ENT.filter(e=>{
+    if(fa&&!e.fecha.startsWith(fa))return false;
+    if(fc==='__sin'?!!e.carpeta:(fc&&e.carpeta!==fc))return false;
+    if(fd&&e.fecha<fd)return false;if(fh&&e.fecha>fh)return false;
+    const ad=e.archivos||[];
+    if(ft==='sin'&&ad.length)return false;if(ft&&ft!=='sin'&&!ad.some(a=>tipoDe(a)===ft))return false;
+    if(!ps.length)return true;
+    const [y,m,d]=e.fecha.split('-');
+    const texto=norm([e.titulo,e.nota,carpeta(e.carpeta).nombre,e.fecha,`${d}/${m}/${y}`,`${+d}/${+m}/${y}`,MESES[+m-1],fmtFecha(e.fecha),...ad.map(a=>a.nombre)].join(' '));
+    return ps.every(p=>texto.includes(p));
+  }).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const hay=q||fa||fc||fd||fh||ft;
+  $('resN').textContent=hay?`${r.length} resultado${r.length===1?'':'s'}`:`Todas las entradas (${r.length})`;
+  let h='',ya='';r.forEach(e=>{const y=e.fecha.slice(0,4);if(y!==ya){h+=`<div class="grupoAnio">${y}</div>`;ya=y;}h+=tarjeta(e,q);});
+  $('resultados').innerHTML=h||'<div class="vacio-msg">No se encontró nada con esa búsqueda.</div>';
+  activarTarjetas($('resultados'));
+  $('resultados').querySelectorAll('.entrada').forEach(d=>d.addEventListener('dblclick',()=>{const e=ENT.find(x=>x.id===d.dataset.id);anio=+e.fecha.slice(0,4);mes=+e.fecha.slice(5,7)-1;diaSel=e.fecha;vista('vCal');pintarCal();}));
+}
+['q','fAnio','fCarp','fDesde','fHasta','fTipo'].forEach(id=>$(id).addEventListener('input',buscar));
+$('limpiar').onclick=()=>{['q','fAnio','fCarp','fDesde','fHasta','fTipo'].forEach(id=>$(id).value='');buscar();};
+
+/* ---------- Copia de seguridad ---------- */
+const aB64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b);});
+$('exportar').onclick=async()=>{
+  aviso('Preparando copia…');const out={app:'agenda_obra',version:1,fecha:new Date().toISOString(),carpetas:CARP,entradas:ENT,archivos:[]};
+  for(const e of ENT)for(const a of e.archivos||[]){try{const b=await S.blob(a.id);if(b)out.archivos.push({id:a.id,data:await aB64(b)});}catch(err){}}
+  try{await guardarArchivo(`Agenda de Obra - copia ${hoyStr()}.json`,new Blob([JSON.stringify(out)],{type:'application/json'}));aviso('Copia lista ✔');}catch(e){aviso('No se pudo descargar la copia');}
+};
+$('importarBtn').onclick=()=>$('importar').click();
+$('importar').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(d.app!=='agenda_obra')throw new Error('No es una copia de Agenda de Obra');
+    if(!(await preguntar(`La copia tiene ${d.entradas.length} entradas y ${d.archivos.length} archivos. Se juntará con lo que ya tienes (lo repetido se reemplaza). ¿Seguir?`)))return;
+    const b64=u=>{const [h,dd]=u.split(',');const bin=atob(dd);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/data:([^;]*)/)||[])[1]||''});};
+    const mapa={};for(const a of d.archivos){mapa[a.id]=await S.subir(b64(a.data));}
+    for(const c of d.carpetas)await S.ponerCarpeta(c);
+    for(const e of d.entradas){e.archivos=(e.archivos||[]).map(a=>({...a,id:mapa[a.id]||a.id}));await S.ponerEntrada(e);}
+    refrescar();aviso('Copia cargada ✔');
+  }catch(err){aviso('No se pudo cargar: '+err.message);}
+};
+$('borrarTodo').onclick=async()=>{if(!(await preguntar('¿Borrar TODA la información? Esto no se puede deshacer.')))return;for(const e of ENT.slice()){await S.quitarEntrada(e.id);for(const a of e.archivos||[])await S.borrarArchivo(a.id);}for(const c of CARP.slice())await S.quitarCarpeta(c.id);refrescar();aviso('Todo borrado');};
+async function espacio(){$('textoCopia').innerHTML=MODO==='nube'?'Tu información se guarda en <b>tu cuenta</b>: la ves igual desde el celular o el computador. Si quieres, descarga una copia para tenerla aparte.':'La información se guarda en <b>este navegador de este equipo</b>. Para pasarla a otro celular o computador, o para no perderla si borras los datos del navegador, descarga una copia y luego cárgala donde la necesites.';try{const e=await navigator.storage.estimate();$('espacio').textContent=`Espacio usado: ${tam(e.usage||0)}${e.quota?' de '+tam(e.quota)+' disponibles':''}.`;if(navigator.storage.persist)navigator.storage.persist();}catch(err){$('espacio').textContent='';}}
+
+function refrescar(){pintarCal();if($('vCarp').classList.contains('on'))pintarCarpetas();if($('vBus').classList.contains('on')){llenarFiltros();buscar();}}
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){['mEntrada','mCarp'].forEach(m=>$(m).classList.remove('on'));$('vCerrar').click();}});
+
+pintarCal();
+(async()=>{
+  if(await conNube())return;
+  try{db=await abrir();await cargarLocal();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}estado(window.claude?'Sin conexión a tu cuenta: lo que guardes queda solo en este navegador.':'');refrescar();}
+  catch(err){estado('Este navegador no permite guardar datos aquí. Ábrelo con Safari, Chrome o Edge.');}
+})();
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
+</body>
+</html>
